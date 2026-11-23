@@ -333,6 +333,13 @@ describe("Factual feeds publish on time; creative posts wait for the founder (fo
     assert.match(sp, /const REPREVIEW_READY = \[[^\]]*"lesson14-hadith"/)
     assert.match(readFileSync(join(process.cwd(), "supabase/migrations/20270238000000_repreview_lesson14.sql"), "utf8"), /'repreview', 'lesson14-hadith'\)\n where kind = 'ISLAMIC_DAILY' and post_key = '2026-10-21' and status = 'PENDING'/)
   })
+  it("regression (founder, 23/11/2026): a national day past 05:00 still waiting is re-sent when flagged — the Water Festival's new poster", () => {
+    const sp = readFileSync(join(process.cwd(), "src/lib/server/scheduled-posts.ts"), "utf8")
+    assert.match(sp, /const REPREVIEW_READY = \[[^\]]*"water-festival-art"/)
+    // only a national day inside its preview window is left to the national-day loop (never sent twice)
+    assert.match(sp, /f\.kind !== "DILEMMA" && !\(f\.kind === "NATIONAL_DAY" && inWindow\.has\(f\.post_key\)\)/)
+    assert.match(readFileSync(join(process.cwd(), "supabase/migrations/20270309000000_repreview_water_festival.sql"), "utf8"), /'repreview', 'water-festival-art'\)\n where kind = 'NATIONAL_DAY' and post_key = 'water-festival-2026-11-23' and status = 'PENDING'/)
+  })
   it("regression guard: ✏️ edits, never decides — a tap leaves the post waiting (the old code paused anything not ✅ / 🚀)", async () => {
     const f = fake(clock(6, 15))
     await f.s.schedulePost("MORNING", DAY, {}, new Date(clock(7, 0)).toISOString())
