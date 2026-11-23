@@ -392,5 +392,8 @@ describe("Ak Ambok and the moon salute: the founder's artwork (founder, 23/11/20
     assert.equal(r.truncated, false)
     assert.deepEqual([r.png.readUInt32BE(16), r.png.readUInt32BE(20)], [1080, 1080])
     assert.match(read("public/images/holidays/README.txt"), /bg_ok_ambok\.jpg/)
+    // regression (founder, 23/11/2026): the greeting sits in the sky, left of the moon, clear of the father's face
+    assert.match(read("src/lib/server/national-day-poster.ts"), /OK_AMBOK_LINES, \{ kicker: 178, title: 254, rule: 282, rites: 330, cx: 440 \}/)
+    assert.match(read("src/lib/server/scheduled-posts.ts"), /REPREVIEW_READY = \[[^\]]*"ok-ambok-text"/)
   })
 })

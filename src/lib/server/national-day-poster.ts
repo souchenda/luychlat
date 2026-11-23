@@ -98,7 +98,7 @@ export function nationalDayPoster(d: NationalDay, day: string): { png: Buffer; t
   if (monumentLayout(d)) return monumentPoster(d, day)
   if (art.portrait) return portraitPoster(d, day, art)
   if (d.motif === "water-festival") return waterFestivalPoster(d)
-  if (d.motif === "ok-ambok" && assets.okAmbok) return artworkPoster(d, assets.okAmbok, OK_AMBOK_LINES, 84) // above the parents' heads
+  if (d.motif === "ok-ambok" && assets.okAmbok) return artworkPoster(d, assets.okAmbok, OK_AMBOK_LINES, { kicker: 178, title: 254, rule: 282, rites: 330, cx: 440 }) // the sky left of the moon, clear of every face (founder, 23/11)
   const canvas = createCanvas(W, H)
   const ctx = numerals(d, canvas.getContext("2d"))
   const memorial = d.kind === "memorial"
@@ -212,7 +212,10 @@ export const OK_AMBOK_LINES = { kicker: "អបអរសាទរ", title: "ព�
  * On the founder's artwork: the greeting in gold on its night sky, the brand frame on top, the picture untouched. A
  * `pill` sits on the header's right; without one (the moon is there) the brand stands alone.
  */
-function artworkPoster(d: NationalDay, art: Image, L: { kicker: string; title: string; rites: string; pill?: string }, up = 0): { png: Buffer; truncated: boolean } {
+/** Where the greeting sits on an artwork (baselines, and the centre line). */
+const ARTWORK_TEXT = { kicker: 262, title: 360, rule: 398, rites: 458, cx: W / 2 }
+
+function artworkPoster(d: NationalDay, art: Image, L: { kicker: string; title: string; rites: string; pill?: string }, at: { kicker: number; title: number; rule: number; rites: number; cx: number } = ARTWORK_TEXT): { png: Buffer; truncated: boolean } {
   const canvas = createCanvas(W, H)
   const ctx = numerals(d, canvas.getContext("2d"))
   let truncated = false
@@ -258,13 +261,13 @@ function artworkPoster(d: NationalDay, art: Image, L: { kicker: string; title: s
   ctx.fillStyle = "#fef3c7"
   ctx.shadowColor = "rgba(0,0,0,0.5)"
   ctx.shadowBlur = 12
-  ctx.fillText(L.kicker, W / 2, 262 - up)
+  ctx.fillText(L.kicker, at.cx, at.kicker)
   ctx.shadowColor = "transparent"
   let size = 80
   ctx.font = `700 ${size}px ${FAMILIES}`
   while (ctx.measureText(L.title).width > 700 && size > 56) ctx.font = `700 ${--size}px ${FAMILIES}`
   if (ctx.measureText(L.title).width > 700) truncated = true
-  const gold = ctx.createLinearGradient(0, 290 - up, 0, 380 - up)
+  const gold = ctx.createLinearGradient(0, at.title - 70, 0, at.title + 20)
   gold.addColorStop(0, "#fef3c7")
   gold.addColorStop(0.5, "#fcd34d")
   gold.addColorStop(1, "#d4a017")
@@ -272,16 +275,16 @@ function artworkPoster(d: NationalDay, art: Image, L: { kicker: string; title: s
   ctx.shadowBlur = 16
   ctx.shadowOffsetY = 4
   ctx.fillStyle = gold
-  ctx.fillText(L.title, W / 2, 360 - up)
+  ctx.fillText(L.title, at.cx, at.title)
   ctx.shadowColor = "transparent"
   // a thin gold rule, then the three rites
   ctx.fillStyle = "rgba(252,211,77,0.7)"
-  ctx.fillRect(W / 2 - 60, 398 - up, 120, 2)
+  ctx.fillRect(at.cx - 60, at.rule, 120, 2)
   ctx.font = `500 34px ${FAMILIES}`
   ctx.fillStyle = "#fde68a"
   ctx.shadowColor = "rgba(0,0,0,0.5)"
   ctx.shadowBlur = 12
-  ctx.fillText(L.rites, W / 2, 458 - up)
+  ctx.fillText(L.rites, at.cx, at.rites)
   ctx.shadowColor = "transparent"
 
   drawFooter(ctx)
