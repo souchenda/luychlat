@@ -377,3 +377,20 @@ describe("Water Festival: the founder's artwork, never text only (founder, 23/11
     assert.match(read("public/images/holidays/README.txt"), /bg_water_festival\.jpg/)
   })
 })
+
+describe("Ak Ambok and the moon salute: the founder's artwork (founder, 23/11/2026)", () => {
+  it("24/11/2026, community and Page only, drawn on bg_ok_ambok.jpg with nothing cut", async () => {
+    const { posterAssetsReady } = await import("@/lib/server/poster-kit")
+    const mod = await import("@/lib/server/national-day-poster")
+    await posterAssetsReady
+    await mod.nationalAssetsReady
+    const d = nationalDayByKey("ok-ambok")!
+    assert.equal(nationalDayDate(d, 2026), "2026-11-24")
+    assert.equal(d.motif, "ok-ambok")
+    assert.ok(existsSync(join(process.cwd(), "public/images/holidays/bg_ok_ambok.jpg")))
+    const r = mod.nationalDayPoster(d, "2026-11-24")
+    assert.equal(r.truncated, false)
+    assert.deepEqual([r.png.readUInt32BE(16), r.png.readUInt32BE(20)], [1080, 1080])
+    assert.match(read("public/images/holidays/README.txt"), /bg_ok_ambok\.jpg/)
+  })
+})

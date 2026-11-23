@@ -51,3 +51,7 @@ Water Festival (founder, 23/11/2026 — «a text-only Water Festival is not acce
                                     headbands under the full moon, floating lanterns, emerald and gold, no text — resized
                                     to 1080 × 1080. The poster writes «អបអរសាទរ ព្រះរាជពិធីបុណ្យអុំទូក» and the rites on its
                                     sky (waterFestivalOnArtwork). Without it the app draws its own riverside scene.
+  bg_ok_ambok.jpg                  the founder's artwork for «អកអំបុក និងសំពះព្រះខែ» (sent in chat 23/11/2026): a family
+                                    under the full moon — the grandmother feeding a grandchild ambok, the parents and
+                                    daughter saluting the moon, the offering tray; no text — resized to 1080 × 1080, the
+                                    greeting written above the parents' heads (artworkPoster).

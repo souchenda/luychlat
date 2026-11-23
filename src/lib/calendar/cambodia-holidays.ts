@@ -57,7 +57,7 @@ export type NationalDay = {
    * Line art the poster draws itself (docs/BRAND_DESIGN_SYSTEM.md pillar 1 — motifs drawn by the app, never a web photo):
    * a big day without official imagery never goes out as text alone (founder, 6/11 and 23/11/2026).
    */
-  motif?: "water-festival"
+  motif?: "water-festival" | "ok-ambok"
 }
 
 export type RoyalPortrait = "king_sihamoni" | "king_father_sihanouk" | "queen_mother"
@@ -119,6 +119,8 @@ export const NATIONAL_DAYS: NationalDay[] = [
   { key: "coronation", date: { fixed: "10-29" }, kind: "royal", pill: "ព្រះរាជពិធី", title: "ព្រះរាជពិធីគ្រងព្រះបរមរាជសម្បត្តិ", short: "ព្រះរាជពិធីគ្រងរាជ្យ", subtitle: KING, since: 2004, message: KING_BLESSING, assets: { portrait: "king_sihamoni", crest: true, backdrop: true } },
   { key: "independence", date: { fixed: "11-09" }, kind: "national", pill: "ទិវាជាតិ", title: "ទិវាបុណ្យឯករាជ្យជាតិ", since: 1953, assets: { portrait: "king_father_sihanouk", crest: true, monument: true, flag: true }, message: "" },
   { key: "water-festival", date: { festival: "holiday.water_festival" }, kind: "royal", motif: "water-festival", pill: "ព្រះរាជពិធី", title: "ព្រះរាជពិធីបុណ្យអុំទូក បណ្តែតប្រទីប អកអំបុក និងសំពះព្រះខែ", message: "អេប លុយឆ្លាត សូមជូនពរលោកអ្នក និងក្រុមគ្រួសារ សម្រាកបុណ្យដោយរីករាយ និងធ្វើដំណើរប្រកបដោយសុវត្ថិភាព។" },
+  // The full-moon night, the festival's second day (founder, 23/11/2026 — on his artwork): «អកអំបុក និងសំពះព្រះខែ».
+  { key: "ok-ambok", date: { table: { 2026: "2026-11-24", 2027: "2027-11-13" } }, kind: "royal", motif: "ok-ambok", pill: "ព្រះរាជពិធី", title: "ពិធីអកអំបុក និងសំពះព្រះខែ", message: "យប់ពេញបូណ៌មីនេះ អេប លុយឆ្លាត សូមជូនពរលោកអ្នក និងក្រុមគ្រួសារ ជួបជុំគ្នាអកអំបុក សំពះព្រះខែ ប្រកបដោយក្ដីសុខ និងសេចក្ដីសុខសាន្ត។" },
   // Group D (global and cultural): Pchum Ben, the day of Pchum Thom (the day after the holiday's first day).
   { key: "pchum-ben", date: { cultural: "pchum_ben", shift: 1 }, kind: "merit", pill: "ពិធីបុណ្យសាសនា", title: "ពិធីបុណ្យភ្ជុំបិណ្ឌ", message: "សូមអនុមោទនាពិធីបុណ្យភ្ជុំបិណ្ឌ ក្នុងឱកាសឧទ្ទិសកុសលដល់ដូនតា និងញាតិកាដែលបានចែកឋានទៅ។ សូមលោកអ្នក និងក្រុមគ្រួសារ ធ្វើដំណើរទៅស្រុកកំណើតដោយសុវត្ថិភាព និងជួបជុំគ្នាដោយក្តីសុខ។" },
 

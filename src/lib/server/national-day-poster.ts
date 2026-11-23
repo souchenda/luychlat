@@ -29,6 +29,9 @@ const ASSET_FILES = {
   // The founder's Water Festival artwork (founder, 23/11/2026): the racing boat under the full moon, emerald and gold,
   // no text — the poster writes the greeting on its empty sky.
   waterFestival: "bg_water_festival.jpg",
+  // The founder's «អកអំបុក សំពះព្រះខែ» artwork (founder, 23/11/2026): a family under the full moon — grandmother
+  // feeding a grandchild ambok, parents and daughter praying to the moon, the offering tray; no text.
+  okAmbok: "bg_ok_ambok.jpg",
 } as const
 type AssetName = keyof typeof ASSET_FILES
 const assets: Partial<Record<AssetName, Image>> = {}
@@ -95,6 +98,7 @@ export function nationalDayPoster(d: NationalDay, day: string): { png: Buffer; t
   if (monumentLayout(d)) return monumentPoster(d, day)
   if (art.portrait) return portraitPoster(d, day, art)
   if (d.motif === "water-festival") return waterFestivalPoster(d)
+  if (d.motif === "ok-ambok" && assets.okAmbok) return artworkPoster(d, assets.okAmbok, OK_AMBOK_LINES, 84) // above the parents' heads
   const canvas = createCanvas(W, H)
   const ctx = numerals(d, canvas.getContext("2d"))
   const memorial = d.kind === "memorial"
@@ -201,11 +205,16 @@ function seeded(seed: number) {
   }
 }
 
-/** On the founder's artwork: the greeting in gold on its night sky, the brand frame on top, the boat untouched. */
-function waterFestivalOnArtwork(d: NationalDay, art: Image): { png: Buffer; truncated: boolean } {
+/** The full-moon night of the festival, «អកអំបុក និងសំពះព្រះខែ» (founder, 23/11/2026 — on his artwork). */
+export const OK_AMBOK_LINES = { kicker: "អបអរសាទរ", title: "ពិធីអកអំបុក និងសំពះព្រះខែ", rites: "ថ្ងៃពេញបូណ៌មី ២៤ វិច្ឆិកា ២០២៦" } as const
+
+/**
+ * On the founder's artwork: the greeting in gold on its night sky, the brand frame on top, the picture untouched. A
+ * `pill` sits on the header's right; without one (the moon is there) the brand stands alone.
+ */
+function artworkPoster(d: NationalDay, art: Image, L: { kicker: string; title: string; rites: string; pill?: string }, up = 0): { png: Buffer; truncated: boolean } {
   const canvas = createCanvas(W, H)
   const ctx = numerals(d, canvas.getContext("2d"))
-  const L = WATER_FESTIVAL_LINES
   let truncated = false
   drawCover(ctx, art, 0, 0, W, H)
   // the brand band fades in under the lanterns
@@ -217,18 +226,45 @@ function waterFestivalOnArtwork(d: NationalDay, art: Image): { png: Buffer; trun
   ctx.fillStyle = "rgba(6,40,30,0.92)"
   ctx.fillRect(0, FRAME.footerTop + 10, W, H - FRAME.footerTop)
 
-  drawHeader(ctx, { text: L.pill, icon: "calendar" })
+  if (L.pill) drawHeader(ctx, { text: L.pill, icon: "calendar" })
+  else {
+    const mark = 64
+    const top = 60
+    const logo = posterMascot()
+    if (logo) {
+      ctx.save()
+      roundRect(ctx, PAD, top, mark, mark, 18)
+      ctx.clip()
+      ctx.drawImage(logo, PAD, top, mark, mark)
+      ctx.restore()
+    }
+    ctx.textAlign = "left"
+    ctx.textBaseline = "alphabetic"
+    ctx.shadowColor = "rgba(0,0,0,0.5)"
+    ctx.shadowBlur = 10
+    ctx.font = `700 34px ${FAMILIES}`
+    ctx.fillStyle = "#ffffff"
+    ctx.fillText("អេប លុយឆ្លាត", PAD + mark + 18, top + 32)
+    const nameW = ctx.measureText("អេប លុយឆ្លាត").width
+    ctx.font = `500 20px ${FAMILIES}`
+    ctx.fillStyle = "rgba(209,250,229,0.9)"
+    drawSpread(ctx, "App Luy Chlat", PAD + mark + 18, top + 58, nameW)
+    ctx.shadowColor = "transparent"
+  }
 
   ctx.textAlign = "center"
   ctx.textBaseline = "alphabetic"
   ctx.font = `600 38px ${FAMILIES}`
   ctx.fillStyle = "#fef3c7"
-  ctx.fillText(L.kicker, W / 2, 262)
+  ctx.shadowColor = "rgba(0,0,0,0.5)"
+  ctx.shadowBlur = 12
+  ctx.fillText(L.kicker, W / 2, 262 - up)
+  ctx.shadowColor = "transparent"
   let size = 80
   ctx.font = `700 ${size}px ${FAMILIES}`
   while (ctx.measureText(L.title).width > 700 && size > 56) ctx.font = `700 ${--size}px ${FAMILIES}`
   if (ctx.measureText(L.title).width > 700) truncated = true
-  const gold = ctx.createLinearGradient(0, 290, 0, 380)
+  const gold = ctx.createLinearGradient(0, 290 - up, 0, 380 - up)
   gold.addColorStop(0, "#fef3c7")
   gold.addColorStop(0.5, "#fcd34d")
   gold.addColorStop(1, "#d4a017")
@@ -236,21 +272,24 @@ function waterFestivalOnArtwork(d: NationalDay, art: Image): { png: Buffer; trun
   ctx.shadowBlur = 16
   ctx.shadowOffsetY = 4
   ctx.fillStyle = gold
-  ctx.fillText(L.title, W / 2, 360)
+  ctx.fillText(L.title, W / 2, 360 - up)
   ctx.shadowColor = "transparent"
   // a thin gold rule, then the three rites
   ctx.fillStyle = "rgba(252,211,77,0.7)"
-  ctx.fillRect(W / 2 - 60, 398, 120, 2)
+  ctx.fillRect(W / 2 - 60, 398 - up, 120, 2)
   ctx.font = `500 34px ${FAMILIES}`
   ctx.fillStyle = "#fde68a"
-  ctx.fillText(L.rites, W / 2, 458)
+  ctx.shadowColor = "rgba(0,0,0,0.5)"
+  ctx.shadowBlur = 12
+  ctx.fillText(L.rites, W / 2, 458 - up)
+  ctx.shadowColor = "transparent"
 
   drawFooter(ctx)
   return { png: canvas.toBuffer("image/png"), truncated }
 }
 
 function waterFestivalPoster(d: NationalDay): { png: Buffer; truncated: boolean } {
-  if (assets.waterFestival) return waterFestivalOnArtwork(d, assets.waterFestival)
+  if (assets.waterFestival) return artworkPoster(d, assets.waterFestival, WATER_FESTIVAL_LINES)
   const canvas = createCanvas(W, H)
   const ctx = numerals(d, canvas.getContext("2d"))
   const L = WATER_FESTIVAL_LINES
