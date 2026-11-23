@@ -359,3 +359,21 @@ describe("Independence Day: the monument and the flag, never text only (founder,
     assert.equal(mod.monumentLayout(nationalDayByKey("constitution-day")!), false)
   })
 })
+
+describe("Water Festival: the founder's artwork, never text only (founder, 23/11/2026)", () => {
+  it("draws the greeting on bg_water_festival.jpg, nothing cut, the README naming the file", async () => {
+    const { posterAssetsReady } = await import("@/lib/server/poster-kit")
+    const mod = await import("@/lib/server/national-day-poster")
+    await posterAssetsReady
+    await mod.nationalAssetsReady
+    const d = nationalDayByKey("water-festival")!
+    assert.equal(d.motif, "water-festival")
+    assert.ok(existsSync(join(process.cwd(), "public/images/holidays/bg_water_festival.jpg")))
+    assert.match(read("src/lib/server/national-day-poster.ts"), /waterFestival: "bg_water_festival\.jpg"/)
+    const r = mod.nationalDayPoster(d, "2026-11-23")
+    assert.equal(r.truncated, false)
+    assert.deepEqual([r.png.readUInt32BE(16), r.png.readUInt32BE(20)], [1080, 1080])
+    assert.deepEqual(mod.WATER_FESTIVAL_LINES, { kicker: "អបអរសាទរ", title: "ព្រះរាជពិធីបុណ្យអុំទូក", rites: "បណ្តែតប្រទីប · សំពះព្រះខែ · អកអំបុក", pill: "២៣–២៥ វិច្ឆិកា" })
+    assert.match(read("public/images/holidays/README.txt"), /bg_water_festival\.jpg/)
+  })
+})

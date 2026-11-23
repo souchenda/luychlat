@@ -45,3 +45,9 @@ reference for the style only; nothing of theirs is used):
                                     portrait).
   flag_cambodia.png                the national flag, rasterised from «Flag of Cambodia.svg» (Wikimedia Commons, public
                                     domain); waved in strips by the poster engine, not redrawn.
+
+Water Festival (founder, 23/11/2026 — «a text-only Water Festival is not acceptable»):
+  bg_water_festival.jpg            the founder's artwork (sent in chat 23/11/2026): a racing boat of rowers with krama
+                                    headbands under the full moon, floating lanterns, emerald and gold, no text — resized
+                                    to 1080 × 1080. The poster writes «អបអរសាទរ ព្រះរាជពិធីបុណ្យអុំទូក» and the rites on its
+                                    sky (waterFestivalOnArtwork). Without it the app draws its own riverside scene.

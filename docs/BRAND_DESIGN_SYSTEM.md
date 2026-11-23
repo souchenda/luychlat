@@ -323,3 +323,7 @@ an approver's tap.
   and the date chip on top, the Independence Monument photo rising from the foot, the national flag waving behind it,
   the blessing and the brand in the footer. The monument is a CC BY-SA 4.0 photo (PsamatheM, Wikimedia Commons), approved
   by the founder for the monument only, credited in every caption; royal portraits stay official-only.
+- **23/11/2026:** the Water Festival never goes out as text (the founder refused the text-only card): the founder's own
+  artwork `bg_water_festival.jpg` (racing boat under the full moon, emerald and gold, no text), the greeting
+  «អបអរសាទរ ព្រះរាជពិធីបុណ្យអុំទូក» in gold on its sky, the rites under a gold rule, the dates in the header pill; the
+  full blessing stays in the caption. Without the file the app draws its own riverside scene (no architecture).

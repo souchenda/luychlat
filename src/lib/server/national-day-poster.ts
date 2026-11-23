@@ -12,7 +12,7 @@ import { nationalDateLine, royalNumerals, type NationalDay } from "@/lib/calenda
 import { latinCanvas } from "@/lib/numerals"
 
 import { lotus } from "./festival-poster"
-import { FAMILIES, FRAME, ISLAMIC_COMMUNITY_LINE, drawFooter, drawHeader, loadFonts, posterMascot, roundRect, wrap } from "./poster-kit"
+import { FAMILIES, FRAME, ISLAMIC_COMMUNITY_LINE, drawFooter, drawHeader, drawSpread, loadFonts, posterMascot, roundRect, wrap } from "./poster-kit"
 
 // The official images (public/images/holidays, README.txt): only the files really there; none is ever invented.
 const ASSET_FILES = {
@@ -26,6 +26,9 @@ const ASSET_FILES = {
   // out of its sky, and the national flag (public domain), both real files — never drawn.
   monumentPhoto: "photo_independence_monument.png",
   flag: "flag_cambodia.png",
+  // The founder's Water Festival artwork (founder, 23/11/2026): the racing boat under the full moon, emerald and gold,
+  // no text — the poster writes the greeting on its empty sky.
+  waterFestival: "bg_water_festival.jpg",
 } as const
 type AssetName = keyof typeof ASSET_FILES
 const assets: Partial<Record<AssetName, Image>> = {}
@@ -91,6 +94,7 @@ export function nationalDayPoster(d: NationalDay, day: string): { png: Buffer; t
   const art = nationalAssetsFor(d)
   if (monumentLayout(d)) return monumentPoster(d, day)
   if (art.portrait) return portraitPoster(d, day, art)
+  if (d.motif === "water-festival") return waterFestivalPoster(d)
   const canvas = createCanvas(W, H)
   const ctx = numerals(d, canvas.getContext("2d"))
   const memorial = d.kind === "memorial"
@@ -175,6 +179,379 @@ export function nationalDayPoster(d: NationalDay, day: string): { png: Buffer; t
   if (by - 56 > bottom + 10) truncated = true
 
   drawFooter(ctx, d.kind === "islamic" ? { community: ISLAMIC_COMMUNITY_LINE } : {})
+  return { png: canvas.toBuffer("image/png"), truncated }
+}
+
+/**
+ * The Water Festival poster (founder, 23/11/2026 — «a text-only Water Festival is not acceptable»; modelled on his own
+ * pages' painted posters): a warm paper sky with the greeting — «អបអរសាទរ», «ព្រះរាជពិធីបុណ្យអុំទូក», the three rites —
+ * then the riverside: trees, the national flag on its poles (the real flag file), lamp posts, families cheering behind
+ * the white balustrade, and a racing boat «ទូកង» of rowers in red with krama headbands on the turquoise river, floating
+ * lanterns in front; the dark-green brand band below. Everything but the flag is drawn by the app (no web photo, no
+ * architecture); the caption carries the full blessing.
+ */
+export const WATER_FESTIVAL_LINES = { kicker: "អបអរសាទរ", title: "ព្រះរាជពិធីបុណ្យអុំទូក", rites: "បណ្តែតប្រទីប · សំពះព្រះខែ · អកអំបុក", pill: "២៣–២៥ វិច្ឆិកា" } as const
+
+/** A deterministic pseudo-random sequence (the poster is the same every render — its content hash stays put). */
+function seeded(seed: number) {
+  let s = seed
+  return () => {
+    s = (s * 16807) % 2147483647
+    return (s - 1) / 2147483646
+  }
+}
+
+/** On the founder's artwork: the greeting in gold on its night sky, the brand frame on top, the boat untouched. */
+function waterFestivalOnArtwork(d: NationalDay, art: Image): { png: Buffer; truncated: boolean } {
+  const canvas = createCanvas(W, H)
+  const ctx = numerals(d, canvas.getContext("2d"))
+  const L = WATER_FESTIVAL_LINES
+  let truncated = false
+  drawCover(ctx, art, 0, 0, W, H)
+  // the brand band fades in under the lanterns
+  const fade = ctx.createLinearGradient(0, FRAME.footerTop - 70, 0, FRAME.footerTop + 10)
+  fade.addColorStop(0, "rgba(6,40,30,0)")
+  fade.addColorStop(1, "rgba(6,40,30,0.92)")
+  ctx.fillStyle = fade
+  ctx.fillRect(0, FRAME.footerTop - 70, W, 80)
+  ctx.fillStyle = "rgba(6,40,30,0.92)"
+  ctx.fillRect(0, FRAME.footerTop + 10, W, H - FRAME.footerTop)
+
+  drawHeader(ctx, { text: L.pill, icon: "calendar" })
+
+  ctx.textAlign = "center"
+  ctx.textBaseline = "alphabetic"
+  ctx.font = `600 38px ${FAMILIES}`
+  ctx.fillStyle = "#fef3c7"
+  ctx.fillText(L.kicker, W / 2, 262)
+  let size = 80
+  ctx.font = `700 ${size}px ${FAMILIES}`
+  while (ctx.measureText(L.title).width > 700 && size > 56) ctx.font = `700 ${--size}px ${FAMILIES}`
+  if (ctx.measureText(L.title).width > 700) truncated = true
+  const gold = ctx.createLinearGradient(0, 290, 0, 380)
+  gold.addColorStop(0, "#fef3c7")
+  gold.addColorStop(0.5, "#fcd34d")
+  gold.addColorStop(1, "#d4a017")
+  ctx.shadowColor = "rgba(0,0,0,0.45)"
+  ctx.shadowBlur = 16
+  ctx.shadowOffsetY = 4
+  ctx.fillStyle = gold
+  ctx.fillText(L.title, W / 2, 360)
+  ctx.shadowColor = "transparent"
+  // a thin gold rule, then the three rites
+  ctx.fillStyle = "rgba(252,211,77,0.7)"
+  ctx.fillRect(W / 2 - 60, 398, 120, 2)
+  ctx.font = `500 34px ${FAMILIES}`
+  ctx.fillStyle = "#fde68a"
+  ctx.fillText(L.rites, W / 2, 458)
+
+  drawFooter(ctx)
+  return { png: canvas.toBuffer("image/png"), truncated }
+}
+
+function waterFestivalPoster(d: NationalDay): { png: Buffer; truncated: boolean } {
+  if (assets.waterFestival) return waterFestivalOnArtwork(d, assets.waterFestival)
+  const canvas = createCanvas(W, H)
+  const ctx = numerals(d, canvas.getContext("2d"))
+  const L = WATER_FESTIVAL_LINES
+  const rnd = seeded(23112026)
+  let truncated = false
+
+  // Warm paper.
+  const paper = ctx.createLinearGradient(0, 0, 0, 700)
+  paper.addColorStop(0, "#fbf4e4")
+  paper.addColorStop(1, "#f3e2bf")
+  ctx.fillStyle = paper
+  ctx.fillRect(0, 0, W, H)
+  for (let i = 0; i < 2600; i++) {
+    ctx.fillStyle = `rgba(120,90,40,${0.03 + rnd() * 0.05})`
+    ctx.fillRect(rnd() * W, rnd() * H, 1.6, 1.6)
+  }
+  // a pale full moon behind the title
+  const moon = ctx.createRadialGradient(880, 300, 10, 880, 300, 120)
+  moon.addColorStop(0, "rgba(255,251,235,0.95)")
+  moon.addColorStop(0.55, "rgba(253,230,138,0.55)")
+  moon.addColorStop(1, "rgba(253,230,138,0)")
+  ctx.fillStyle = moon
+  ctx.fillRect(740, 160, 280, 280)
+
+  const mark = 64
+  const top = 60
+  const logo = posterMascot()
+  if (logo) {
+    ctx.save()
+    roundRect(ctx, PAD, top, mark, mark, 18)
+    ctx.clip()
+    ctx.drawImage(logo, PAD, top, mark, mark)
+    ctx.restore()
+  }
+  ctx.textAlign = "left"
+  ctx.textBaseline = "alphabetic"
+  ctx.font = `700 34px ${FAMILIES}`
+  ctx.fillStyle = "#0b3d2e"
+  ctx.fillText("អេប លុយឆ្លាត", PAD + mark + 18, top + 32)
+  const nameW = ctx.measureText("អេប លុយឆ្លាត").width
+  ctx.font = `500 20px ${FAMILIES}`
+  ctx.fillStyle = "#4b6b5c"
+  drawSpread(ctx, "App Luy Chlat", PAD + mark + 18, top + 58, nameW)
+  ctx.font = `700 28px ${FAMILIES}`
+  const pillW = ctx.measureText(L.pill).width + 56
+  roundRect(ctx, W - PAD - pillW, top + 6, pillW, 54, 27)
+  ctx.fillStyle = "#0b3d2e"
+  ctx.fill()
+  ctx.fillStyle = "#fef3c7"
+  ctx.textAlign = "center"
+  ctx.fillText(L.pill, W - PAD - pillW / 2, top + 43)
+
+  // The greeting.
+  ctx.textAlign = "center"
+  ctx.textBaseline = "alphabetic"
+  ctx.font = `700 36px ${FAMILIES}`
+  ctx.fillStyle = "#8a6a14"
+  ctx.fillText(L.kicker, W / 2, 205)
+  let size = 76
+  ctx.font = `700 ${size}px ${FAMILIES}`
+  while (ctx.measureText(L.title).width > W - 2 * PAD && size > 56) ctx.font = `700 ${--size}px ${FAMILIES}`
+  if (ctx.measureText(L.title).width > W - 2 * PAD) truncated = true
+  ctx.fillStyle = "#0b4a36"
+  ctx.fillText(L.title, W / 2, 300)
+  ctx.font = `500 34px ${FAMILIES}`
+  ctx.fillStyle = "#3d4a3a"
+  ctx.fillText(L.rites, W / 2, 368)
+
+  // Painted blobs: soft-edged, layered.
+  const blob = (x: number, y: number, r: number, color: string, blur = 18) => {
+    ctx.save()
+    ctx.shadowColor = color
+    ctx.shadowBlur = blur
+    ctx.fillStyle = color
+    for (let k = 0; k < 5; k++) {
+      ctx.beginPath()
+      ctx.arc(x + (rnd() - 0.5) * r, y + (rnd() - 0.5) * r * 0.6, r * (0.45 + rnd() * 0.3), 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.restore()
+  }
+
+  // The riverside trees.
+  const greens = ["rgba(74,124,58,0.85)", "rgba(96,148,70,0.8)", "rgba(58,104,52,0.85)", "rgba(132,170,86,0.7)"]
+  for (let i = 0; i < 34; i++) blob(rnd() * W, 520 + rnd() * 90, 50 + rnd() * 40, greens[i % 4])
+  for (let i = 0; i < 8; i++) blob(rnd() * W, 560 + rnd() * 40, 22, "rgba(236,138,170,0.7)", 10) // flowering trees
+
+  // Flags and lamp posts along the bank.
+  for (const x of [150, 560, 960]) {
+    ctx.fillStyle = "#f8fafc"
+    ctx.fillRect(x - 3, 470, 6, 200)
+    if (assets.flag) {
+      ctx.save()
+      ctx.translate(x + 3, 476)
+      ctx.transform(1, 0.06, 0, 1, 0, 0)
+      ctx.drawImage(assets.flag, 0, 0, 120, 76)
+      ctx.restore()
+    }
+  }
+  for (const x of [60, 360, 760]) {
+    ctx.fillStyle = "#f1e6cc"
+    ctx.fillRect(x - 4, 560, 8, 110)
+    const g = ctx.createRadialGradient(x, 552, 0, x, 552, 40)
+    g.addColorStop(0, "rgba(255,237,160,0.95)")
+    g.addColorStop(1, "rgba(255,237,160,0)")
+    ctx.fillStyle = g
+    ctx.fillRect(x - 40, 512, 80, 80)
+    ctx.fillStyle = "#fde68a"
+    ctx.beginPath()
+    ctx.arc(x, 552, 13, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  // Families cheering behind the balustrade.
+  const skins = ["#e8b48a", "#d69a6e", "#c98a5e", "#f0c39c"]
+  const shirts = ["#f8fafc", "#60a5fa", "#f472b6", "#fbbf24", "#a78bfa", "#34d399", "#f87171", "#fef3c7"]
+  for (let i = 0; i < 46; i++) {
+    const x = 10 + i * 23.5 + rnd() * 8
+    const tall = rnd() < 0.3 ? 14 : 0
+    const y = 650 - tall - rnd() * 6
+    ctx.fillStyle = shirts[Math.floor(rnd() * shirts.length)]
+    roundRect(ctx, x - 11, y - 6, 22, 30, 8)
+    ctx.fill()
+    ctx.fillStyle = skins[i % 4]
+    ctx.beginPath()
+    ctx.arc(x, y - 16, 9, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = "#2b2118"
+    ctx.beginPath()
+    ctx.arc(x, y - 19, 9, Math.PI, Math.PI * 2)
+    ctx.fill()
+    if (rnd() < 0.3) {
+      ctx.strokeStyle = skins[i % 4]
+      ctx.lineWidth = 4
+      ctx.lineCap = "round"
+      ctx.beginPath()
+      ctx.moveTo(x + 8, y)
+      ctx.lineTo(x + 14, y - 30)
+      ctx.stroke()
+    }
+  }
+  // the white balustrade
+  ctx.fillStyle = "#f8f5ee"
+  ctx.fillRect(0, 668, W, 10)
+  ctx.fillRect(0, 700, W, 14)
+  for (let x = 6; x < W; x += 16) {
+    ctx.fillStyle = "#ece6d8"
+    roundRect(ctx, x, 678, 8, 22, 4)
+    ctx.fill()
+  }
+  for (let x = 0; x < W; x += 120) {
+    ctx.fillStyle = "#fbf8f2"
+    ctx.fillRect(x, 660, 16, 54)
+  }
+  ctx.fillStyle = "rgba(120,110,90,0.35)"
+  ctx.fillRect(0, 714, W, 6)
+
+  // The river.
+  const river = ctx.createLinearGradient(0, 720, 0, FRAME.footerTop)
+  river.addColorStop(0, "#5cc3c0")
+  river.addColorStop(1, "#2d8c94")
+  ctx.fillStyle = river
+  ctx.fillRect(0, 720, W, FRAME.footerTop - 720)
+  ctx.strokeStyle = "rgba(255,255,255,0.35)"
+  ctx.lineCap = "round"
+  for (let i = 0; i < 40; i++) {
+    const x = rnd() * W
+    const y = 730 + rnd() * 190
+    ctx.lineWidth = 1.5 + rnd() * 2
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(x + 20 + rnd() * 40, y)
+    ctx.stroke()
+  }
+
+  // The racing boat.
+  const x0 = 70
+  const x1 = 1010
+  const by = 840
+  const hullPath = () => {
+    ctx.beginPath()
+    ctx.moveTo(x0 - 20, by - 46)
+    ctx.quadraticCurveTo(x0 + 20, by - 8, x0 + 90, by - 6)
+    ctx.lineTo(x1 - 80, by - 8)
+    ctx.quadraticCurveTo(x1 - 10, by - 14, x1 + 10, by - 52)
+    ctx.quadraticCurveTo(x1, by + 12, x1 - 70, by + 22)
+    ctx.lineTo(x0 + 80, by + 22)
+    ctx.quadraticCurveTo(x0 + 10, by + 18, x0 - 20, by - 46)
+    ctx.closePath()
+  }
+  // the rowers first (the hull hides their legs)
+  const rowers = 15
+  for (let i = 0; i < rowers; i++) {
+    const x = x0 + 120 + i * ((x1 - x0 - 200) / (rowers - 1))
+    const y = by - 10
+    // body (red shirt, leaning forward)
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(-0.28)
+    ctx.fillStyle = "#d9343a"
+    roundRect(ctx, -15, -52, 30, 50, 10)
+    ctx.fill()
+    ctx.restore()
+    // head, hair, krama headband
+    const hx = x - 15
+    const hy = y - 64
+    ctx.fillStyle = skins[i % 4]
+    ctx.beginPath()
+    ctx.arc(hx, hy, 12, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = "#1f1a16"
+    ctx.beginPath()
+    ctx.arc(hx, hy - 3, 12, Math.PI * 1.05, Math.PI * 1.95)
+    ctx.fill()
+    for (let k = 0; k < 6; k++) {
+      ctx.fillStyle = k % 2 ? "#ffffff" : "#d9343a"
+      ctx.fillRect(hx - 12 + k * 4, hy - 8, 4, 5)
+    }
+    ctx.fillStyle = "#d9343a"
+    ctx.beginPath()
+    ctx.moveTo(hx + 11, hy - 7)
+    ctx.lineTo(hx + 22, hy - 12)
+    ctx.lineTo(hx + 20, hy - 3)
+    ctx.closePath()
+    ctx.fill()
+  }
+  // the hull: red, yellow and green stripes
+  ctx.save()
+  hullPath()
+  ctx.clip()
+  for (const [color, top, h] of [["#c62828", by - 60, 30], ["#facc15", by - 30 + 6, 10], ["#16a34a", by - 14 + 6, 12], ["#7c2d12", by + 4, 30]] as const) {
+    ctx.fillStyle = color
+    ctx.fillRect(0, top, W, h)
+  }
+  ctx.restore()
+  hullPath()
+  ctx.lineWidth = 3
+  ctx.strokeStyle = "#5b1a0a"
+  ctx.stroke()
+  // the paddles, held over the side and dipped in the river, with their splash
+  for (let i = 0; i < rowers; i++) {
+    const x = x0 + 120 + i * ((x1 - x0 - 200) / (rowers - 1))
+    const y = by - 10
+    ctx.strokeStyle = skins[i % 4]
+    ctx.lineWidth = 7
+    ctx.lineCap = "round"
+    ctx.beginPath()
+    ctx.moveTo(x - 6, y - 40)
+    ctx.lineTo(x - 18, y - 16)
+    ctx.stroke()
+    ctx.strokeStyle = "#7a4a1f"
+    ctx.lineWidth = 5
+    ctx.beginPath()
+    ctx.moveTo(x - 6, y - 34)
+    ctx.lineTo(x - 40, y + 52)
+    ctx.stroke()
+    ctx.fillStyle = "#a0692f"
+    ctx.save()
+    ctx.translate(x - 42, y + 56)
+    ctx.rotate(0.37)
+    roundRect(ctx, -8, -8, 16, 32, 7)
+    ctx.fill()
+    ctx.restore()
+    ctx.strokeStyle = "rgba(255,255,255,0.9)"
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.arc(x - 44, y + 62, 16, Math.PI * 1.05, Math.PI * 1.95)
+    ctx.stroke()
+  }
+  // the prow's eye and garland
+  ctx.fillStyle = "#fff"
+  ctx.beginPath()
+  ctx.ellipse(x0 + 30, by - 18, 9, 6, -0.4, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = "#111"
+  ctx.beginPath()
+  ctx.arc(x0 + 31, by - 18, 3.5, 0, Math.PI * 2)
+  ctx.fill()
+  for (const [c, dx] of [["#f472b6", 0], ["#facc15", 9], ["#ef4444", 18], ["#22c55e", 27]] as const) {
+    ctx.strokeStyle = c
+    ctx.lineWidth = 6
+    ctx.beginPath()
+    ctx.moveTo(x0 - 16 + dx * 0.3, by - 40)
+    ctx.lineTo(x0 - 26 + dx * 0.4, by + 10 + dx)
+    ctx.stroke()
+  }
+  blob(x0 - 18, by - 46, 13, "rgba(244,114,182,0.95)", 6)
+  // the wake
+  ctx.strokeStyle = "rgba(255,255,255,0.8)"
+  ctx.lineWidth = 3
+  for (let i = 0; i < 18; i++) {
+    const x = x0 + 40 + rnd() * (x1 - x0)
+    ctx.beginPath()
+    ctx.arc(x, by + 30, 10 + rnd() * 12, Math.PI * 1.1, Math.PI * 1.9)
+    ctx.stroke()
+  }
+
+  // The brand band.
+  ctx.fillStyle = "#0b3d2e"
+  ctx.fillRect(0, FRAME.footerTop, W, H - FRAME.footerTop)
+  drawFooter(ctx)
   return { png: canvas.toBuffer("image/png"), truncated }
 }
 

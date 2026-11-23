@@ -103,7 +103,7 @@ dropped between sessions. The founder reviews it every evening.
 - [x] Strict religious separation of the channels — constitutional, golden test (87b384b)
 - [x] The standard post footer — app links, the community and hashtags (the Charge+ format) (c20c09a)
 - [x] 09/11 Independence Day — published 05:00 on 9/11 in the community channel (verified 9/11/2026 12:08), Khmer numerals per protocol; text design until the official portrait arrives
-- [ ] Water Festival 23–25/11/2026 (Sub-Decree 167 of 18/09/2025; the NBC holiday list) — preview 21/11 08:00. The government cancelled the Phnom Penh celebrations for 2026 (the 3-day holiday stays), so the blessing no longer invites people to join the festivities (15/11/2026, rendered and checked) ⛔ 🟡 ចុច ✅ លើកាតបុណ្យអុំទូក ថ្ងៃ 21 វិច្ឆិកា
+- [ ] Water Festival 23–25/11/2026 (Sub-Decree 167 of 18/09/2025; the NBC holiday list) — preview 21/11 08:00. The government cancelled the Phnom Penh celebrations for 2026 (the 3-day holiday stays), so the blessing no longer invites people to join the festivities (15/11/2026, rendered and checked); the text-only poster was refused 23/11 — now the founder's artwork (bg_water_festival.jpg) with the greeting in gold, the card redrawn after the deploy ⛔ 🟡 ចុច ✅ លើកាតបុណ្យអុំទូក (រូបថ្មី) ក្នុង «LCA Approval»
 - [ ] Official portraits of the King Father (15/10, 09/11) and the Queen Mother (18/06), from the founder ⛔ 🟡 ផ្ញើព្រះឆាយាលក្ខណ៍ផ្លូវការ HD នៃព្រះវររាជបិតា និងព្រះវររាជមាតា
 
 ## 4. 💰 ហិរញ្ញវត្ថុ & ការទូទាត់ស្នូល (Core App & DL MEAT SUPPLY)
