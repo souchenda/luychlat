@@ -67,6 +67,19 @@ test("repeats of one error are one fault; it is not sent again within the cooldo
   assert.match(ok[0].text, /^🟢 បង អត្រាប្តូរប្រាក់ និងមាស ល្អវិញហើយ/)
 })
 
+test("the 30/11 case: once recovered, the same old events never re-open it — no «ល្អវិញ» every minute", () => {
+  const s = newState()
+  // Telegram unreachable 18:54–19:28: three KHQR confirmations not sent, all within the payments rule's hour.
+  const evs = [0, 5, 10].map((m) => ev(m, "warn", "khqr", "KHQR group confirmation not sent: network"))
+  assert.deepEqual(evaluate(evs, T0 + 11 * MIN, s).map((m) => m.kind), ["alert"])
+  assert.deepEqual(evaluate(evs, T0 + 40 * MIN, s).map((m) => m.kind), ["recovered"])
+  // Still inside the hour, nothing new: silence, minute after minute (it re-alerted and recovered each pass).
+  for (let m = 41; m <= 72; m++) assert.deepEqual(evaluate(evs, T0 + m * MIN, s), [], `minute ${m}`)
+  // New failures after the recovery (three again) are a new fault: told again.
+  const more = [...evs, ...[75, 76, 77].map((m) => ev(m, "warn", "khqr", "KHQR group confirmation not sent: network"))]
+  assert.deepEqual(evaluate(more, T0 + 77 * MIN, s).map((m) => m.kind), ["alert"])
+})
+
 test("never more than 6 alerts an hour — the rest in one line", () => {
   const s = newState()
   const many = Array.from({ length: 9 }, (_, i) => ev(0, "error", `src${i}`, "boom"))

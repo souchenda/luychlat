@@ -175,6 +175,10 @@ export function evaluate(events: WatchEvent[], now: number, state: WatchState): 
   let capped = 0
   for (const f of firing(events, now)) {
     const open = state.open.get(f.key)
+    // Already quiet for 30 minutes = over, even while its events are still inside a longer window (founder, 30/11/2026:
+    // the payments rule counts an hour, so after the «🟢 ល្អវិញ» at 30 quiet minutes the same three events re-opened it
+    // and «🟢 ល្អវិញ» / «មានបញ្ហា 1 ទៀត» reached him every minute for half an hour).
+    if (!open && now - f.last.at >= QUIET_TO_RECOVER_MS) continue
     if (open) {
       open.lastSeen = Math.max(open.lastSeen, f.last.at)
       if (now - open.lastAlert < COOLDOWN_MS || f.last.at <= open.lastAlert) continue
