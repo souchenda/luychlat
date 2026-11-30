@@ -4,7 +4,6 @@ import { formatDuration } from "@/lib/format"
 import { AlarmClockIcon, CalendarClockIcon, CalendarIcon, CircleCheckIcon, TriangleAlertIcon } from "lucide-react"
 
 import type { Debt } from "@/lib/data/types"
-import { khmerDigits } from "@/lib/dates"
 import { daysLeft, dueOf, todayDate, urgency, type Urgency } from "@/lib/debts"
 import { nextScheduledDue } from "@/lib/loans/installments"
 import { useT } from "@/lib/i18n/use-t"
@@ -23,7 +22,7 @@ const STYLE: Record<Urgency, { className: string; icon: typeof CalendarIcon }> =
 /**
  * Green: more than 7 days · amber: 1–7 days · red: due today or overdue.
  * Time is said in days, then months and days, then years and months; a loan
- * with an installment schedule shows its next installment ("លើកទី ៣ · …").
+ * with an installment schedule shows its next installment ("លើកទី 3 · …").
  */
 export function UrgencyBadge({ debt, className }: { debt: Debt; className?: string }) {
   const t = useT()
@@ -45,7 +44,8 @@ export function UrgencyBadge({ debt, className }: { debt: Debt; className?: stri
             : days === 0
               ? t("urgency.today")
               : formatDuration(-days, "overdue", locale, today)
-  const label = (locale === "km" ? khmerDigits : String)(installment ? `${t("urgency.installment", { n: installment.n })} · ${text}` : text)
+  // 0-9 like every screen (founder, 21/10/2026) — the badge once wrapped itself in Khmer digits («នៅសល់ ៦ ខែ ១ ថ្ងៃ», 30/11/2026)
+  const label = installment ? `${t("urgency.installment", { n: installment.n })} · ${text}` : text
   const { className: tone, icon: Icon } = STYLE[level]
 
   return (

@@ -92,7 +92,8 @@ describe("International digits on every screen (founder, 21/10/2026 — like ABA
         .split("\n")
         .forEach((line, i) => {
           if (/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(line)) return
-          if (KHMER_DIGIT.test(line) || /\b(khmerDigits|kmDigits)\(/.test(line)) bad.push(`${f}:${i + 1}`)
+          // any use of the converter, called or passed as a value («(km ? khmerDigits : String)(…)» on the debt badge, 30/11/2026)
+          if (KHMER_DIGIT.test(line) || /\b(khmerDigits|kmDigits)\b(?!\s*:)/.test(line)) bad.push(`${f}:${i + 1}`)
         })
     assert.deepEqual(bad, [])
   })
