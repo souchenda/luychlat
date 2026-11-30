@@ -32,7 +32,10 @@ describe("Islamic tips — Islamic Mode's daily wisdom (founder, 18/10/2026)", (
       assert.ok("ref" in tipOfTheDay(date, { islamic: true, hasDebts: true, highCardUse: true }))
       assert.ok(!("ref" in tipOfTheDay(date, { islamic: false })))
     }
-    assert.equal(islamicTipOfTheDay(0, ISLAMIC_TIPS.length).id, islamicTipOfTheDay(0).id)
+    // The turn is the published lessons only — a pending one (awaiting the advisor, 30/11/2026) is never the tip.
+    const ready = ISLAMIC_TIPS.filter((t) => !t.pending)
+    assert.equal(islamicTipOfTheDay(0, ready.length).id, islamicTipOfTheDay(0).id)
+    for (let d = 0; d < 60; d++) assert.ok(!islamicTipOfTheDay(d).pending, String(d))
   })
 })
 

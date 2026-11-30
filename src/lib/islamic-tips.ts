@@ -6,6 +6,7 @@
  * Imam (as lib/scripture.ts). Pure (islamic-tips.test.ts).
  */
 import * as G from "@/lib/islamic/glossary"
+import { NEW_ISLAMIC_TIPS } from "@/lib/islamic-tips-new"
 import type { Tip } from "@/lib/tips"
 
 /**
@@ -405,6 +406,9 @@ export const ISLAMIC_TIPS: IslamicTip[] = [
     },
     ref: bukhari(2397),
   },
+  // Twelve new lessons, drafted 30/11/2026 for the advisor (src/lib/islamic-tips-new.ts): `pending` until Nuryerny
+  // Ahmad approves each one — never in the channel's turn nor the in-app tip before that.
+  ...NEW_ISLAMIC_TIPS,
 ]
 
 /**
