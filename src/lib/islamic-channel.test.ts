@@ -33,7 +33,8 @@ describe("Islamic channel — kept 100 % apart from the general channel (founder
   })
   it("posts: the Hijri date and a lesson daily at 08:00, the sunnah fast on Sunday / Wednesday 19:00, Jumu'ah Friday 10:30", () => {
     const kinds = (day: string, minutes: number) => plannedIslamicPosts(day, minutes, plain).map((p) => p.kind)
-    assert.ok(kinds("2026-10-25", 7 * 60 + 15).includes("ISLAMIC_DAILY")) // a lesson with its story (Task #498)
+    assert.ok(kinds("2026-10-26", 7 * 60 + 15).includes("ISLAMIC_DAILY")) // a lesson with its story (Task #498) — Monday
+    assert.ok(!kinds("2026-10-25", 7 * 60 + 15).includes("ISLAMIC_DAILY")) // Sunday: none (founder, 30/11/2026)
     assert.ok(kinds("2026-10-18", 18 * 60 + 15).includes("ISLAMIC_FAST")) // Sunday → Monday's fast
     assert.ok(kinds("2026-10-21", 18 * 60 + 15).includes("ISLAMIC_FAST")) // Wednesday → Thursday's
     assert.ok(!kinds("2026-10-20", 18 * 60 + 15).includes("ISLAMIC_FAST")) // Tuesday
@@ -88,3 +89,22 @@ describe("/islamicpreview — today's Islamic previews now (admins only, still �
   })
 })
 
+// Regression (founder, 30/11/2026): 14 lessons posted every day came back every 14 days («ចាយដោយសមរម្យ» on 1, 15 and
+// 29 November). Three lesson days a week, the lessons in turn, a pending (unreviewed) lesson never among them.
+describe("the halal-finance lesson: three days a week, in turn, never sooner than the whole turn", () => {
+  it("a lesson returns only after every other published lesson has had its day", async () => {
+    const { lessonOf, channelLessons } = await import("./islamic-channel")
+    const pool = channelLessons()
+    const seen: { day: string; id: string }[] = []
+    for (let t = Date.parse("2026-12-01T00:00:00Z"); t < Date.parse("2027-06-01T00:00:00Z"); t += 86_400_000) {
+      const day = new Date(t).toISOString().slice(0, 10)
+      const l = lessonOf(day)
+      if (l) seen.push({ day, id: l.id })
+    }
+    for (let i = 0; i < seen.length; i++) {
+      const before = seen.slice(Math.max(0, i - pool.length + 1), i).map((s) => s.id)
+      assert.ok(!before.includes(seen[i].id), `${seen[i].day}: ${seen[i].id} repeated within ${pool.length} lessons`)
+    }
+    assert.ok(pool.every((t) => !t.pending))
+  })
+})

@@ -100,26 +100,20 @@ describe("Al-Baqarah 2:280 with its story (founder, 24/10/2026 — Task #485, as
 
 describe("Every lesson posted with its story context (founder, 25/10/2026 — Task #498, Nuryerny Ahmad's standard)", () => {
   it("regression: the 25/10 lesson (Sahih al-Bukhari 2287) now carries its hadith's story — the funeral of the man in debt", async () => {
-    const { dailyLessonReady, islamicPostContent, islamicCaptionHtml } = await import("./islamic-channel")
+    const { dailyLessonReady, islamicPostContent, islamicCaptionHtml, lessonDayOf } = await import("./islamic-channel")
     const { postFooter, withFooter } = await import("./post-footer")
-    assert.equal(dailyLessonReady("2026-10-25"), true)
-    const html = islamicCaptionHtml(islamicPostContent("ISLAMIC_DAILY", "2026-10-25", null))
+    const day = lessonDayOf("isl-pay-on-time") // the 25/10 lesson, on its day in the three-a-week turn (30/11/2026)
+    assert.equal(dailyLessonReady(day), true)
+    const html = islamicCaptionHtml(islamicPostContent("ISLAMIC_DAILY", day, null))
     assert.ok(html.includes("📖 ដំណើររឿងប្រវត្តិ (ដំណើរដើមទងនៃហាទីស)៖"))
     assert.ok(html.includes("(Sahih al-Bukhari 2289)") && html.includes("(Sahih al-Bukhari 2287)"))
     assert.ok(withFooter(html, postFooter("islamic")).length <= 1024, "fits a photo caption with its footer")
   })
   it("a lesson without it is never planned, previewed or published", async () => {
     const { hasStoryContext } = await import("./islamic-tips")
-    const { islamicPlannedPosts, tipDayNumber } = await import("./islamic-channel")
-    const bare = ISLAMIC_TIPS.findIndex((t) => !hasStoryContext(t))
-    if (bare < 0) return
-    // a day whose lesson is that bare one
-    let day = "2026-10-25"
-    for (let i = 0; i < ISLAMIC_TIPS.length; i++) {
-      const d = new Date(Date.parse("2026-10-25T00:00:00Z") + i * 86_400_000).toISOString().slice(0, 10)
-      if ((((tipDayNumber(d) % ISLAMIC_TIPS.length) + ISLAMIC_TIPS.length) % ISLAMIC_TIPS.length) === bare) day = d
-    }
-    assert.ok(!islamicPlannedPosts(day, () => null, () => true).some((p) => p.kind === "ISLAMIC_DAILY"))
+    const { channelLessons } = await import("./islamic-channel")
+    // A bare lesson never joins the channel's turn (the planner plans only days with a lesson of that turn).
+    assert.ok(channelLessons().every(hasStoryContext))
     const s = readFileSync(join(process.cwd(), "src/lib/server/scheduled-posts.ts"), "utf8")
     assert.match(s, /if \(row\.kind === "ISLAMIC_DAILY" && !dailyLessonReady\(String\(row\.payload\.day\)\)\) \{[\s\S]{0,200}return ids/)
   })
@@ -127,9 +121,9 @@ describe("Every lesson posted with its story context (founder, 25/10/2026 — Ta
 
 describe("Lessons 5 and 6 with their stories, drafted for the advisor (founder, 25/10/2026 — Task #500)", () => {
   it("26/10 (Sahih al-Bukhari 2079) and 27/10 (Sahih Muslim 102) are ready: planned, each caption fits a photo with its footer", async () => {
-    const { dailyLessonReady, islamicPostContent, islamicCaptionHtml, STORY_REVIEW } = await import("./islamic-channel")
+    const { dailyLessonReady, islamicPostContent, islamicCaptionHtml, STORY_REVIEW, lessonDayOf } = await import("./islamic-channel")
     const { postFooter, withFooter } = await import("./post-footer")
-    for (const [day, refs] of [["2026-10-26", ["Sunan Abi Dawud 3503", "Sahih al-Bukhari 2079"]], ["2026-10-27", ["Sahih Muslim 102"]]] as const) {
+    for (const [day, refs] of [[lessonDayOf("isl-honest-trade"), ["Sunan Abi Dawud 3503", "Sahih al-Bukhari 2079"]], [lessonDayOf("isl-no-cheating"), ["Sahih Muslim 102"]]] as const) {
       assert.equal(dailyLessonReady(day), true, day)
       const c = islamicPostContent("ISLAMIC_DAILY", day, null)
       const html = islamicCaptionHtml(c)
@@ -153,7 +147,7 @@ describe("Lessons 5 and 6 with their stories, drafted for the advisor (founder, 
 
 describe("Lessons 7–13 with their stories, drafted for the advisor (founder, 25/10/2026 — Task #501)", () => {
   it("every lesson from 3 to 14 has its story; each drafted one is flagged; each caption fits a photo", async () => {
-    const { islamicPostContent, islamicCaptionHtml, STORY_REVIEW, tipDayNumber } = await import("./islamic-channel")
+    const { islamicPostContent, islamicCaptionHtml, STORY_REVIEW, tipDayNumber, channelLessons, lessonDayOf } = await import("./islamic-channel")
     const { hasStoryContext } = await import("./islamic-tips")
     const refs: Record<string, string[]> = {
       "isl-full-measure": ["Sunan Ibn Majah 2223", "Al-Isra: អាយ៉ាត់ 35"],
@@ -171,8 +165,8 @@ describe("Lessons 7–13 with their stories, drafted for the advisor (founder, 2
       for (const c of cites) assert.ok(text.includes(c), `${id}: ${c}`)
       assert.ok(text.includes("💡 មេរៀនហិរញ្ញវត្ថុ៖"), id)
     }
-    for (let i = 0; i < ISLAMIC_TIPS.length; i++) {
-      const day = new Date(Date.parse("2026-10-25T00:00:00Z") + i * 86_400_000).toISOString().slice(0, 10)
+    for (const lesson of channelLessons()) {
+      const day = lessonDayOf(lesson.id)
       const c = islamicPostContent("ISLAMIC_DAILY", day, null)
       assert.ok(islamicCaptionHtml(c).length <= 1024, day)
       assert.equal(Boolean(c.review), c.review === STORY_REVIEW, day)
@@ -183,10 +177,11 @@ describe("Lessons 7–13 with their stories, drafted for the advisor (founder, 2
 
 describe("Lessons 1 and 2 with their stories — the full 14-lesson cycle (founder, 26/10/2026 — Task #505)", () => {
   it("05/11 (2:282 — Tirmidhi 3368) and 06/11 (2:275 — Muslim 1218): drafts, planned, the caption fits a photo WITH its footer", async () => {
-    const { dailyLessonReady, islamicPostContent, islamicCaptionHtml, STORY_REVIEW } = await import("./islamic-channel")
+    const { dailyLessonReady, islamicPostContent, islamicCaptionHtml, STORY_REVIEW, lessonDayOf } = await import("./islamic-channel")
     const { postFooter, withFooter } = await import("./post-footer")
     const { hasStoryContext } = await import("./islamic-tips")
-    for (const [day, id, cites] of [["2026-11-05", "isl-write-debt", ["Jami' at-Tirmidhi 3368", "Al-Baqarah: អាយ៉ាត់ 282"]], ["2026-11-06", "isl-trade-not-riba", ["Sahih Muslim 1218", "Al-Baqarah: អាយ៉ាត់ 275"]]] as const) {
+    for (const [id, cites] of [["isl-write-debt", ["Jami' at-Tirmidhi 3368", "Al-Baqarah: អាយ៉ាត់ 282"]], ["isl-trade-not-riba", ["Sahih Muslim 1218", "Al-Baqarah: អាយ៉ាត់ 275"]]] as const) {
+      const day = lessonDayOf(id)
       assert.equal(dailyLessonReady(day), true, day)
       const tip = ISLAMIC_TIPS.find((t) => t.id === id)!
       assert.ok(hasStoryContext(tip) && tip.story?.draft === true, id)
@@ -198,6 +193,6 @@ describe("Lessons 1 and 2 with their stories — the full 14-lesson cycle (found
       assert.ok(withFooter(html, footer).endsWith(footer), `${id}: the footer is kept (${html.length} + footer ≤ 1,024)`)
       assert.equal(c.review, STORY_REVIEW)
     }
-    assert.equal(ISLAMIC_TIPS.filter((t) => !hasStoryContext(t)).length, 0) // every lesson of the cycle has its story
+    assert.equal(ISLAMIC_TIPS.filter((t) => !t.pending && !hasStoryContext(t)).length, 0) // every published lesson has its story
   })
 })

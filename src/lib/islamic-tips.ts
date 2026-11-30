@@ -15,6 +15,11 @@ import type { Tip } from "@/lib/tips"
  */
 export type IslamicTip = Tip & {
   ref: { label: string; url: string }
+  /**
+   * A new lesson awaiting the Islamic advisor's review (founder, 30/11/2026): never posted to the channel nor shown as
+   * the in-app tip. Removed once Nuryerny Ahmad has approved it (its story's `draft` then follows the usual rule).
+   */
+  pending?: boolean
   poster: { principle: string; takeaway: string }
   /**
    * A lesson told in the Prophet's own words (founder, 21/10/2026 — Yerny's review of lesson 14: a generic money line
@@ -411,6 +416,7 @@ export const hasStoryContext = (tip: IslamicTip) => [...(tip.story?.caption ?? [
 
 /** Today's Islamic tip (the same for everyone on a day; «another tip» moves on by `offset`). */
 export function islamicTipOfTheDay(dayNumber: number, offset = 0): IslamicTip {
-  const n = ISLAMIC_TIPS.length
-  return ISLAMIC_TIPS[(((dayNumber + offset) % n) + n) % n]
+  const ready = ISLAMIC_TIPS.filter((t) => !t.pending)
+  const n = ready.length
+  return ready[(((dayNumber + offset) % n) + n) % n]
 }

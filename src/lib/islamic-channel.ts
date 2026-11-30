@@ -18,7 +18,7 @@ import { khmerDigits } from "@/lib/dates"
 import { formatHijri, type HijriDate } from "@/lib/islamic"
 import * as G from "@/lib/islamic/glossary"
 import { DUAS, posterMeaning, type Dua } from "@/lib/duas"
-import { hasStoryContext, ISLAMIC_TIPS, islamicTipOfTheDay } from "@/lib/islamic-tips"
+import { hasStoryContext, ISLAMIC_TIPS } from "@/lib/islamic-tips"
 import { formatMinutes, imsakTime, prayerTimes, PROVINCES } from "@/lib/prayer"
 
 export const ISLAMIC_KINDS = ["ISLAMIC_MORNING", "ISLAMIC_DAILY", "ISLAMIC_JUMUAH", "ISLAMIC_IFTAR", "ISLAMIC_FAST", "ISLAMIC_NIGHT"] as const
@@ -154,8 +154,33 @@ export function kmDay(day: string) {
 /** The day number the in-app Islamic tip uses (lib/tips.ts), so the channel and the app show the same lesson. */
 export const tipDayNumber = (day: string) => Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000)
 
-/** The day's lesson has its story context (Asbab al-Nuzul / the hadith's story — founder, 25/10/2026, Task #498). */
-export const dailyLessonReady = (day: string) => hasStoryContext(islamicTipOfTheDay(tipDayNumber(day)))
+/**
+ * The halal-finance lesson three days a week, Monday, Wednesday and Saturday (founder, 30/11/2026 — «the same lessons
+ * again and again»: 14 lessons posted every day came back every 14 days). The other days keep the prayer times, the
+ * du'as and Jumu'ah. The lessons in turn, counted in lesson days (Monday 19/10/2026 = the first), only those published
+ * (`channelLessons`: with their story context, not awaiting the advisor) — so a new lesson joins the turn once approved.
+ */
+export const LESSON_DAYS: readonly number[] = [1, 3, 6]
+export const channelLessons = () => ISLAMIC_TIPS.filter((t) => hasStoryContext(t) && !t.pending)
+export function lessonOf(day: string) {
+  const weekday = weekdayOf(day)
+  const slot = LESSON_DAYS.indexOf(weekday)
+  if (slot < 0) return null
+  const pool = channelLessons()
+  if (!pool.length) return null
+  const n = Math.floor((tipDayNumber(day) - tipDayNumber("2026-10-19")) / 7) * LESSON_DAYS.length + slot
+  return pool[((n % pool.length) + pool.length) % pool.length]
+}
+/** The first lesson day from `from` on which lesson `id` is posted (tests, and the admin's «when is it next»). */
+export function lessonDayOf(id: string, from = "2026-12-01"): string {
+  for (let t = Date.parse(`${from}T00:00:00Z`), end = t + 400 * 86_400_000; t < end; t += 86_400_000) {
+    const day = new Date(t).toISOString().slice(0, 10)
+    if (lessonOf(day)?.id === id) return day
+  }
+  throw new Error(`lesson ${id} is not in the channel's turn`)
+}
+/** The day has a lesson, with its story context (Asbab al-Nuzul / the hadith's story — founder, 25/10/2026, Task #498). */
+export const dailyLessonReady = (day: string) => lessonOf(day) !== null
 
 /**
  * One post's content — the poster (lib/server/islamic-poster.ts) and its caption are drawn from this, so they
@@ -368,11 +393,13 @@ export function islamicPostContent(kind: IslamicKind, day: string, hijri: HijriD
       source: { label: "Al-Jumu'ah 62:9–10", url: "https://quran.com/62/9-10" },
     }
   }
-  const tip = islamicTipOfTheDay(tipDayNumber(day))
-  const lesson = ISLAMIC_TIPS.indexOf(tip) + 1
+  // A planned lesson day always has one (dailyLessonReady); a preview asked for on another day shows the next turn's.
+  const tip = lessonOf(day) ?? channelLessons()[0]
+  const lessons = channelLessons()
+  const lesson = lessons.indexOf(tip) + 1
   return {
     kind,
-    pill: `មេរៀនហិរញ្ញវត្ថុហាឡាល់ ${khmerDigits(String(lesson))}/${khmerDigits(String(ISLAMIC_TIPS.length))}`,
+    pill: `មេរៀនហិរញ្ញវត្ថុហាឡាល់ ${khmerDigits(String(lesson))}/${khmerDigits(String(lessons.length))}`,
     hijri: hijri ? formatHijri(hijri, "km", { khmerDigits: true }) : null,
     hijriShort: hijri ? formatHijri(hijri, "km", { short: true, khmerDigits: true }) : null,
     date: kmDay(day),

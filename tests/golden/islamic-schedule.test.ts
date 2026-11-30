@@ -31,7 +31,10 @@ describe("GOLDEN · the Islamic channel's 24-hour schedule", () => {
     assert.ok(kinds("2026-10-20", at(4, 45)).includes("ISLAMIC_MORNING:2026-10-20"))
     // The 08:00 lesson — only one with its story context (founder's decision, 25/10/2026 — Task #498): 25/10 has its
     // story (a lesson without one is never planned — checked below).
-    assert.ok(kinds("2026-10-25", at(7, 15)).includes("ISLAMIC_DAILY:2026-10-25"))
+    // Monday, Wednesday and Saturday only (founder, 30/11/2026 — «the same lessons again and again»).
+    assert.ok(kinds("2026-10-26", at(7, 15)).includes("ISLAMIC_DAILY:2026-10-26"))
+    const lessonDays = ["2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31"].filter((d) => kinds(d, at(7, 15)).includes(`ISLAMIC_DAILY:${d}`))
+    assert.deepEqual(lessonDays, ["2026-10-26", "2026-10-28", "2026-10-31"])
     // Every lesson has its story since Task #505 — the guard itself stays: the planner plans a lesson only when it is ready.
     assert.match(readFileSync(join(process.cwd(), "src/lib/islamic-channel.ts"), "utf8"), /if \(open\(S\.ISLAMIC_DAILY\) && dailyLessonReady\(day\)\) plan\("ISLAMIC_DAILY"\)/)
     // No quiz in the channel (founder, 20/10/2026 — a teaser without choices read as clickbait): the app only.

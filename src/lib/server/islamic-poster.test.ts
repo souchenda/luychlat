@@ -226,10 +226,10 @@ describe("The Iftar du'a in natural Khmer (founder, 19/10/2026)", () => {
 
 describe("Lesson 14's poster and caption (founder, 21/10/2026 — Sahih al-Bukhari 2397)", () => {
   it("the poster quotes him: the intro, his words, the du'a — nothing cut; the caption is the reviewer's translation, under 1,024", async () => {
-    const { islamicPostContent, islamicCaptionHtml } = await import("../islamic-channel")
+    const { islamicPostContent, islamicCaptionHtml, lessonDayOf } = await import("../islamic-channel")
     const { ISLAMIC_TIPS } = await import("../islamic-tips")
     const t = ISLAMIC_TIPS.find((x) => x.id === "isl-avoid-debt")!
-    const c = islamicPostContent("ISLAMIC_DAILY", "2026-10-21", h(10))
+    const c = islamicPostContent("ISLAMIC_DAILY", lessonDayOf("isl-avoid-debt"), h(10))
     assert.equal(c.title, "គ្រោះថ្នាក់នៃការជំពាក់បំណុល")
     assert.deepEqual(c.posterLines, [t.hadith!.intro, t.hadith!.quote, t.hadith!.dua])
     assert.equal(c.posterHookLines, 3)
