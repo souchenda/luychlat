@@ -75,10 +75,10 @@ export const ISLAMIC_TIPS: IslamicTip[] = [
   {
     id: "isl-trade-not-riba",
     topic: "islamic",
-    poster: { principle: "អល់ឡោះអនុញ្ញាតការជួញដូរ ហើយហាមឃាត់ការប្រាក់។", takeaway: "មុនខ្ចីលុយពង្រីកហាង ចូរស្វែងរកជម្រើសគ្មានការប្រាក់ ដូចជាការចែករំលែកប្រាក់ចំណេញ។" },
+    poster: { principle: "អល់ឡោះអនុញ្ញាតការជួញដូរ ហើយហាមឃាត់ការប្រាក់។", takeaway: "មុនខ្ចីលុយពង្រីកហាង ចូរស្វែងរកជម្រើសគ្មានការប្រាក់ ដូចជាចូលហ៊ុនចែកចំណេញគ្នា។" },
     title: { km: "ជួញដូរ ហាឡាល់ — ការប្រាក់ ហារ៉ាម", en: "Trade is lawful — interest is not" },
     body: {
-      km: "អល់ឡោះអនុញ្ញាតការជួញដូរ ហើយហាមឃាត់ការប្រាក់ ឬ «រីបា»។ មុនខ្ចីលុយមកពង្រីកហាង ចូរស្វែងរកជម្រើសគ្មានការប្រាក់ ដូចជាការចែករំលែកប្រាក់ចំណេញ ឬការខ្ចីដោយគ្មានការប្រាក់។",
+      km: "អល់ឡោះអនុញ្ញាតការជួញដូរ ហើយហាមឃាត់ការប្រាក់ ឬ «រីបា»។ មុនខ្ចីលុយមកពង្រីកហាង ចូរស្វែងរកជម្រើសគ្មានការប្រាក់ ដូចជាចូលហ៊ុនចែកចំណេញគ្នា ឬខ្ចីដោយគ្មានការប្រាក់។",
       en: "Allah has permitted trade and forbidden interest (riba). Before borrowing to grow your shop, look for interest-free options such as profit-sharing or an interest-free loan.",
     },
     // The story (Task #505, a draft): the Farewell Sermon abolishing the riba of Jahiliyyah, starting with Abbas's (Sahih Muslim 1218).
@@ -92,7 +92,7 @@ export const ISLAMIC_TIPS: IslamicTip[] = [
         "អល់ឡោះមានបន្ទូលថា៖",
         "«អល់ឡោះអនុញ្ញាតការជួញដូរ ហើយហាមឃាត់ការប្រាក់» (ស៊ូរ៉ាត់ Al-Baqarah: អាយ៉ាត់ 275)។",
         "",
-        "💡 មេរៀនហិរញ្ញវត្ថុ៖ មុនខ្ចីលុយពង្រីកហាង ចូរស្វែងរកជម្រើសគ្មានការប្រាក់ ដូចជាការចែករំលែកប្រាក់ចំណេញ។",
+        "💡 មេរៀនហិរញ្ញវត្ថុ៖ មុនខ្ចីលុយពង្រីកហាង ចូរស្វែងរកជម្រើសគ្មានការប្រាក់ ដូចជាចូលហ៊ុនចែកចំណេញគ្នា។",
       ],
     },
     ref: quran("Al-Baqarah", 2, 275),
@@ -101,7 +101,7 @@ export const ISLAMIC_TIPS: IslamicTip[] = [
     id: "isl-respite",
     topic: "islamic",
     poster: { principle: "បើអ្នកជំពាក់ពិតជាជួបការលំបាក ចូរពន្យារពេលឱ្យគេ។", takeaway: "ទុកពេលឱ្យគេសងតាមលទ្ធភាព ហើយបើលើកលែងបំណុលជាទាន រឹតតែប្រសើរ។" },
-    title: { km: "ផ្តល់ពេលដល់អ្នកជំពាក់ដែលជួបការលំបាក", en: "Give time to a debtor in hardship" },
+    title: { km: "ពន្យារពេលឱ្យអ្នកជំពាក់ដែលកំពុងលំបាក", en: "Give time to a debtor in hardship" },
     body: {
       km: "បើអតិថិជន ឬញាតិមិត្តជំពាក់អ្នក ហើយពិតជាជួបការលំបាក ចូរពន្យារពេលឱ្យគេរហូតដល់គេមានលទ្ធភាព។ ហើយបើអ្នកលើកលែងបំណុលនោះជាទាន វារឹតតែប្រសើរ។",
       en: "If a customer or relative owes you and is truly in hardship, give them time until they are able. And if you forgive it as charity, that is better still.",
@@ -306,7 +306,7 @@ export const ISLAMIC_TIPS: IslamicTip[] = [
     poster: { principle: "កុំចាយហួសហេតុ ហើយក៏កុំកំណាញ់ ចូរនៅចំកណ្តាល។", takeaway: "ធ្វើថវិកាប្រចាំខែ ដើម្បីរក្សាតុល្យភាពរវាងការចាយ និងការសន្សំ។" },
     title: { km: "ចាយដោយសមរម្យ", en: "Spend in balance" },
     body: {
-      km: "អ្នកមានគុណធម៌ គឺអ្នកដែលចាយមិនហួសហេតុ ហើយក៏មិនកំណាញ់ដែរ គឺនៅចំកណ្តាល។ ធ្វើថវិកាប្រចាំខែ ដើម្បីរក្សាតុល្យភាពនេះ។",
+      km: "មនុស្សល្អ ចាយមិនហួសហេតុ ហើយក៏មិនកំណាញ់ដែរ គឺនៅចំកណ្តាល។ ធ្វើថវិកាប្រចាំខែ ដើម្បីរក្សាតុល្យភាពនេះ។",
       en: "The virtuous spend neither wastefully nor stingily, but in between. A monthly budget keeps that balance.",
     },
     // The story (Task #501, a draft): Sa'd's wish to give away all his wealth, «a third, and a third is much» (Bukhari 2742).
