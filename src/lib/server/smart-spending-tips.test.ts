@@ -19,12 +19,12 @@ describe("«Smart Spending» tip series — the 12:00 daily tip (founder, 21/10/
       SERIES.map((t) => t.title.km),
       [
         "ក្បួនសន្សំមុនចាយ",
-        "ក្បួនទប់ចិត្ត ៤៨ ម៉ោង",
+        "ក្បួនទប់ចិត្ត 48 ម៉ោង",
         "ក្បួនកាហ្វេ និងចំណាយតូចតាច",
-        "ក្បួនស្រោមសំបុត្រ ៣ ថង់",
+        "ក្បួនស្រោមសំបុត្រ 3 ថង់",
         "កុំខ្ចីលុយទិញរបស់ដែលមិនបង្កើតចំណូល",
         "ក្បួនដើរផ្សារកុំឱ្យធ្លាយហោប៉ៅ",
-        "ក្បួនកត់ត្រាវិក្កយបត្រ ៥ វិនាទី",
+        "ក្បួនកត់ត្រាវិក្កយបត្រ 5 វិនាទី",
       ],
     )
     assert.equal(new Set(TIPS.map((t) => t.id)).size, TIPS.length, "tip ids are unique")
@@ -57,13 +57,13 @@ describe("«Smart Spending» tip series — the 12:00 daily tip (founder, 21/10/
     assert.equal(cup * 30 * 12, 900)
     assert.equal(900 * 4000, 3_600_000)
     const latte = SERIES.find((t) => t.id === "track-small-spending")!.body
-    assert.match(latte.km, /\$២,៥០[\s\S]*\$៧៥[\s\S]*\$៩០០[\s\S]*៣,៦ លានរៀល បើគិត ៤ ០០០ ៛ ក្នុងមួយដុល្លារ/)
+    assert.match(latte.km, /\$2\.50[\s\S]*\$75[\s\S]*\$900[\s\S]*3\.6 លានរៀល បើគិត 4,000 ៛ ក្នុងមួយដុល្លារ/)
     assert.match(latte.en, /\$2\.50[\s\S]*\$75[\s\S]*\$900[\s\S]*3\.6 million riel at 4,000 ៛/)
   })
 
   it("replaces the older versions: one 50/30/20, a 48-hour rule and no 72-hour one left to contradict it", () => {
-    assert.equal(TIPS.filter((t) => /50\/30\/20|៥០\/៣០\/២០|៥០%/.test(t.body.km + t.title.km)).length, 1)
-    assert.ok(!TIPS.some((t) => /៧២ ម៉ោង|72-hour/.test(t.title.km + t.title.en + t.body.km)))
+    assert.equal(TIPS.filter((t) => /50\/30\/20|៥០\/៣០\/២០|៥០%|— 50%/.test(t.body.km + t.title.km)).length, 1)
+    assert.ok(!TIPS.some((t) => /៧២ ម៉ោង|72 ម៉ោង|72-hour/.test(t.title.km + t.title.en + t.body.km)))
     // The weekly digest names its tips by id: every one still exists (the 72-hour id became the 48-hour one).
     const ids = ["rule-50-30-20", "track-small-spending", "rule-48-hours", "emergency-fund", "separate-goals", "pay-yourself-first"]
     for (const id of ids) assert.ok(TIPS.some((t) => t.id === id), id)

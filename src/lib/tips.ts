@@ -45,7 +45,7 @@ export const TIPS: Tip[] = [
     title: { km: "ក្បួនសន្សំមុនចាយ", en: "Pay yourself first" },
     body: {
       km: bulleted("ចាំចាយសល់ ទើបសន្សំ? ខែណាក៏មិនដែលសល់ដែរ។", [
-        "ថ្ងៃបើកប្រាក់ខែ ផ្ទេរ ១០% ចូលកាបូបសន្សំភ្លាម មុនចាយអ្វីទាំងអស់។",
+        "ថ្ងៃបើកប្រាក់ខែ ផ្ទេរ 10% ចូលកាបូបសន្សំភ្លាម មុនចាយអ្វីទាំងអស់។",
         "លុយដែលនៅសល់ ទើបជាថវិកាសម្រាប់ចាយប្រចាំខែ។",
         "សន្សំមុន ចាយក្រោយ ប្រាក់សន្សំទើបកើនរាល់ខែ មិនមែនចាំសំណាង។",
       ]),
@@ -60,12 +60,12 @@ export const TIPS: Tip[] = [
     id: "rule-48-hours",
     topic: "saving",
     series: "smart-spending",
-    title: { km: "ក្បួនទប់ចិត្ត ៤៨ ម៉ោង", en: "The 48-hour rule" },
+    title: { km: "ក្បួនទប់ចិត្ត 48 ម៉ោង", en: "The 48-hour rule" },
     body: {
       km: bulleted("ឃើញគេផ្សាយលក់តាមអនឡាញ ចិត្តចង់ចុចទិញភ្លាម?", [
         "កុំទាន់ចុចទិញ — ថតអេក្រង់ទុក ឬដាក់ក្នុងកន្ត្រកសិន។",
-        "រង់ចាំ ៤៨ ម៉ោង ហើយសួរខ្លួនឯងថា៖ ចាំបាច់ពិត ឬគ្រាន់តែចង់បាន?",
-        "បើនៅតែចាំបាច់ ហើយមានថវិកា ចាំទិញ — ភាគច្រើន ចិត្តចង់បាននោះរលាយបាត់ដោយខ្លួនឯង។",
+        "រង់ចាំ 48 ម៉ោង ហើយសួរខ្លួនឯងថា៖ ចាំបាច់ពិត ឬគ្រាន់តែចង់បាន?",
+        "បើនៅតែចាំបាច់ ហើយមានថវិកា ទើបទិញ — ភាគច្រើន ចិត្តចង់បាននោះរលាយបាត់ដោយខ្លួនឯង។",
       ]),
       en: bulleted("Saw it online and want to tap “buy” right now?", [
         "Don't buy yet: screenshot it or leave it in the cart.",
@@ -80,9 +80,9 @@ export const TIPS: Tip[] = [
     series: "smart-spending",
     title: { km: "ក្បួនកាហ្វេ និងចំណាយតូចតាច", en: "The latte factor" },
     body: {
-      km: bulleted("កាហ្វេមួយកែវ $២,៥០ មើលទៅតិចតួចណាស់ មែនទេ?", [
-        "មួយថ្ងៃមួយកែវ មួយខែអស់ $៧៥។",
-        "មួយឆ្នាំអស់ $៩០០ — ប្រហែល ៣,៦ លានរៀល បើគិត ៤ ០០០ ៛ ក្នុងមួយដុល្លារ។",
+      km: bulleted("កាហ្វេមួយកែវ $2.50 មើលទៅតិចតួចណាស់ មែនទេ?", [
+        "មួយថ្ងៃមួយកែវ មួយខែអស់ $75។",
+        "មួយឆ្នាំអស់ $900 — ប្រហែល 3.6 លានរៀល បើគិត 4,000 ៛ ក្នុងមួយដុល្លារ។",
         "មិនមែនហាមផឹកទេ — គ្រាន់តែកត់ត្រាការចាយតូចៗ ឱ្យដឹងខ្លួនថាលុយទៅណា។",
       ]),
       en: bulleted("A $2.50 coffee looks like nothing, right?", [
@@ -96,12 +96,12 @@ export const TIPS: Tip[] = [
     id: "rule-50-30-20",
     topic: "saving",
     series: "smart-spending",
-    title: { km: "ក្បួនស្រោមសំបុត្រ ៣ ថង់", en: "Three envelopes: 50/30/20" },
+    title: { km: "ក្បួនស្រោមសំបុត្រ 3 ថង់", en: "Three envelopes: 50/30/20" },
     body: {
       km: bulleted("ប្រាក់ខែចូល ចាយលាយគ្នាទាំងអស់ ចុងខែមិនដឹងលុយទៅណា?", [
-        "ថង់ទី ១ — ៥០% ចំណាយចាំបាច់៖ ថ្លៃផ្ទះ ម្ហូប និងទឹកភ្លើង។",
-        "ថង់ទី ២ — ៣០% ចំណាយតាមចិត្ត៖ ញ៉ាំក្រៅ ទិញអីវ៉ាន់ ដើរលេង។",
-        "ថង់ទី ៣ — ២០% ប្រាក់បម្រុងអាសន្ន — ថង់នេះ កុំប៉ះ។",
+        "ថង់ទី 1 — 50% ចំណាយចាំបាច់៖ ថ្លៃផ្ទះ ម្ហូប និងទឹកភ្លើង។",
+        "ថង់ទី 2 — 30% ចំណាយតាមចិត្ត៖ ញ៉ាំក្រៅ ទិញអីវ៉ាន់ ដើរលេង។",
+        "ថង់ទី 3 — 20% ប្រាក់បម្រុងអាសន្ន — ថង់នេះ កុំប៉ះ។",
       ]),
       en: bulleted("Salary in, everything spent from one pile, and by month end nobody knows where it went?", [
         "Envelope 1: 50% for needs (rent, food, water and electricity).",
@@ -115,7 +115,7 @@ export const TIPS: Tip[] = [
     topic: "saving",
     title: { km: "ប្រាក់បម្រុងសម្រាប់ពេលអាសន្ន", en: "Build an emergency fund" },
     body: {
-      km: "គោលដៅ៖ ប្រាក់ស្មើនឹងការចំណាយចាំបាច់ ៣ ទៅ ៦ ខែ ទុកដាច់ដោយឡែក។ ចាប់ផ្ដើមតូចៗ — សូម្បីតែ $១០ ក្នុងមួយសប្ដាហ៍ក៏ជួយបាន។",
+      km: "គោលដៅ៖ ប្រាក់ស្មើនឹងការចំណាយចាំបាច់ 3 ទៅ 6 ខែ ទុកដាច់ដោយឡែក។ ចាប់ផ្ដើមតូចៗ — សូម្បីតែ $10 ក្នុងមួយសប្ដាហ៍ក៏ជួយបាន។",
       en: "Aim for 3–6 months of essential expenses, kept separate. Start small — even $10 a week adds up.",
     },
   },
@@ -159,7 +159,7 @@ export const TIPS: Tip[] = [
     id: "slip-5-seconds",
     topic: "saving",
     series: "smart-spending",
-    title: { km: "ក្បួនកត់ត្រាវិក្កយបត្រ ៥ វិនាទី", en: "Record a slip in 5 seconds" },
+    title: { km: "ក្បួនកត់ត្រាវិក្កយបត្រ 5 វិនាទី", en: "Record a slip in 5 seconds" },
     body: {
       km: bulleted("ចាយហើយភ្លេចកត់ ចុងខែមិនដឹងលុយទៅណា?", [
         "ចាយរួច ថតរូប Slip ឬវិក្កយបត្រភ្លាម។",
@@ -178,7 +178,7 @@ export const TIPS: Tip[] = [
     topic: "saving",
     title: { km: "ពិនិត្យថវិកាប្រចាំខែ", en: "Review your month" },
     body: {
-      km: "ចុងខែ ចំណាយ ១០ នាទីមើលរបាយការណ៍៖ ប្រភេទណាចាយច្រើនជាងគេ? ខែក្រោយ កំណត់ថវិកាសម្រាប់ប្រភេទនោះ។",
+      km: "ចុងខែ ចំណាយ 10 នាទីមើលរបាយការណ៍៖ ប្រភេទណាចាយច្រើនជាងគេ? ខែក្រោយ កំណត់ថវិកាសម្រាប់ប្រភេទនោះ។",
       en: "At month end, spend 10 minutes on your report: which category cost the most? Set a budget for it next month.",
     },
   },
@@ -243,7 +243,7 @@ export const TIPS: Tip[] = [
     topic: "debt",
     title: { km: "ដឹងតម្លៃពិតនៃប្រាក់កម្ចី", en: "Know a loan's true cost" },
     body: {
-      km: "ការប្រាក់ ២% ក្នុងមួយខែ = ប្រហែល ២៤% ក្នុងមួយឆ្នាំ។ មុនខ្ចី បើក «គណនាប្រាក់កម្ចី» ក្នុងអេប ដើម្បីដឹងការប្រាក់សរុបដែលត្រូវបង់។",
+      km: "ការប្រាក់ 2% ក្នុងមួយខែ = ប្រហែល 24% ក្នុងមួយឆ្នាំ។ មុនខ្ចី បើក «គណនាប្រាក់កម្ចី» ក្នុងអេប ដើម្បីដឹងការប្រាក់សរុបដែលត្រូវបង់។",
       en: "2% a month is about 24% a year. Use the loan calculator before borrowing to see the total interest.",
     },
   },
@@ -279,9 +279,9 @@ export const TIPS: Tip[] = [
   {
     id: "card-utilization",
     topic: "credit",
-    title: { km: "ប្រើប័ណ្ណមិនលើស ៣០%", en: "Keep card use under 30%" },
+    title: { km: "ប្រើប័ណ្ណមិនលើស 30%", en: "Keep card use under 30%" },
     body: {
-      km: "ព្យាយាមប្រើមិនលើស ៣០% នៃកម្រិតឥណទាន។ ការប្រើជិតពេញកម្រិត ជាសញ្ញាហានិភ័យ ហើយអាចប៉ះពាល់ប្រវត្តិឥណទាន។",
+      km: "ព្យាយាមប្រើមិនលើស 30% នៃកម្រិតឥណទាន។ ការប្រើជិតពេញកម្រិត ជាសញ្ញាហានិភ័យ ហើយអាចប៉ះពាល់ប្រវត្តិឥណទាន។",
       en: "Try to use no more than 30% of your credit limit. Running close to the limit is a risk signal and can hurt your credit history.",
     },
   },
@@ -346,7 +346,7 @@ export const TIPS: Tip[] = [
     topic: "business",
     title: { km: "ទុកប្រាក់បម្រុងសម្រាប់ហាង", en: "Keep a business buffer" },
     body: {
-      km: "ទុកប្រាក់គ្រប់គ្រាន់សម្រាប់ចំណាយ ១-២ ខែ ដូចជាថ្លៃជួល ប្រាក់ខែ និងទឹកភ្លើង ពេលលក់មិនដាច់ ឬរដូវស្ងាត់។ ដាក់វាក្នុងគណនីដាច់ដោយឡែក កុំយកមកប្រើក្នុងការលក់ប្រចាំថ្ងៃ។",
+      km: "ទុកប្រាក់គ្រប់គ្រាន់សម្រាប់ចំណាយ 1-2 ខែ ដូចជាថ្លៃជួល ប្រាក់ខែ និងទឹកភ្លើង ពេលលក់មិនដាច់ ឬរដូវស្ងាត់។ ដាក់វាក្នុងគណនីដាច់ដោយឡែក កុំយកមកប្រើក្នុងការលក់ប្រចាំថ្ងៃ។",
       en: "Keep enough for 1–2 months of fixed costs (rent, wages, utilities) for slow seasons.",
     },
   },
@@ -355,7 +355,7 @@ export const TIPS: Tip[] = [
     topic: "business",
     title: { km: "ផ្ទៀងផ្ទាត់ជាមួយរបាយការណ៍ធនាគារ", en: "Match your bank statement" },
     body: {
-      km: "ម្ដងក្នុងមួយខែ នាំចូលរបាយការណ៍ ABA ឬ ACLEDA ដើម្បីប្រាកដថាគ្មានប្រតិបត្តិការណាមួយបាត់។ សមតុល្យក្នុងអេបដែលត្រូវនឹងធនាគារ ធ្វើឱ្យរបាយការណ៍ និងពន្ធត្រឹមត្រូវ។",
+      km: "ម្ដងក្នុងមួយខែ យករបាយការណ៍ ABA ឬ ACLEDA មកប្រៀបធៀបជាមួយអេប ដើម្បីប្រាកដថាគ្មានលុយចូល ឬចេញណាមួយភ្លេចកត់។ លេខក្នុងអេបត្រូវនឹងធនាគារ ទើបរបាយការណ៍ និងពន្ធត្រឹមត្រូវ។",
       en: "Once a month, import your ABA or ACLEDA statement to make sure no transaction is missing.",
     },
   },
@@ -375,7 +375,7 @@ export const TIPS: Tip[] = [
     topic: "saving",
     title: { km: "ទុកថវិកាចំណងដៃ និងបុណ្យទានជាមុន", en: "Budget for weddings and ceremonies" },
     body: {
-      km: "ការចូលរួមការ ចំណងដៃ និងបុណ្យទាន មកដល់ស្ទើររាល់ខែ តែយើងកម្រគិតទុកមុន។ ទុកថវិកាមួយចំណែកសម្រាប់ពិធីទាំងនេះរៀងរាល់ខែ ទើបមិនចាំបាច់ខ្ចីលុយពេលដល់រដូវការ។",
+      km: "ការចូលរួមមង្គលការ ចំណងដៃ និងបុណ្យទាន មកដល់ស្ទើររាល់ខែ តែយើងកម្រគិតទុកមុន។ ទុកថវិកាមួយចំណែកសម្រាប់ពិធីទាំងនេះរៀងរាល់ខែ ទើបមិនចាំបាច់ខ្ចីលុយពេលដល់រដូវការ។",
       en: "Weddings, gifts and ceremonies come almost every month, yet we rarely plan for them. Set a little aside each month so wedding season never means borrowing.",
     },
   },
@@ -501,7 +501,7 @@ export const TIPS: Tip[] = [
     topic: "saving",
     title: { km: "ជំងឺមួយដង អាចស៊ីលុយសន្សំច្រើនឆ្នាំ", en: "One illness can take years of savings" },
     body: {
-      km: "ពិនិត្យថាអ្នកមាន ប.ស.ស ឬធានារ៉ាប់រងសុខភាព ហើយដឹងថាវាគ្របដណ្តប់អ្វីខ្លះ។ ស្គាល់សិទ្ធិរបស់ខ្លួនមុនពេលឈឺ ប្រសើរជាងរកដឹងពេលនៅមន្ទីរពេទ្យ។",
+      km: "ពិនិត្យថាអ្នកមាន ប.ស.ស. ឬធានារ៉ាប់រងសុខភាព ហើយដឹងថាវាគ្របដណ្តប់អ្វីខ្លះ។ ស្គាល់សិទ្ធិរបស់ខ្លួនមុនពេលឈឺ ប្រសើរជាងរកដឹងពេលនៅមន្ទីរពេទ្យ។",
       en: "Check whether you have NSSF or health insurance, and what it covers. Knowing your rights before you fall ill beats finding out at the hospital.",
     },
   },
@@ -627,9 +627,9 @@ export const TIPS: Tip[] = [
   {
     id: "islamic-zakat",
     topic: "islamic",
-    title: { km: "ហ្សាកាត់ ២,៥%", en: "Zakat at 2.5%" },
+    title: { km: "ហ្សាកាត់ 2.5%", en: "Zakat at 2.5%" },
     body: {
-      km: "ហ្សាកាត់ = ២,៥% នៃទ្រព្យសុទ្ធដែលលើសនីសាប ហើយកាន់កាប់គ្រប់មួយឆ្នាំចន្ទគតិ ដែលហៅថា ហាវល៍។ អេបគណនាពីកាបូប និងមាសរបស់អ្នក។",
+      km: "ហ្សាកាត់ = 2.5% នៃទ្រព្យសុទ្ធដែលលើសនីសាប ហើយកាន់កាប់គ្រប់មួយឆ្នាំចន្ទគតិ ដែលហៅថា ហាវល៍។ អេបគណនាពីកាបូប និងមាសរបស់អ្នក។",
       en: "Zakat is 2.5% of net wealth above the Nisab, held for a full lunar year (hawl). The app works it out from your wallets and gold.",
     },
   },

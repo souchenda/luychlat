@@ -8,7 +8,7 @@ import { TIPS } from "./tips"
 
 const POOL = TIPS.filter((t) => t.topic !== "islamic")
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8").replace(/\r\n/g, "\n")
-const card = TIPS.find((t) => t.title.km === "ប្រើប័ណ្ណមិនលើស ៣០%")!
+const card = TIPS.find((t) => t.title.km === "ប្រើប័ណ្ណមិនលើស 30%")! // 0-9 since 30/11/2026; a title published with Khmer digits still matches (titleKey)
 
 describe("The 12:00 tip is always new (founder, 8/11/2026 — «គន្លឹះត្រូវតែថ្មីជានិច្ច»)", () => {
   it("regression: «ប្រើប័ណ្ណមិនលើស 30%» came back — a tip published on ANY earlier day is never picked again", () => {
@@ -42,5 +42,13 @@ describe("The 12:00 tip is always new (founder, 8/11/2026 — «គន្លឹ�
     assert.doesNotMatch(bot, /nextTip\(|defaultTip\(/)
     assert.match(bot, /if \(notice\) for \(const chat of await marketingChats\(\)\) await sendText\(chat, notice\)/)
     assert.match(read("supabase/migrations/20270300000000_tip_used.sql"), /t\.status = 'POSTED'/)
+  })
+})
+
+// Founder, 30/11/2026 («some wording is clumsy»; the digits rule of 21/10/2026): the pool itself in 0-9, so the app's tip of
+// the day, the 12:00 poster and its caption all read the same numbers (the poster and Telegram already converted them).
+describe("the tip pool in 0-9 digits", () => {
+  it("no Khmer digit in any tip's Khmer title or text", () => {
+    for (const t of TIPS) assert.doesNotMatch(t.title.km + t.body.km, /[០-៩]/, t.id)
   })
 })
