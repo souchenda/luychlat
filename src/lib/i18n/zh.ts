@@ -903,6 +903,8 @@ export const zh: Partial<Record<MessageKey, string>> = {
   "guide.settingsHint": "常见问题与分步帮助",
   "guide.search": "搜索问题…",
   "guide.noResults": "未找到结果，换个词试试。",
+  "guide.pictures": "图文指南 — 逐屏逐步说明",
+  "guide.faq": "常见问题",
   "guide.stillStuck": "还有疑问？请联系我们的团队。",
   "guide.needHelp": "需要帮助？",
   "support.title": "帮助与支持",

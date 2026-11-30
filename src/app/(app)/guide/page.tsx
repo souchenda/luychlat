@@ -1,12 +1,14 @@
 "use client"
 
-import { ArrowLeftIcon, BotIcon, ChevronDownIcon, ChevronRightIcon, CrownIcon, LifeBuoyIcon, ReceiptTextIcon, ScaleIcon, SearchIcon, ShieldCheckIcon, WalletIcon } from "lucide-react"
+import { ArrowLeftIcon, BotIcon, ChevronDownIcon, ChevronRightIcon, CircleHelpIcon, CrownIcon, ImagesIcon, LifeBuoyIcon, ReceiptTextIcon, ScaleIcon, SearchIcon, ShieldCheckIcon, WalletIcon } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { PictureGuide, chapterText } from "@/components/guide/picture-guide"
+import { CHAPTERS } from "@/lib/guide/chapters"
 import { GUIDE, type GuideSection } from "@/lib/guide/content"
 import { useT } from "@/lib/i18n/use-t"
 import { useLocaleStore } from "@/stores/locale-store"
@@ -41,6 +43,7 @@ export default function GuidePage() {
     ...s,
     items: s.items.filter((i) => matches(pick(i.q, locale)) || i.a.some((p) => matches(pick(p, locale))) || matches(pick(s.title, locale))),
   })).filter((s) => s.items.length > 0)
+  const chapters = CHAPTERS.filter((c) => matches(chapterText(c, locale)))
 
   return (
     <div className="space-y-5">
@@ -58,7 +61,24 @@ export default function GuidePage() {
         <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("guide.search")} className="h-11 pl-9" aria-label={t("guide.search")} />
       </div>
 
-      {sections.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">{t("guide.noResults")}</p>}
+      {chapters.length > 0 && (
+        <section id="pictures" className="scroll-mt-20 space-y-2">
+          <h2 className="flex items-center gap-2 px-1 text-sm font-semibold">
+            <ImagesIcon className="size-4 text-primary" aria-hidden />
+            {t("guide.pictures")}
+          </h2>
+          <PictureGuide chapters={chapters} locale={locale} open={Boolean(q)} />
+        </section>
+      )}
+
+      {sections.length > 0 && (
+        <h2 className="flex items-center gap-2 px-1 pt-2 text-base font-semibold">
+          <CircleHelpIcon className="size-4 text-primary" aria-hidden />
+          {t("guide.faq")}
+        </h2>
+      )}
+
+      {sections.length === 0 && chapters.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">{t("guide.noResults")}</p>}
 
       {sections.map((section) => {
         const Icon = ICONS[section.id]
