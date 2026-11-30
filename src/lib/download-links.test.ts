@@ -28,6 +28,15 @@ describe("The download page app.luychlat.com/download (Task #527)", () => {
     // The lesson of 27/10/2026: a second copy in Secure Folder / Dual App kept its own Adhan alarms.
     assert.match(DOWNLOAD_COPY.km.android.note, /Secure Folder/)
   })
+  // Founder, 30/11/2026: a new phone got stuck at Chrome's warning, «Install unknown apps» and Play Protect.
+  it("names the exact button for each of the three warnings a new phone shows, in both languages", () => {
+    for (const l of ["km", "en"] as const) {
+      const steps = DOWNLOAD_COPY[l].android.steps.join(" ")
+      for (const button of ["Download anyway", "Allow from this source", "More details", "Install anyway"]) assert.ok(steps.includes(button), `${l}: ${button}`)
+      assert.match(DOWNLOAD_COPY[l].android.why, /Google Play/)
+      assert.match(DOWNLOAD_COPY[l].android.why, /app\.luychlat\.com/)
+    }
+  })
   it("is a public page with its own QR code", () => {
     const page = read("src/app/download/page.tsx")
     assert.match(page, /QRCode\.toString\(DOWNLOAD_PAGE_URL/)

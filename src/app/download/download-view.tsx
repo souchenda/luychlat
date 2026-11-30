@@ -44,6 +44,7 @@ export function DownloadView({ qrSvg }: { qrSvg: string }) {
           </a>
         </Button>
         <Steps steps={c.android.steps} />
+        <p className="rounded-lg bg-sky-500/10 px-3 py-2 text-xs text-sky-900 dark:text-sky-200">{c.android.why}</p>
         <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">{c.android.note}</p>
       </Card>
 
