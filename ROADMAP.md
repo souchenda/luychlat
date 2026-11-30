@@ -119,6 +119,7 @@ dropped between sessions. The founder reviews it every evening.
 - [x] One-off morning briefing to the founder, 20/10/2026 07:00 — sent to 1 chat at 07:00:30
 - [x] Deploy cards in natural Khmer to the founder's private chat after every release; «Deploy Failed» once per commit (8ea16c5, 77b258b)
 - [x] Zero-downtime deploys again — two Nginx sites share the upstream (cf850c5)
+- [ ] ABA PayWay for PRO / ULTRA (founder, 30/11/2026): ABA Pay, KHQR and Visa / Mastercard in one checkout, the plan opened at once by PayWay's callback (no transaction number, no manual check); one-off payments only, never a stored card («no automatic charges»); the card logos in the website footer only once PayWay takes them; the Play build follows Google Play's billing policy; the keys via the Droplet console ⛔ 🟡 ដាក់ពាក្យជាអាជីវករ ABA PayWay ហើយផ្ញើគណនីសាកល្បង (sandbox) មកខ្ញុំ
 
 ## 5. 🚀 ហេដ្ឋារចនាសម្ព័ន្ធទូទាត់ឆ្លាតវៃ (Smart Merchant & Payment Infrastructure — Long-term / Future Vision)
 
