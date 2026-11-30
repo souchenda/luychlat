@@ -21,7 +21,8 @@
 
 .art { min-width: 0; padding-top: 24px; line-height: 1.85; }
 .art h1 { font-size: clamp(26px, 5vw, 34px); line-height: 1.5; margin: 8px 0 4px; color: var(--brand-deep); }
-@media (prefers-color-scheme: dark) { .art h1 { color: var(--brand); } }
+@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .art h1 { color: var(--brand); } }
+:where(:root[data-theme="dark"]) .art h1 { color: var(--brand); }
 .art .m-lead { color: var(--muted); margin: 0 0 24px; }
 .art h2 { font-size: 22px; line-height: 1.6; margin: 40px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .art h3 { font-size: 18px; margin: 28px 0 8px; }
@@ -46,7 +47,8 @@
 .m-box.m-note { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 35%, transparent); }
 .m-box.m-warn { background: #fef2f2; border-color: #fecaca; color: #7f1d1d; }
 .m-box.m-tip { background: var(--gold-soft); border-color: color-mix(in srgb, var(--gold) 40%, transparent); }
-@media (prefers-color-scheme: dark) { .m-box.m-warn { background: #2a1414; border-color: #5b2121; color: #fecaca; } }
+@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .m-box.m-warn { background: #2a1414; border-color: #5b2121; color: #fecaca; } }
+:where(:root[data-theme="dark"]) .m-box.m-warn { background: #2a1414; border-color: #5b2121; color: #fecaca; }
 
 .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 20px; }
 .pager a { flex: 1; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: var(--ink); min-height: 48px; }

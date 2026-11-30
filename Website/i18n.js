@@ -232,6 +232,12 @@ window.SITE_T = {
   "ft.privacy": "Privacy and terms",
   "ft.download": "Download",
   "ft.community": "Telegram community",
+  "ft.payT": "Pay for PRO / ULTRA with",
+  "ft.payNote": "Scan from any bank app — ABA, ACLEDA, Wing…",
+  "ft.theme": "Colour",
+  "ft.thAuto": "Auto",
+  "ft.thLight": "Light",
+  "ft.thDark": "Dark",
   "ft.support": "Support",
   "ft.rights": "All rights reserved"
 },
@@ -466,6 +472,12 @@ window.SITE_T = {
   "ft.privacy": "隐私与条款",
   "ft.download": "下载",
   "ft.community": "Telegram 社区",
+  "ft.payT": "PRO / ULTRA 付款方式",
+  "ft.payNote": "任何银行 App 扫码即可 —— ABA、ACLEDA、Wing…",
+  "ft.theme": "颜色",
+  "ft.thAuto": "跟随手机",
+  "ft.thLight": "浅色",
+  "ft.thDark": "深色",
   "ft.support": "客服",
   "ft.rights": "版权所有"
 }

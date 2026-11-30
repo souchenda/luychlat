@@ -48,7 +48,8 @@ fi
 FILES="index.html personal.html family.html business.html islamic.html privacy.html delete-account.html 404.html site.css site.js helpline.js i18n.js islamic-t.js privacy-t.js
 delete-t.js business-t.js personal-t.js family-t.js icons.svg logo.png logo-islamic.png screen-business.webp screen-personal.webp og.png og-islamic.png robots.txt sitemap.xml
 favicon.ico
-manual.html manual.css manual-t.js manual-img/login.jpg manual-img/signup.jpg"
+manual.html manual.css manual-t.js manual-img/login.jpg manual-img/signup.jpg
+theme.js bakong.svg"
 # Every page in English and Chinese too, at its own address (scripts/website-i18n.mjs — founder, 5/11/2026).
 for l in en zh; do for p in index personal family business islamic privacy delete-account manual; do FILES="$FILES $l/$p.html"; done; done
 
@@ -65,7 +66,7 @@ for f in $FILES; do cp "$SRC/$f" "$next/$f"; done
 # browsers keep them for hours or days, so a new page must never meet yesterday's CSS or screenshot (founder, 28/10/2026
 # — the new footer drawn with the old styles). A file that did not change keeps its address and its cache.
 version_assets() {
-  for a in site.css site.js helpline.js i18n.js islamic-t.js privacy-t.js delete-t.js business-t.js personal-t.js family-t.js manual.css manual-t.js screen-business.webp screen-personal.webp logo.png logo-islamic.png og.png og-islamic.png; do
+  for a in site.css site.js theme.js bakong.svg helpline.js i18n.js islamic-t.js privacy-t.js delete-t.js business-t.js personal-t.js family-t.js manual.css manual-t.js screen-business.webp screen-personal.webp logo.png logo-islamic.png og.png og-islamic.png; do
     v=$(sha256sum "$1/$a" | cut -c1-8)
     re=$(printf '%s' "$a" | sed 's/\./\\./g')
     for page in "$1"/*.html "$1"/en/*.html "$1"/zh/*.html; do
