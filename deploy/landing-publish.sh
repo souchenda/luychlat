@@ -47,9 +47,10 @@ fi
 
 FILES="index.html personal.html family.html business.html islamic.html privacy.html delete-account.html 404.html site.css site.js helpline.js i18n.js islamic-t.js privacy-t.js
 delete-t.js business-t.js personal-t.js family-t.js icons.svg logo.png logo-islamic.png screen-business.webp screen-personal.webp og.png og-islamic.png robots.txt sitemap.xml
-favicon.ico"
+favicon.ico
+manual.html manual.css manual-t.js manual-img/login.jpg manual-img/signup.jpg"
 # Every page in English and Chinese too, at its own address (scripts/website-i18n.mjs — founder, 5/11/2026).
-for l in en zh; do for p in index personal family business islamic privacy delete-account; do FILES="$FILES $l/$p.html"; done; done
+for l in en zh; do for p in index personal family business islamic privacy delete-account manual; do FILES="$FILES $l/$p.html"; done; done
 
 for f in $FILES; do [ -f "$SRC/$f" ] || { echo "Missing $SRC/$f — nothing published."; exit 1; }; done
 
@@ -58,13 +59,13 @@ mkdir -p "$BACKUP_ROOT"
 [ -d "$DEST" ] && cp -a "$DEST" "$BACKUP_ROOT/$stamp" && echo "✓ Backup: $BACKUP_ROOT/$stamp"
 
 next="$DEST.next"
-rm -rf "$next" && mkdir -p "$next/en" "$next/zh"
+rm -rf "$next" && mkdir -p "$next/en" "$next/zh" "$next/manual-img"
 for f in $FILES; do cp "$SRC/$f" "$next/$f"; done
 # Every page asks for its styles, scripts and pictures by content version («site.css?v=1a2b3c4d»): Cloudflare and the
 # browsers keep them for hours or days, so a new page must never meet yesterday's CSS or screenshot (founder, 28/10/2026
 # — the new footer drawn with the old styles). A file that did not change keeps its address and its cache.
 version_assets() {
-  for a in site.css site.js helpline.js i18n.js islamic-t.js privacy-t.js delete-t.js business-t.js personal-t.js family-t.js screen-business.webp screen-personal.webp logo.png logo-islamic.png og.png og-islamic.png; do
+  for a in site.css site.js helpline.js i18n.js islamic-t.js privacy-t.js delete-t.js business-t.js personal-t.js family-t.js manual.css manual-t.js screen-business.webp screen-personal.webp logo.png logo-islamic.png og.png og-islamic.png; do
     v=$(sha256sum "$1/$a" | cut -c1-8)
     re=$(printf '%s' "$a" | sed 's/\./\\./g')
     for page in "$1"/*.html "$1"/en/*.html "$1"/zh/*.html; do

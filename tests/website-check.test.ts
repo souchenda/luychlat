@@ -38,6 +38,21 @@ describe("luychlat.com passes its quality gate (founder, 28/10/2026 — «the wh
     assert.match(readFileSync(join(process.cwd(), ".githooks/pre-push"), "utf8"), /node scripts\/website-check\.mjs/)
   })
 
+  // Regression (30/11/2026): luychlat.com/manual answered 404 after its release — the page, its styles and its pictures
+  // were in Website/ but not on landing-publish.sh's list, so «Published 42 files» quietly left them out.
+  it("every page of the site and every file a page uses is on the publish list", { skip: !deployHere && "deploy/ is not in the build context" }, () => {
+    const pub = readFileSync(join(process.cwd(), "deploy/landing-publish.sh"), "utf8")
+    const files = new Set(pub.match(/^FILES="([^"]+)"/m)![1].split(/\s+/).filter(Boolean))
+    const loop = pub.match(/for l in en zh; do for p in ([a-z -]+); do FILES="\$FILES \$l\/\$p\.html"; done; done/)!
+    for (const l of ["en", "zh"]) for (const p of loop[1].trim().split(/\s+/)) files.add(`${l}/${p}.html`)
+    const i18n = readFileSync(join(process.cwd(), "scripts/website-i18n.mjs"), "utf8")
+    for (const [, file] of i18n.matchAll(/\{ name: "[^"]*", file: "([^"]+)"/g)) {
+      assert.ok(files.has(file), `${file} is not published`)
+      const html = readFileSync(join(process.cwd(), "Website", file), "utf8")
+      for (const [, ref] of html.matchAll(/(?:src|href)="([^"#?:]+\.(?:css|js|jpg|png|webp|svg))"/g)) assert.ok(files.has(ref), `${file} uses ${ref}, which is not published`)
+    }
+  })
+
   // Regression (Search Console, 9/11/2026): /personal.html, /personal/ and /index.html were second addresses of a page.
   it("one address per page: .html, a trailing slash and index answer 301 to the clean address, never the 404 page", { skip: !deployHere && "deploy/ is not in the build context" }, () => {
     const pub = readFileSync(join(process.cwd(), "deploy/landing-publish.sh"), "utf8")
