@@ -12,12 +12,12 @@ import { communityChannel, communityChannelConfigured, isCommunityChannel, islam
 import { islamicBulletinHtml, islamicMarket } from "@/lib/islamic/market"
 import { nbcRatesBlock } from "@/lib/nbc-rates"
 import { bulletinDecision, HELD_NOTE, isWeekday, shouldPollMarket, type BulletinDecision } from "@/lib/bulletin-timing"
-import { founderChats } from "@/lib/server/admin-routes"
 import { compactFooter } from "@/lib/post-footer"
 import { SITE_URL } from "@/lib/app-site"
 import { holdForApproval } from "@/lib/server/scheduled-posts"
 import { EVENING_RATES_WEEKDAYS } from "@/lib/scheduled-posts"
 import { claimDaily } from "@/lib/server/claim-daily"
+import { opsDests } from "@/lib/server/ops-group"
 
 /**
  * Every morning @luychlat_bot posts one Khmer "daily market update" to the
@@ -235,7 +235,7 @@ async function tellHeld(day: string, nbcDate: string | null) {
   const { data: claimed } = await claimDaily("bulletin-held", day)
   if (claimed !== true) return
   let sent = 0
-  for (const chat of await founderChats()) if ((await tg("sendMessage", { chat_id: chat, text: HELD_NOTE })).ok) sent++
+  for (const dest of await opsDests("alerts")) if ((await tg("sendMessage", { ...dest, text: HELD_NOTE })).ok) sent++
   logEvent("warn", "bulletin", `Bulletins held ${day}: no NBC rate for today by 10:00 (latest ${nbcDate ?? "none"}) — founder told in ${sent} chat(s)`)
 }
 

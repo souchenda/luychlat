@@ -9,6 +9,7 @@ import { botDb, botKey, tg } from "@/lib/server/telegram-bot"
 import { logEvent } from "@/lib/server/events"
 import { devopsChats } from "@/lib/server/admin-routes"
 import { claimDaily } from "@/lib/server/claim-daily"
+import { opsDests } from "@/lib/server/ops-group"
 
 /**
  * Sources (no API keys):
@@ -331,8 +332,8 @@ async function integrityAlert(kind: "nbc" | "gold", day: string, detail: string)
     kind === "nbc" ? "• បើបងចង់ដាក់អត្រាថ្ងៃនេះដោយដៃ៖ /setrate <អត្រា>" : "• បើបងចង់ដាក់តម្លៃថ្ងៃនេះដោយដៃ៖ /setgold <លក់> <ទិញ>",
   ].join("\n")
   let reached = 0
-  for (const chat of await devopsChats({ founderFallback: true }))
-    if ((await tg("sendMessage", { chat_id: chat, text, disable_notification: true }).catch(() => null))?.ok) reached += 1
+  for (const dest of await opsDests("alerts", () => devopsChats({ founderFallback: true })))
+    if ((await tg("sendMessage", { ...dest, text, disable_notification: true }).catch(() => null))?.ok) reached += 1
   logEvent("warn", kind === "nbc" ? "nbc" : "local-gold", `Source late, founder told in ${reached} chat(s): ${detail}`)
 }
 

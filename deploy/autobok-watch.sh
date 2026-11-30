@@ -19,19 +19,27 @@ env_value() {
 }
 
 send() {
-  local text="$1" url chats container
+  local text="$1" url chats container thread
   url="${DATABASE_URL:-$(env_value DATABASE_URL)}"
   [ -n "$url" ] || return 0
-  chats=$(docker run --rm -e DATABASE_URL="$url" -e PGCONNECT_TIMEOUT=15 postgres:17-alpine \
-    sh -c 'psql "$DATABASE_URL" -X -A -t -q -c "select distinct l.chat_id from public.telegram_links l join public.app_admins a on a.user_id = l.user_id"' 2>/dev/null | tr '\n' ' ')
+  # «LCA Ops» › 🩺 when set (founder, 30/11/2026 — deploy/ops-chat.sh); else the admins' linked chats.
+  OPS_CHAT="" OPS_THREAD=""
+  . deploy/ops-chat.sh && ops_split "$(ops_dest alerts "$url")"
+  thread="$OPS_THREAD"
+  if [ -n "$OPS_CHAT" ]; then
+    chats="$OPS_CHAT"
+  else
+    chats=$(docker run --rm -e DATABASE_URL="$url" -e PGCONNECT_TIMEOUT=15 postgres:17-alpine \
+      sh -c 'psql "$DATABASE_URL" -X -A -t -q -c "select distinct l.chat_id from public.telegram_links l join public.app_admins a on a.user_id = l.user_id"' 2>/dev/null | tr '\n' ' ')
+  fi
   [ -n "${chats// /}" ] || return 0
   container=$([ "$(cat deploy/run/active-slot 2>/dev/null)" = "green" ] && echo luysmart-green || echo luysmart)
-  docker exec -e ALERT_TEXT="$text" -e ALERT_CHATS="$chats" "$container" node -e '
+  docker exec -e ALERT_TEXT="$text" -e ALERT_CHATS="$chats" -e ALERT_THREAD="$thread" "$container" node -e '
 const t = process.env.TELEGRAM_BOT_TOKEN || ""
 if (!t) process.exit(0)
 ;(async () => {
   for (const id of process.env.ALERT_CHATS.trim().split(/\s+/))
-    await fetch("https://api.telegram.org/bot" + t + "/sendMessage", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: Number(id), text: process.env.ALERT_TEXT }) }).catch(() => null)
+    await fetch("https://api.telegram.org/bot" + t + "/sendMessage", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: Number(id), text: process.env.ALERT_TEXT, ...(process.env.ALERT_THREAD ? { message_thread_id: Number(process.env.ALERT_THREAD) } : {}) }) }).catch(() => null)
 })()
 ' >/dev/null 2>&1 || true
 }

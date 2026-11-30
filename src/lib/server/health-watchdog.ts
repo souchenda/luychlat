@@ -6,6 +6,7 @@ import { logEvent } from "@/lib/server/events"
 import { devopsChats } from "@/lib/server/admin-routes"
 import { AUTO_NOTICE } from "@/lib/incident-notices"
 import { claimDaily } from "@/lib/server/claim-daily"
+import { opsDests } from "@/lib/server/ops-group"
 
 /**
  * Runs every minute from the dispatcher (production only):
@@ -225,7 +226,7 @@ export const shouldPage = (issue: Issue, since: number, now: number) => PAGE_ISS
 
 /** An outage message: the DevOps chat, or — none set — the super admins (critical). */
 async function sendCritical(text: string) {
-  for (const chat of await devopsChats({ critical: true })) await tg("sendMessage", { chat_id: chat, text, disable_web_page_preview: true })
+  for (const dest of await opsDests("alerts", () => devopsChats({ critical: true }))) await tg("sendMessage", { ...dest, text, disable_web_page_preview: true })
 }
 
 /** The figure an incident's peak tracks (CPU %, RAM %, disk %, app memory %, DB ms). */
@@ -385,7 +386,7 @@ async function weeklySummary() {
   if (claimed !== true) return
   const { data } = await botDb().rpc("bot_health_summary", { p_key: botKey(), p_days: 7 })
   // A server log: the DevOps chat only (not sent when none is set).
-  if (data) for (const chat of await devopsChats()) await tg("sendMessage", { chat_id: chat, text: summaryText(data as Summary), disable_web_page_preview: true })
+  if (data) for (const dest of await opsDests("reports", () => devopsChats())) await tg("sendMessage", { ...dest, text: summaryText(data as Summary), disable_web_page_preview: true })
 }
 
 /** Free disk space in GB (the nightly report). */

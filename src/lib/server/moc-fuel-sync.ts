@@ -26,9 +26,9 @@ import { scheduleFuelPost } from "./scheduled-posts"
 import { currentMarket, setFuelPrices } from "./market-sync"
 import { askGemini, askGroq, type Answer } from "./slip-bot"
 import { botDb, botKey, botToken, tg } from "./telegram-bot"
-import { founderChats } from "@/lib/server/admin-routes"
 import { communityChannelConfigured } from "@/lib/server/channel"
 import { claimDaily } from "@/lib/server/claim-daily"
+import { opsDests } from "@/lib/server/ops-group"
 
 const CHANNEL = "mocnewsfeed"
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
@@ -62,7 +62,7 @@ async function claim(job: string, day: string) {
 
 async function toSuperAdmins(text: string) {
   // The founder's private chat — a sync status, not an approval item (founder, 20/10/2026).
-  for (const chat of await founderChats()) await tg("sendMessage", { chat_id: chat, text, disable_web_page_preview: true }).catch(() => null)
+  for (const dest of await opsDests("alerts")) await tg("sendMessage", { ...dest, text, disable_web_page_preview: true }).catch(() => null)
 }
 
 /**

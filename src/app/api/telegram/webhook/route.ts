@@ -51,6 +51,8 @@ import { handlePoolFlowCallback, handlePoolSlip, handlePoolSpendText, isPoolFlow
 import { noteGroupJoined, noteGroupLeft, noteGroupSeen } from "@/lib/server/group-guard"
 import { handleBizGroupCommand, handleKhqrGroupMessage } from "@/lib/server/biz-group-bot"
 import { handleSetApprovalGroup, isSetApprovalGroupCommand } from "@/lib/server/approval-group"
+import { isSetOpsGroupCommand } from "@/lib/ops-route"
+import { handleSetOpsGroup } from "@/lib/server/ops-group"
 import { duaWantsAudio, handleDuaAudio, handleDuaCallback, handleSetDua, type DuaIncoming } from "@/lib/server/dua-audio-bot"
 import { isDuaCallback, isSetDuaCommand } from "@/lib/dua-audio"
 import { handlePlaceReviewCallback, isPlaceReviewCallback } from "@/lib/server/place-alerts"
@@ -102,7 +104,7 @@ type Update = {
     contact?: { phone_number: string; user_id?: number }
     /** Shared with the "📍 my location" button (/atm). */
     location?: { latitude: number; longitude: number }
-    chat: { id: number; type: string; title?: string }
+    chat: { id: number; type: string; title?: string; is_forum?: boolean }
     from?: { id?: number; is_bot?: boolean; username?: string; first_name?: string; last_name?: string; language_code?: string }
     /** Links and formatting (the channel guard reads hidden text links). */
     entities?: Entity[]
@@ -142,6 +144,7 @@ async function handleGroupMessage(
   fromId?: number,
   photo?: { fileId: string | null; replyTo: number | null; uniqueId?: string | null; messageId?: number; fromName?: string },
   title?: string,
+  forum = false,
 ) {
   // Track the group (it is left after 10 minutes without an active pool or business linked).
   await noteGroupSeen(chatId).catch(() => null)
@@ -173,6 +176,11 @@ async function handleGroupMessage(
   // A super admin makes this group the content approval room («LCA Approval», founder 19/10/2026).
   if (isSetApprovalGroupCommand(command)) {
     await handleSetApprovalGroup(chatId, fromId, title, lang)
+    return
+  }
+  // A super admin makes this group «LCA Ops»: the system's messages, one topic per kind (founder, 30/11/2026).
+  if (isSetOpsGroupCommand(command)) {
+    await handleSetOpsGroup(chatId, fromId, title, forum)
     return
   }
   // A business KHQR group: /biz, /biz link CODE.
@@ -502,7 +510,7 @@ export async function POST(request: Request) {
       uniqueId: message.photo?.find((p) => p.file_id === fileId)?.file_unique_id ?? null,
       messageId: message.message_id,
       fromName: [message.from?.first_name, message.from?.last_name].filter(Boolean).join(" ") || message.from?.username || "",
-    }, message.chat.title)
+    }, message.chat.title, message.chat.is_forum === true)
     return NextResponse.json({ ok: true })
   }
   if (!message || message.chat.type !== "private") return NextResponse.json({ ok: true })

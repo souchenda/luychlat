@@ -121,7 +121,7 @@ test("wired: every event feeds the watch; its own timer; the health body; the fo
   const health = readFileSync("src/app/api/health/route.ts", "utf8")
   assert.match(health, /status: scheduler === "ok" \? "ok" : "degraded"/)
   const watch = readFileSync("src/lib/server/function-watch.ts", "utf8")
-  assert.match(watch, /founderChats\(\)/)
+  assert.match(watch, /opsDests\("alerts"\)/) // «LCA Ops» › 🩺, else the founder's chat (30/11/2026)
   assert.match(watch, /maskNumbers\(text\)/)
   assert.match(watch, /→ \$\{reached\} chat\(s\)/)
 })

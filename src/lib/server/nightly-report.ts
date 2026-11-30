@@ -9,13 +9,13 @@ import { dailyScorecard, parseRoadmap, summaryParts } from "@/lib/roadmap-scorec
 import { checkActions, curate, paginate } from "@/lib/report-standard"
 import { isSunday, searchConsoleLine } from "@/lib/search-console"
 import { waitingCards } from "./waiting-cards"
-import { founderChats } from "./admin-routes"
 import { logEvent } from "./events"
 import { diskFreeGb, findIssues, takeSample } from "./health-watchdog"
 import { phnomPenhToday } from "./market-sync"
 import { searchConsoleWeek } from "./search-console"
 import { botDb, botKey, tg } from "./telegram-bot"
 import { claimDaily } from "@/lib/server/claim-daily"
+import { opsDests } from "@/lib/server/ops-group"
 
 export async function nightlyReportTick() {
   const now = phnomPenhToday()
@@ -36,7 +36,7 @@ async function morningBriefingTick(now: { day: string; hour: number; minute: num
   const sample = await takeSample()
   const text = morningBriefingText({ healthy: findIssues([sample]).length === 0, diskFreeGb: diskFreeGb() })
   let sent = 0
-  for (const chat of await founderChats()) if ((await tg("sendMessage", { chat_id: chat, text })).ok) sent++
+  for (const dest of await opsDests("reports")) if ((await tg("sendMessage", { ...dest, text })).ok) sent++
   logEvent(sent ? "info" : "warn", "nightly-report", `Morning briefing ${now.day} sent to ${sent} chat(s)`)
 }
 
@@ -70,12 +70,12 @@ export async function sendNightlyReport(day: string): Promise<number> {
   })
   const pages = paginate(text)
   let sent = 0
-  // The founder's private chat only — never «LCA Approval» (an approval queue, founder 20/10/2026). A chat counts as
-  // reached only when every part arrived.
-  for (const chat of await founderChats()) {
+  // «LCA Ops» › 📊 when set (founder, 30/11/2026), else the founder's private chat — never «LCA Approval» (an approval
+  // queue, founder 20/10/2026). A chat counts as reached only when every part arrived.
+  for (const dest of await opsDests("reports")) {
     let all = true
     for (const page of pages) {
-      const res = await tg("sendMessage", { chat_id: chat, text: page, disable_web_page_preview: true })
+      const res = await tg("sendMessage", { ...dest, text: page, disable_web_page_preview: true })
       if (res.ok) continue
       all = false
       logEvent("error", "nightly-report", `Nightly report not delivered: ${res.description ?? "?"}`, { fold: true })

@@ -127,7 +127,12 @@ cluttered, and unreadable»):
 4. **Style:** plain text, a blank line between blocks, only 📊 🚀 ✅ 🟢/🟠 🎯 (👥 for members) — no flags (a test bans
    them). A report over Telegram's 4,096 characters is a bug; `paginate` is only the safety net (numbered parts, every
    line kept), and a chat counts as reached only when every part arrived.
-5. **The owner is explicit, never guessed:** in `ROADMAP.md` an open item that waits on someone ends with
+5. **Where they go — «LCA Ops» (founder, 30/11/2026 — «the bot looks messy, hard to follow»):** every system message
+   (deploy and website cards, function and server alerts, the watchers, the nightly / end-of-day / weekly reports) goes to
+   the private ops group set with `/setopsgroup`, one topic per kind (🚀 / 🩺 / 📊 — `lib/ops-route.ts`, `opsDests`,
+   `deploy/ops-chat.sh`); unset, the founder's private chat as before. Money (payments, bills, held slips, SoundBox) never
+   goes to a group (`ops-route.test.ts`); approvals stay in «LCA Approval».
+6. **The owner is explicit, never guessed:** in `ROADMAP.md` an open item that waits on someone ends with
    «⛔ <owner emoji> <next step>» — 🟢 live, the founder tests · 🟡 the founder acts or approves · ⏳ someone outside (an
    Imam, a recording, a licence) · ⚙️ engineering — e.g. «⛔ 🟡 ចុច ✅ លើកាត #833»; a test fails the build on any
    untagged «⛔». The release card keeps its one Khmer line.

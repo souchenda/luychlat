@@ -20,7 +20,13 @@ send() {
   token=$(env_value TELEGRAM_BOT_TOKEN)
   [ -n "$token" ] || return 0
   route=$(env_value DEVOPS_CHAT_ID)
-  if [ -n "$route" ]; then
+  # «LCA Ops» first (founder, 30/11/2026 — deploy/ops-chat.sh): the website card in 🚀, the site watch in 🩺.
+  OPS_CHAT=""
+  . "$APP_DIR/deploy/ops-chat.sh" 2>/dev/null && ops_split "$(ops_dest "${2:-alerts}" "$(env_value DATABASE_URL)")"
+  if [ -n "$OPS_CHAT" ]; then
+    chats=$OPS_CHAT
+    thread=$OPS_THREAD
+  elif [ -n "$route" ]; then
     chats=${route%%:*}
     thread=""
     case "$route" in *:*) thread=${route#*:} ;; esac
@@ -39,7 +45,7 @@ send() {
 }
 
 # `landing-watch.sh notify «text»`: one message by the same route (deploy/landing-publish.sh uses it).
-if [ "${1:-}" = "notify" ]; then send "${2:-}"; exit 0; fi
+if [ "${1:-}" = "notify" ]; then send "${2:-}" deploy; exit 0; fi
 
 # 1. Up, and our page
 body=$(curl -s -m 20 -A "LuyChlat-landing-watch" -w '\n%{http_code}' "$URL" || printf '\n000')

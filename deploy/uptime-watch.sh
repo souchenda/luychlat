@@ -20,7 +20,13 @@ send() {
   token=$(env_value TELEGRAM_BOT_TOKEN)
   [ -n "$token" ] || return 0
   route=$(env_value DEVOPS_CHAT_ID)
-  if [ -n "$route" ]; then
+  # «LCA Ops» first (founder, 30/11/2026 — deploy/ops-chat.sh): the app down / back in 🩺.
+  OPS_CHAT=""
+  . "$APP_DIR/deploy/ops-chat.sh" 2>/dev/null && ops_split "$(ops_dest alerts "$(env_value DATABASE_URL)")"
+  if [ -n "$OPS_CHAT" ]; then
+    chats=$OPS_CHAT
+    thread=$OPS_THREAD
+  elif [ -n "$route" ]; then
     chats=${route%%:*}
     thread=""
     case "$route" in *:*) thread=${route#*:} ;; esac

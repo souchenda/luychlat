@@ -110,7 +110,8 @@ describe("Wiring: only the channels' discussion groups, nothing else (founder, 2
   it("the morning reaction check: once a day from 09:00, the founder told only when a channel differs, the count logged", () => {
     const guard = read("src/lib/server/channel-guard.ts")
     assert.match(guard, /claimDaily\("reaction-audit", now\.day\)/)
-    assert.match(guard, /for \(const chat of await founderChats\(\)\)/)
+    // «LCA Ops» › 🩺 when set, else the founder's chat (founder, 30/11/2026 — lib/server/ops-group.ts).
+    assert.match(guard, /for \(const dest of await opsDests\("alerts"\)\)/)
     assert.match(guard, /sent to \$\{sent\} chat\(s\)/)
     assert.match(read("src/lib/server/bot-dispatch.ts"), /await reactionAuditTick\(\)/)
   })

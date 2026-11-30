@@ -9,10 +9,10 @@ import { tmpdir } from "os"
 import path from "path"
 
 import { evaluate, mayRestart, missedJobs, missedText, newState, quietHour, rosterText, schedulerOkText, schedulerState, schedulerText, type RosterChange } from "@/lib/function-watch"
-import { founderChats } from "@/lib/server/admin-routes"
 import { logEvent } from "@/lib/server/events"
 import { dispatcherExpected, heartbeat, recentEvents } from "@/lib/server/heartbeat"
 import { botDb, botKey, maskNumbers, tg } from "@/lib/server/telegram-bot"
+import { opsDests } from "@/lib/server/ops-group"
 
 const state = newState()
 let scheduler: { state: "stuck" | "stalled"; since: number } | null = null
@@ -59,8 +59,9 @@ export function healedToday(now = Date.now()): number {
 /** Sends to every founder chat; returns how many really received it (never a bare «sent»). Silent unless `loud`. */
 async function send(text: string, now: number, loud = false): Promise<number> {
   let reached = 0
-  for (const chat of await founderChats()) {
-    const r = await tg("sendMessage", { chat_id: chat, text: maskNumbers(text), disable_web_page_preview: true, disable_notification: !loud || quietHour(now) }).catch(() => null)
+  // «LCA Ops» › 🩺 when set (founder, 30/11/2026), else the founder's chat.
+  for (const dest of await opsDests("alerts")) {
+    const r = await tg("sendMessage", { ...dest, text: maskNumbers(text), disable_web_page_preview: true, disable_notification: !loud || quietHour(now) }).catch(() => null)
     if (r?.ok) reached += 1
   }
   return reached

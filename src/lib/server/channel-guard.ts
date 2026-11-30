@@ -3,8 +3,8 @@
 // morning check of the channels' reactions, to the founder's private chat only when they differ.
 import { floodTracker, guardVerdict, isCommentReaction, MUTE_MS, reactionDrift, reactionFixText, type GuardMessage, type ReactionType } from "@/lib/bot/channel-guard"
 
-import { founderChats } from "./admin-routes"
 import { logEvent } from "./events"
+import { opsDests } from "./ops-group"
 import { isDiscussionGroup, publicChannels } from "./group-guard"
 import { phnomPenhToday } from "./market-sync"
 import { sendText, tg } from "./telegram-bot"
@@ -76,6 +76,6 @@ export async function reactionAuditTick() {
   if (!channels.length) logEvent("warn", "channel-guard", "Reaction check: no channel could be read", { fold: true })
   if (!notes.length) return logEvent("info", "channel-guard", `Reaction check ${now.day}: both channels on the positive list`, { fold: true })
   let sent = 0
-  for (const chat of await founderChats()) if ((await sendText(chat, notes.join("\n\n")).catch(() => null))?.ok) sent++
+  for (const dest of await opsDests("alerts")) if ((await sendText(dest.chat_id, notes.join("\n\n"), dest.message_thread_id ? { message_thread_id: dest.message_thread_id } : {}).catch(() => null))?.ok) sent++
   logEvent(sent ? "info" : "warn", "channel-guard", `Reaction check ${now.day}: ${notes.length} channel(s) differ — sent to ${sent} chat(s)`, { fold: true })
 }

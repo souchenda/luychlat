@@ -161,6 +161,15 @@ if [ -z "$chats" ]; then
 fi
 
 sent=0
+# «LCA Ops» › 🚀 when the founder set it with /setopsgroup (founder, 30/11/2026 — deploy/ops-chat.sh); else his private chat.
+. "$(dirname "$0")/ops-chat.sh"
+ops_split "$(ops_dest deploy "$(env_value DATABASE_URL)")"
+if [ -n "$OPS_CHAT" ]; then
+  ok=$(curl -s -m 15 "https://api.telegram.org/bot$token/sendMessage" --data-urlencode "chat_id=$OPS_CHAT" ${OPS_THREAD:+--data-urlencode "message_thread_id=$OPS_THREAD"} \
+    --data-urlencode "parse_mode=HTML" --data-urlencode "disable_web_page_preview=true" --data-urlencode "text=$text" | grep -c '"ok":true')
+  [ "$ok" = "1" ] && sent=1
+  chats=""
+fi
 for chat in $chats; do
   # A private chat only — a group or channel id is negative («LCA Approval» is -5578121916).
   case "$chat" in ''|-*|*[!0-9]*) continue ;; esac

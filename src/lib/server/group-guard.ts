@@ -97,6 +97,11 @@ export async function groupSweepTick() {
   let left = 0
   for (const row of data as { chat_id: number | string }[]) {
     const chatId = Number(row.chat_id)
+    if (await (await import("./ops-group")).isOpsChat(chatId)) {
+      // «LCA Ops» (founder, 30/11/2026 — the system's messages): never left either; stop tracking it.
+      await noteGroupLeft(chatId)
+      continue
+    }
     if ((await isCommunityChat(chatId)) || (await isApprovalChat(chatId))) {
       // Never leave the community chat or the approval group; stop tracking it.
       await noteGroupLeft(chatId)

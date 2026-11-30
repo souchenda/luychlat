@@ -5,6 +5,7 @@ import { type Capacity, capacityItems, dueReminders, reminderText } from "@/lib/
 import { devopsChats } from "@/lib/server/admin-routes"
 import { logEvent } from "@/lib/server/events"
 import { botDb, botKey, tg } from "@/lib/server/telegram-bot"
+import { opsDests } from "@/lib/server/ops-group"
 
 export async function capacityTick(now = Date.now()) {
   // At 09:05 Cambodia time and then every hour at :05 — a quiet, readable hour, not a minute-by-minute alarm.
@@ -17,11 +18,11 @@ export async function capacityTick(now = Date.now()) {
     const { data: sent } = await botDb().rpc("bot_capacity_reminders", { p_key: botKey() })
     const due = dueReminders(items, (sent ?? {}) as Record<string, { level: string; sent_at: string }>, now)
     if (!due.length) return
-    const chats = await devopsChats({ critical: true })
+    const dests = await opsDests("alerts", () => devopsChats({ critical: true }))
     for (const item of due) {
       let reached = 0
-      for (const chat of chats) {
-        const r = await tg("sendMessage", { chat_id: chat, text: reminderText(item), disable_web_page_preview: true })
+      for (const dest of dests) {
+        const r = await tg("sendMessage", { ...dest, text: reminderText(item), disable_web_page_preview: true })
         if (r.ok) reached++
       }
       // Remembered only once someone really received it (no silent «sent» — CLAUDE.md, post-deploy rule 6).

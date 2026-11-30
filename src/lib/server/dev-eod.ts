@@ -14,8 +14,8 @@ import { faultsToday, healedToday } from "./function-watch"
 import { diskFreeGb, findIssues, takeSample } from "./health-watchdog"
 import { phnomPenhToday } from "./market-sync"
 import { botDb, botKey, sendText } from "./telegram-bot"
-import { founderChats } from "@/lib/server/admin-routes"
 import { claimDaily } from "@/lib/server/claim-daily"
+import { opsDests } from "@/lib/server/ops-group"
 
 export type Report = {
   day: string
@@ -111,10 +111,10 @@ export async function devEodTick() {
   // log said «sent»). The log counts the chats that really received every part.
   const pages = paginate(text)
   let sent = 0
-  for (const chat of await founderChats()) {
+  for (const dest of await opsDests("reports")) {
     let all = true
     for (const page of pages) {
-      if ((await sendText(chat, page).catch(() => null))?.ok) continue
+      if ((await sendText(dest.chat_id, page, dest.message_thread_id ? { message_thread_id: dest.message_thread_id } : {}).catch(() => null))?.ok) continue
       all = false
       break
     }
