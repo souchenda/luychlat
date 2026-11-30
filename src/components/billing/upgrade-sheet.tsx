@@ -32,6 +32,8 @@ export type PaymentInstructions = {
   account_name?: string
   account_number?: string
   khqr_image_url?: string
+  /** Shown on luychlat.com/pay too (founder, 30/11/2026) — the QR, name and bank only, never the account number. */
+  public_page?: boolean
   note_km?: string
   note_en?: string
 }

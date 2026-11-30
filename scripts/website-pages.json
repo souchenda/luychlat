@@ -1,98 +1,110 @@
 {
   "/": {
-    "hash": "ddf8302d95be3471",
+    "hash": "368e0b0affcad95a",
     "lastmod": "2026-11-30"
   },
   "/en/": {
-    "hash": "e42af7fa0865b637",
+    "hash": "29b0607800409da2",
     "lastmod": "2026-11-30"
   },
   "/zh/": {
-    "hash": "0a951f2b2e71bef8",
+    "hash": "8661221e196d8d68",
     "lastmod": "2026-11-30"
   },
   "/personal": {
-    "hash": "08414cd0a701f71b",
+    "hash": "56eaf64201496447",
     "lastmod": "2026-11-30"
   },
   "/en/personal": {
-    "hash": "ca21e80745574fad",
+    "hash": "f21c9817171b7c89",
     "lastmod": "2026-11-30"
   },
   "/zh/personal": {
-    "hash": "378b34e703dd7457",
+    "hash": "af7fe6629265395a",
     "lastmod": "2026-11-30"
   },
   "/family": {
-    "hash": "7990d10b629648d0",
+    "hash": "84e25137d49ba474",
     "lastmod": "2026-11-30"
   },
   "/en/family": {
-    "hash": "3c2c9cd3ab7c5e6f",
+    "hash": "7ecd49efdf125e0d",
     "lastmod": "2026-11-30"
   },
   "/zh/family": {
-    "hash": "060b9a2d3518b7dd",
+    "hash": "bbe9a2a99fac63c3",
     "lastmod": "2026-11-30"
   },
   "/business": {
-    "hash": "06b037970b09f028",
+    "hash": "77eec2e4f35f3942",
     "lastmod": "2026-11-30"
   },
   "/en/business": {
-    "hash": "6d3e1af099a8a331",
+    "hash": "d323ba3942ef9982",
     "lastmod": "2026-11-30"
   },
   "/zh/business": {
-    "hash": "82783eb131a433c1",
+    "hash": "962dfed020c91723",
     "lastmod": "2026-11-30"
   },
   "/islamic": {
-    "hash": "4ec68a9fd1463c53",
+    "hash": "813a391fae56edb5",
     "lastmod": "2026-11-30"
   },
   "/en/islamic": {
-    "hash": "6b94ef58617d8901",
+    "hash": "76a1d1ccd5eb8c60",
     "lastmod": "2026-11-30"
   },
   "/zh/islamic": {
-    "hash": "9ee5e63e9a31b0d1",
+    "hash": "28508564a36dfeba",
     "lastmod": "2026-11-30"
   },
   "/privacy": {
-    "hash": "8b706ba123e1c88f",
+    "hash": "2e8d7c8d942fa05d",
     "lastmod": "2026-11-30"
   },
   "/en/privacy": {
-    "hash": "78e7f4b384603de7",
+    "hash": "9d67e22f09ac08f4",
     "lastmod": "2026-11-30"
   },
   "/zh/privacy": {
-    "hash": "868bcbf27cbf3a08",
+    "hash": "3c97ea4e86f8832f",
     "lastmod": "2026-11-30"
   },
   "/delete-account": {
-    "hash": "a5173367bed91543",
+    "hash": "7ea0bcec7e3a1eed",
     "lastmod": "2026-11-30"
   },
   "/en/delete-account": {
-    "hash": "be12a35a1599b6da",
+    "hash": "eb7805ad5fc57eb3",
     "lastmod": "2026-11-30"
   },
   "/zh/delete-account": {
-    "hash": "6324c332ecd72209",
+    "hash": "b9e98845e832a42c",
     "lastmod": "2026-11-30"
   },
   "/manual": {
-    "hash": "09f616dea75eb3d9",
+    "hash": "d30b9a6c679a9c05",
     "lastmod": "2026-11-30"
   },
   "/en/manual": {
-    "hash": "17e9a98aabcab228",
+    "hash": "5d344d8c20fdebd3",
     "lastmod": "2026-11-30"
   },
   "/zh/manual": {
-    "hash": "dc7f9c8c0f6a452d",
+    "hash": "4560db0800bdb1ec",
+    "lastmod": "2026-11-30"
+  },
+  "/pay": {
+    "hash": "ca1da3ab943cf543",
+    "lastmod": "2026-11-30"
+  },
+  "/en/pay": {
+    "hash": "fe7b69a93e6cccd3",
+    "lastmod": "2026-11-30"
+  },
+  "/zh/pay": {
+    "hash": "f6f5a3c9f0efad48",
     "lastmod": "2026-11-30"
   }
 }

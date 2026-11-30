@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { useT } from "@/lib/i18n/use-t"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
@@ -64,7 +65,7 @@ export function PaymentInstructionsForm() {
     },
     onError: () => toast.error(t("common.error")),
   })
-  const field = (key: keyof Instructions) => ({
+  const field = (key: Exclude<keyof Instructions, "public_page">) => ({
     value: form[key] ?? "",
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [key]: e.target.value })),
   })
@@ -149,6 +150,14 @@ export function PaymentInstructionsForm() {
               <Label htmlFor="pi-number">{t("admin.accountNumber")}</Label>
               <Input id="pi-number" inputMode="numeric" maxLength={40} className="font-mono" {...field("account_number")} />
             </div>
+          </div>
+          {/* luychlat.com/pay (founder, 30/11/2026): off until the business KHQR is in — the QR, name and bank only. */}
+          <div className="flex items-start justify-between gap-3 rounded-xl border px-3 py-2.5">
+            <div className="min-w-0 space-y-0.5">
+              <Label htmlFor="pi-public">{t("admin.qrPublic")}</Label>
+              <p className="text-[11px] text-muted-foreground">{t("admin.qrPublicHint")}</p>
+            </div>
+            <Switch id="pi-public" checked={form.public_page === true} disabled={!qr} onCheckedChange={(v) => setForm((f) => ({ ...f, public_page: v }))} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="pi-km">{t("admin.noteKm")}</Label>

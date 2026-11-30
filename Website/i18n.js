@@ -237,6 +237,7 @@ window.SITE_T = {
   "ft.thAuto": "Auto",
   "ft.thLight": "Light",
   "ft.thDark": "Dark",
+  "ft.pay": "Pay",
   "ft.support": "Support",
   "ft.rights": "All rights reserved"
 },
@@ -476,6 +477,7 @@ window.SITE_T = {
   "ft.thAuto": "跟随手机",
   "ft.thLight": "浅色",
   "ft.thDark": "深色",
+  "ft.pay": "付款",
   "ft.support": "客服",
   "ft.rights": "版权所有"
 }

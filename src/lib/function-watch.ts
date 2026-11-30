@@ -86,6 +86,7 @@ export const SOURCE_KM: Record<string, string> = {
   "dua-audio": "សំឡេងឌុអា",
   orders: "ការកម្ម៉ង់ទុកមុន",
   "voice-alert": "សំឡេងជូនដំណឹង",
+  "public-pay": "ទំព័របង់ប្រាក់ luychlat.com/pay",
 }
 
 export const sourceLabel = (source: string) => SOURCE_KM[source] ?? RULES.find((r) => r.id === source)?.label ?? source

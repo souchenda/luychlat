@@ -564,3 +564,29 @@ details a { color: var(--brand); }
 .foot-theme { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: .85rem; }
 @media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .theme button[aria-pressed="true"] { color: #022c22; } }
 :where(:root[data-theme="dark"]) .theme button[aria-pressed="true"] { color: #022c22; }
+
+/* luychlat.com/pay (founder, 30/11/2026): plans, the KHQR card (pay.js), the steps */
+.pay { padding: 40px 0 64px; }
+.pay-in { max-width: 560px; text-align: center; }
+.pay h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 5vw, 2.1rem); }
+.pay .lead { margin: 0 auto 22px; color: var(--muted); }
+.pay-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pay-plans > div { padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.pay-plans > div > b { font-size: .85rem; letter-spacing: .06em; color: var(--brand); }
+.pay-plans p { margin: 4px 0 0; font-size: 1.35rem; font-weight: 700; }
+.pay-plans p span { font-size: .85rem; font-weight: 500; color: var(--muted); }
+.pay-plans small { color: var(--muted); }
+.pay-more { margin: 10px 0 22px; font-size: .9rem; }
+.pay-more a { color: var(--brand); }
+.pay-card { margin: 0 auto; max-width: 320px; padding: 18px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
+.pay-card[hidden] { display: none; }
+.pay-frame { background: #fff; border-radius: 14px; padding: 10px; }
+.pay-frame img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.pay-card figcaption { display: grid; gap: 2px; margin-top: 12px; }
+.pay-card figcaption b { font-size: 1.05rem; letter-spacing: .03em; }
+.pay-card figcaption small { color: var(--muted); }
+.pay-wait { display: grid; justify-items: center; gap: 12px; }
+.pay-wait p { margin: 0; color: var(--muted); }
+.pay-steps { text-align: left; margin: 26px 0 0; padding-left: 1.3em; display: grid; gap: 8px; }
+.pay-cta { justify-content: center; margin-top: 22px; }
+.pay .fine { margin-top: 18px; color: var(--muted); font-size: .85rem; }

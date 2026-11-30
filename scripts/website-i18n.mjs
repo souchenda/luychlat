@@ -32,6 +32,7 @@ export const PAGES = [
   { name: "privacy", file: "privacy.html", t: "privacy-t.js" },
   { name: "delete-account", file: "delete-account.html", t: "delete-t.js" },
   { name: "manual", file: "manual.html", t: "manual-t.js" },
+  { name: "pay", file: "pay.html", t: "pay-t.js" },
 ]
 const NAMES = new Set(PAGES.map((p) => p.name))
 

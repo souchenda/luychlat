@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh" data-fixed-lang="zh"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>用 KHQR 支付 PRO / ULTRA | App Luy Chlat</title>
+  <meta name="description" content="用任何银行 App 扫 KHQR 支付 App Luy Chlat PRO 或 ULTRA —— 核对名称、付款，然后在应用中确认。">
+  <meta name="theme-color" content="#065f46">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="canonical" href="https://luychlat.com/zh/pay"><link rel="alternate" hreflang="km" href="https://luychlat.com/pay"><link rel="alternate" hreflang="en" href="https://luychlat.com/en/pay"><link rel="alternate" hreflang="zh" href="https://luychlat.com/zh/pay"><link rel="alternate" hreflang="x-default" href="https://luychlat.com/pay">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../site.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="./" aria-label="App Luy Chlat">
+        <img src="../logo.png" alt="" width="40" height="40">
+        <span><b>អេប លុយឆ្លាត</b><small>App Luy Chlat</small></span>
+      </a>
+      <div class="nav-end">
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="km" aria-pressed="false" data-href="../pay">ខ្មែរ</button>
+          <button type="button" data-lang="en" aria-pressed="false" data-href="../en/pay">EN</button>
+          <button type="button" data-lang="zh" aria-pressed="true" data-href="pay">中文</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="pay">
+    <div class="wrap pay-in">
+      <h1 data-i="p.h1">支付 PRO / ULTRA</h1>
+      <p class="lead" data-i="p.lead">用任何银行 App 扫 KHQR —— ABA、ACLEDA、Wing…</p>
+
+      <div class="pay-plans">
+        <div><b>PRO</b><p><b data-plan="PRO" data-m="$2.99" data-y="$24.99">$2.99</b> <span data-i="pr.perMonth">/ 月</span></p><small data-plan-khr="PRO" data-m="12,000 ៛" data-y="100,000 ៛">12,000 ៛</small></div>
+        <div><b>ULTRA</b><p><b data-plan="ULTRA" data-m="$6.99" data-y="$59.99">$6.99</b> <span data-i="pr.perMonth">/ 月</span></p><small data-plan-khr="ULTRA" data-m="28,000 ៛" data-y="240,000 ៛">28,000 ៛</small></div>
+      </div>
+      <p class="pay-more"><a href="./#pricing" data-i="p.compare">查看各方案包含的功能及年付价格 →</a></p>
+
+      <!-- The KHQR: only once the super admin ticked «បង្ហាញលើ luychlat.com/pay» in Admin (pay.js → app.luychlat.com/api/pay/site) -->
+      <figure class="pay-card" id="pay-qr" hidden="">
+        <div class="pay-frame"><img id="pay-img" alt="KHQR" width="240" height="240"></div>
+        <figcaption><b id="pay-name"></b><small id="pay-bank"></small></figcaption>
+      </figure>
+      <div class="pay-card pay-wait" id="pay-wait">
+        <span class="khqr"><img src="../bakong.svg" alt="" width="24" height="24">KHQR</span>
+        <p data-i="p.wait">付款二维码在应用中：设置 › 方案 › 选择 PRO 或 ULTRA。</p>
+      </div>
+
+      <ol class="pay-steps">
+        <li data-i="p.s1">付款前核对二维码上的账户名。</li>
+        <li data-i="p.s2">按所选方案的价格付款（月付或年付）。</li>
+        <li data-i="p.s3">付款后：打开应用 › 设置 › 方案 › 填写交易编号，点「我已付款 — 提交审核」。或在 Telegram 发送付款凭证。</li>
+      </ol>
+      <div class="cta pay-cta">
+        <a class="btn btn-lg" href="https://app.luychlat.com/settings/plan" data-i="p.confirm">在应用中确认付款</a>
+        <a class="btn btn-lg btn-ghost" href="https://t.me/luychlat_support" target="_blank" rel="noopener" data-i="p.slip">在 Telegram 发送凭证</a>
+      </div>
+      <p class="fine" data-i="p.fine">我们核对后开通，通常在工作时间内几小时完成。绝不自动扣款。App Luy Chlat 从不索要您的卡号、OTP 验证码或密码。</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <div class="foot-brand">
+        <div class="brand">
+          <img src="../logo.png" alt="" width="36" height="36">
+          <span><b>អេប លុយឆ្លាត</b><small>App Luy Chlat</small></span>
+        </div>
+        <p class="foot-tag" data-i="ft.tag">手机里的记账本，专为柬埔寨家庭打造</p>
+        <div class="socials">
+          <a href="https://www.facebook.com/appluychlat" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></a>
+          <a href="https://t.me/LuyChlatCommunity" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"></path><path d="M22 2 15 22l-4-9-9-4z"></path></svg></a>
+        </div>
+        <p class="foot-pay"><span class="khqr"><img src="../bakong.svg" alt="" width="24" height="24">KHQR</span><small data-i="ft.payNote">任何银行 App 均可支付 PRO / ULTRA</small></p>
+      </div>
+      <!-- Three even columns and a legal line (founder, 29/10/2026 — «what do you think?»): who it is for, the app, contact.
+           «គណនីផ្លូវការ» on the home page stays the trust block (only these are us). -->
+      <nav class="foot-cols" aria-label="Footer">
+        <div>
+          <h4 data-i="ft.colFor">适合谁</h4>
+          <a href="personal" data-i="ft.personal">个人</a>
+          <a href="family" data-i="ft.family">家庭</a>
+          <a href="business" data-i="ft.business">店主</a>
+          <a href="islamic" data-i="ft.islamic">伊斯兰模式</a>
+        </div>
+        <div>
+          <h4 data-i="ft.colApp">应用</h4>
+          <a href="https://app.luychlat.com/download" data-i="ft.download">下载</a>
+          <a href="https://app.luychlat.com" data-i="ft.open">打开应用</a>
+          <a href="./#pricing" data-i="nav.pricing">价格</a>
+          <a href="pay" data-i="ft.pay">付款</a>
+          <a href="./#tips" data-i="nav.tips">贴士</a>
+        </div>
+        <div>
+          <h4 data-i="ft.colContact">联系我们</h4>
+          <a href="https://t.me/luychlat_support" target="_blank" rel="noopener" data-i="ft.support">客服</a>
+          <a href="mailto:info@luychlat.com">info@luychlat.com</a>
+        </div>
+      </nav>
+      <div class="foot-bottom">
+        <p class="copy">© 2026 App Luy Chlat · <span data-i="ft.rights">版权所有</span></p>
+        <nav class="legal" aria-label="Legal">
+          <a href="manual" data-i="ft.manual">使用手册</a>
+          <a href="privacy" data-i="ft.privacy">隐私与条款</a>
+          <a href="delete-account" data-i="ft.delete">删除账户</a>
+        </nav>
+        <div class="foot-theme">
+          <span data-i="ft.theme">颜色</span>
+          <div class="theme" role="group" aria-label="Colour">
+            <button type="button" data-theme-set="auto" aria-pressed="true" data-i="ft.thAuto">跟随手机</button>
+            <button type="button" data-theme-set="light" aria-pressed="false" data-i="ft.thLight">浅色</button>
+            <button type="button" data-theme-set="dark" aria-pressed="false" data-i="ft.thDark">深色</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../pay-t.js"></script>
+  <script src="../i18n.js"></script>
+  <script src="../site.js"></script>
+  <script src="../pay.js"></script>
+  <script src="../helpline.js" defer=""></script>
+</body></html>

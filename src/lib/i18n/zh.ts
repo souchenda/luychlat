@@ -1073,6 +1073,8 @@ export const zh: Partial<Record<MessageKey, string>> = {
   "admin.qrUpload": "上传二维码图片",
   "admin.qrRemove": "移除图片",
   "admin.qrHint": "在 ABA App 中截图您的二维码（收款 › KHQR）并上传。PNG/JPG，最大 2 MB。",
+  "admin.qrPublic": "在 luychlat.com/pay 显示",
+  "admin.qrPublicHint": "所有人都能看到二维码、账户名和银行（不显示账号）。请使用商家 KHQR，而非个人账户。",
   "admin.qrUrl": "二维码图片链接",
   "admin.qrUrlBlocked": "此链接无法显示（安全策略），请改为上传图片。",
   "admin.qrUploaded": "图片已上传 — 点击保存",
