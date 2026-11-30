@@ -6,7 +6,7 @@ import { dirname, join } from "node:path"
 import { JSDOM } from "jsdom"
 
 const ROOT = "Website"
-const SUB = ["personal.html", "family.html", "business.html", "islamic.html", "privacy.html", "delete-account.html"]
+const SUB = ["personal.html", "family.html", "business.html", "islamic.html", "privacy.html", "delete-account.html", "manual.html"]
 // Every page in its three languages (scripts/website-i18n.mjs writes /en/ and /zh/ — founder, 5/11/2026).
 const PAGES = ["index.html", "en/index.html", "zh/index.html", ...SUB.flatMap((p) => [p, `en/${p}`, `zh/${p}`]), "404.html"]
 // Khmer letters \u2014 the riel sign \u00AB\u17DB\u00BB (U+17DB) aside: it is a currency, in every language.
