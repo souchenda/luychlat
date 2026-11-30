@@ -93,12 +93,22 @@ public class SoundboxKeepAlivePlugin extends Plugin {
     public void batteryStatus(PluginCall call) {
         JSObject result = new JSObject();
         result.put("ignoring", ignoringBatteryOptimizations());
+        // false in the Google Play build (B3): the button opens the battery list, the person picks the app there
+        result.put("direct", BuildConfig.BATTERY_PROMPT);
         call.resolve(result);
     }
 
     @PluginMethod
     public void requestBatteryExemption(PluginCall call) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || ignoringBatteryOptimizations()) {
+            call.resolve();
+            return;
+        }
+        if (!BuildConfig.BATTERY_PROMPT) {
+            // Google Play (B3 — docs/play-store-readiness.md): no direct prompt, Android's battery-optimisation list.
+            Intent list = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+            list.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(list);
             call.resolve();
             return;
         }

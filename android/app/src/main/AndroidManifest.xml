@@ -85,7 +85,6 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- The prayer's vibration with the phone on vibrate, or chosen in the app (Task #476 — PhoneQuiet). -->
     <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- The prayer-time Adhan at the exact minute, the screen locked (founder, 20/10/2026 — lib/native-prayer.ts):
          SCHEDULE_EXACT_ALARM, which the person allows once in «Alarms & reminders» (AdhanAlarmPlugin.openExactAlarmSettings;
          an inexact alarm until then). The sideloaded APK also has USE_EXACT_ALARM (granted at install). -->

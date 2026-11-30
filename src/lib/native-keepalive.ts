@@ -19,7 +19,7 @@ type KeepAlivePlugin = {
   ringerMode(): Promise<{ mode: "normal" | "vibrate" | "silent" }>
   start(o: { title: string; body: string }): Promise<void>
   stop(): Promise<void>
-  batteryStatus(): Promise<{ ignoring: boolean }>
+  batteryStatus(): Promise<{ ignoring: boolean; direct?: boolean }>
   requestBatteryExemption(): Promise<void>
 }
 
@@ -112,6 +112,18 @@ export async function batteryExempt(): Promise<boolean | null> {
   return KeepAlive.batteryStatus().then(
     (r) => r.ignoring,
     () => null,
+  )
+}
+
+/**
+ * Whether the button shows Android's direct prompt (the sideloaded APK) or only opens the battery list (the Google Play
+ * build — B3, docs/play-store-readiness.md); an APK before the field answers nothing → direct, as it always was.
+ */
+export async function batteryPromptDirect(): Promise<boolean> {
+  if (!isNativeApp()) return true
+  return KeepAlive.batteryStatus().then(
+    (r) => r.direct !== false,
+    () => true,
   )
 }
 

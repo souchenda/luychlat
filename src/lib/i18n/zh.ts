@@ -3823,6 +3823,8 @@ export const zh: Partial<Record<MessageKey, string>> = {
   "soundbox.batteryTitle": "请允许应用不受限制地使用电池",
   "soundbox.batteryHint": "锁屏时 Android 可能为省电暂停应用，收款提醒会延迟。点击下方并选择「允许」，让 SoundBox 在锁屏时也能立即播报。",
   "soundbox.batteryAllow": "立即允许",
+  "soundbox.batteryHintList": "锁屏时 Android 可能为省电暂停应用，收款提醒会延迟。点击下方，选择「所有应用」，找到「App Luy Chlat」并选择「不优化」。",
+  "soundbox.batteryOpenList": "打开电池设置",
   "settings.soundTest": "测试声音",
   "settings.soundTestHint": "点一下：「叮叮」后用高棉语播报金额——检查收银台音量",
   "settings.voiceSpeed": "语音速度",

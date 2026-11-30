@@ -171,6 +171,6 @@ Every phase is done before the freeze; a feature not live on 2026-12-14 moves af
 ### Freeze and launch
 
 - [x] Play policy blockers B1 and B2 (founder, 15/11/2026 — docs/play-store-readiness.md): a «play» build without the self-updater or USE_EXACT_ALARM (`deploy/build-apk.sh play` → a private .aab); the sideloaded APK unchanged
-- [ ] Play blocker B3 — the SoundBox battery prompt (shop work, after the personal-first priorities) ⛔ ⚙️ ជំនួសការសុំអនុញ្ញាតថ្មដោយប៊ូតុងបើកការកំណត់ថ្ម
+- [x] Play blocker B3 — the SoundBox battery prompt (30/11/2026): the Google Play build has no REQUEST_IGNORE_BATTERY_OPTIMIZATIONS; its button «បើកការកំណត់ថ្ម» opens Android's battery list with the steps (All apps › «អេប លុយឆ្លាត» › Don't optimise); the sideloaded APK keeps the direct prompt (`BuildConfig.BATTERY_PROMPT`) ⛔ 🟢 ពេលបង្កើត APK ថ្មី៖ SoundBox › ប៊ូតុងថ្មនៅតែសួរ «អនុញ្ញាត» ដូចមុន
 - [ ] Feature Freeze 2026-12-15 → 2026-12-31: Closed Testing, bug fixes and Google Play Console policy compliance only (store listing, data-safety form, target API level)
 - [ ] Target Launch 2027-01-01: the official public launch of «អេប លុយឆ្លាត» on the Google Play Store

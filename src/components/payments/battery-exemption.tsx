@@ -11,12 +11,14 @@ import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { useT } from "@/lib/i18n/use-t"
-import { batteryExempt, requestBatteryExemption } from "@/lib/native-keepalive"
+import { batteryExempt, batteryPromptDirect, requestBatteryExemption } from "@/lib/native-keepalive"
 
 export function BatteryExemptionCard() {
   const t = useT()
   const [exempt, setExempt] = useState<boolean | null>(null)
+  const [direct, setDirect] = useState(true)
   useEffect(() => {
+    void batteryPromptDirect().then(setDirect)
     const check = () => void batteryExempt().then(setExempt)
     check()
     // Back from Android's prompt: checked again.
@@ -30,9 +32,9 @@ export function BatteryExemptionCard() {
         <BatteryChargingIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
         {t("soundbox.batteryTitle")}
       </p>
-      <p className="text-xs text-amber-900/80 dark:text-amber-200/80">{t("soundbox.batteryHint")}</p>
+      <p className="text-xs text-amber-900/80 dark:text-amber-200/80">{t(direct ? "soundbox.batteryHint" : "soundbox.batteryHintList")}</p>
       <Button type="button" size="sm" className="h-10 w-full rounded-xl" onClick={() => void requestBatteryExemption()}>
-        {t("soundbox.batteryAllow")}
+        {t(direct ? "soundbox.batteryAllow" : "soundbox.batteryOpenList")}
       </Button>
     </div>
   )

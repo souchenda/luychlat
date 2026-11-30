@@ -92,7 +92,7 @@ describe("The SoundBox announced by the phone itself (founder, 24/10/2026 — Ta
     assert.match(s, /handler\.removeCallbacks\(watchdog\);\s+if \(feed != null\) feed\.stop\(\);/) // onDestroy
     const m = read("android/app/src/main/AndroidManifest.xml")
     assert.match(m, /android:foregroundServiceType="specialUse"/)
-    assert.match(m, /android\.permission\.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS/)
+    assert.match(read("android/app/src/sideload/AndroidManifest.xml"), /android\.permission\.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS/) // sideloaded APK only (B3)
   })
 
   it("Task #492: the server reads the token from the X-Soundbox-Token header (1.10+), the query / body only for 1.9", () => {

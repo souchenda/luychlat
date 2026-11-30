@@ -50,5 +50,6 @@ page · privacy policy at https://luychlat.com/privacy (add the bank-notificatio
 2. ✅ B2 — decided 15/11/2026, done: `SCHEDULE_EXACT_ALARM` in every build, `USE_EXACT_ALARM` in the sideloaded APK only;
    the Play build rings an inexact Adhan until the person allows «Alarms & reminders» (AdhanAlarmPlugin's fallback and
    settings button).
-3. ⏸ B3 — shop work, after the personal-first priorities (founder's rule) — the SoundBox battery prompt becomes «open battery settings» (one extra tap for the shop), or we file the
-   declaration and wait for Google's answer.
+3. ✅ B3 — done 30/11/2026 (founder approved): the Play build drops REQUEST_IGNORE_BATTERY_OPTIMIZATIONS and opens
+   `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` with the steps in the card; the sideloaded APK keeps the direct prompt
+   (`BATTERY_PROMPT` build flag, `android/app/src/sideload/AndroidManifest.xml`). No declaration to file.

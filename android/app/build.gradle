@@ -48,10 +48,13 @@ android {
         sideload {
             dimension "store"
             buildConfigField "boolean", "SELF_UPDATE", "true"
+            // B3: the direct «Allow unrestricted battery» prompt, sideloaded APK only (docs/play-store-readiness.md)
+            buildConfigField "boolean", "BATTERY_PROMPT", "true"
         }
         play {
             dimension "store"
             buildConfigField "boolean", "SELF_UPDATE", "false"
+            buildConfigField "boolean", "BATTERY_PROMPT", "false"
         }
     }
     buildTypes {

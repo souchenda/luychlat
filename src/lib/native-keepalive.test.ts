@@ -49,8 +49,14 @@ describe("The SoundBox with the screen locked — kept awake in the Android app 
 
   it("the Android side: a «specialUse» foreground service with a partial wake lock, its permissions, the plugin registered first", { skip: native }, () => {
     const manifest = read("android/app/src/main/AndroidManifest.xml")
-    for (const p of ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE", "WAKE_LOCK", "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"])
+    for (const p of ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE", "WAKE_LOCK"])
       assert.match(manifest, new RegExp(`android\\.permission\\.${p}"`), p)
+    // B3 (docs/play-store-readiness.md): the direct battery prompt is the sideloaded APK's only; Google Play opens the list.
+    assert.doesNotMatch(manifest, /REQUEST_IGNORE_BATTERY_OPTIMIZATIONS/)
+    assert.match(read("android/app/src/sideload/AndroidManifest.xml"), /android\.permission\.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/)
+    const gradle = read("android/app/build.gradle")
+    assert.match(gradle, /sideload \{[^}]*buildConfigField "boolean", "BATTERY_PROMPT", "true"/)
+    assert.match(gradle, /play \{[^}]*buildConfigField "boolean", "BATTERY_PROMPT", "false"/)
     assert.match(manifest, /android:name="\.SoundboxKeepAliveService"\s+android:exported="false"\s+android:foregroundServiceType="specialUse"/)
     const service = read("android/app/src/main/java/com/luychlat/app/SoundboxKeepAliveService.java")
     assert.match(service, /startForeground\(NOTIFICATION_ID, notification, ServiceInfo\.FOREGROUND_SERVICE_TYPE_SPECIAL_USE\)/)
@@ -60,6 +66,10 @@ describe("The SoundBox with the screen locked — kept awake in the Android app 
     const plugin = read("android/app/src/main/java/com/luychlat/app/SoundboxKeepAlivePlugin.java")
     assert.match(plugin, /@CapacitorPlugin\(name = "SoundboxKeepAlive"\)/)
     assert.match(plugin, /Settings\.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS/)
+    assert.match(plugin, /if \(!BuildConfig\.BATTERY_PROMPT\) \{\s+\/\/[^\n]*\n\s+Intent list = new Intent\(Settings\.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS\)/)
+    assert.match(plugin, /result\.put\("direct", BuildConfig\.BATTERY_PROMPT\)/)
+    // the card's words follow the build: «អនុញ្ញាតឥឡូវនេះ» on the direct prompt, «បើកការកំណត់ថ្ម» with the list
+    assert.match(read("src/components/payments/battery-exemption.tsx"), /t\(direct \? "soundbox\.batteryAllow" : "soundbox\.batteryOpenList"\)/)
     assert.match(read("android/app/src/main/java/com/luychlat/app/MainActivity.java"), /registerPlugin\(SoundboxKeepAlivePlugin\.class\);[\s\S]*?super\.onCreate\(savedInstanceState\)/)
     assert.ok(existsSync(join(root, "android/app/src/main/res/drawable/ic_stat_soundbox.xml")))
   })
