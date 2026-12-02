@@ -1226,7 +1226,7 @@ async function specialPng(row: PostRow): Promise<Buffer | null> {
   const photo = row.payload.file_id ? await telegramPhoto(String(row.payload.file_id)) : null
   if (!photo) return null
   try {
-    return await specialPoster({ photo, title: String(row.payload.title ?? ""), subtitle: row.payload.subtitle ?? null, day: String(row.payload.day ?? "") })
+    return await specialPoster({ photo, kicker: row.payload.kicker ?? null, title: String(row.payload.title ?? ""), subtitle: row.payload.subtitle ?? null, day: String(row.payload.day ?? "") })
   } catch (e) {
     logEvent("error", "scheduled-posts", `Poster for SPECIAL ${row.post_key} failed: ${e instanceof Error ? e.message : String(e)}`)
     return null

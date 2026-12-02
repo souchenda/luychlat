@@ -21,9 +21,9 @@ export async function handleSpecialPhoto(chatId: number, fromId: number | undefi
     await sendText(chatId, parsed.reason)
     return
   }
-  const { title, subtitle, text } = parsed.event
+  const { kicker, title, subtitle, text } = parsed.event
   const day = phnomPenhToday().day
-  const row = await scheduleSpecial(`special-${day}-${chatId}-${messageId}`, { day, file_id: fileId, title, subtitle, text })
+  const row = await scheduleSpecial(`special-${day}-${chatId}-${messageId}`, { day, file_id: fileId, kicker, title, subtitle, text })
   const cards = row?.previews?.length ?? 0
   logEvent(cards ? "info" : "warn", "scheduled-posts", `SPECIAL «${title}»: ${row ? `previewed to ${cards} chat(s)` : "NOT scheduled"}`)
   await sendText(chatId, row ? specialQueuedText(cards) : "⚠️ បង មិនអាចរៀបចំការផ្សាយនេះបានទេ — សូមសាកម្ដងទៀត។")

@@ -55,7 +55,7 @@ const KBACH_BACKDROP = path.join(process.cwd(), "public", "images", "holidays", 
 /** Inside the frame, clear of the corner ornaments: the text and the photo stay between x 160 and 920. */
 const INNER = { x: 160, w: 760 }
 
-export async function specialPoster(o: { photo: Buffer; title: string; subtitle: string | null; day: string }): Promise<Buffer> {
+export async function specialPoster(o: { photo: Buffer; kicker?: string | null; title: string; subtitle: string | null; day: string }): Promise<Buffer> {
   loadFonts()
   await posterAssetsReady
   const image = await loadImage(o.photo)
@@ -88,15 +88,49 @@ export async function specialPoster(o: { photo: Buffer; title: string; subtitle:
   ctx.textAlign = "center"
   ctx.textBaseline = "alphabetic"
   const width = INNER.w
-  let size = 80
+  // Up to 96 px on one line; a title that needs two lines at most 80 px.
+  let size = 96
   ctx.font = `700 ${size}px ${FAMILIES}`
   let titleLines = titleRows(ctx, o.title, width)
-  while (size > 48 && titleLines.some((l) => ctx.measureText(l).width > width)) {
+  while (size > 48 && (titleLines.some((l) => ctx.measureText(l).width > width) || (titleLines.length > 1 && size > 80))) {
     size -= 4
     ctx.font = `700 ${size}px ${FAMILIES}`
     titleLines = titleRows(ctx, o.title, width)
   }
-  let y = 128 + size
+  // The kicker (founder, 2/12/2026 — «no word of congratulation at all»): a gold-edged label with a small gold diamond
+  // each side, «✦ អបអរសាទរ ការចុះបញ្ជី ✦», above the title.
+  let top = 128
+  if (o.kicker) {
+    ctx.font = `600 34px ${FAMILIES}`
+    const kw = ctx.measureText(o.kicker).width
+    const kh = 60
+    const pw = kw + 120
+    const kx = (W - pw) / 2
+    const ky = 112
+    roundRect(ctx, kx, ky, pw, kh, kh / 2)
+    ctx.fillStyle = "rgba(6,78,59,0.72)"
+    ctx.fill()
+    ctx.lineWidth = 2
+    ctx.strokeStyle = "rgba(252,211,77,0.85)"
+    ctx.stroke()
+    const diamond = (cx: number) => {
+      ctx.beginPath()
+      ctx.moveTo(cx, ky + kh / 2 - 9)
+      ctx.lineTo(cx + 7, ky + kh / 2)
+      ctx.lineTo(cx, ky + kh / 2 + 9)
+      ctx.lineTo(cx - 7, ky + kh / 2)
+      ctx.closePath()
+      ctx.fillStyle = "#fcd34d"
+      ctx.fill()
+    }
+    diamond(kx + 32)
+    diamond(kx + pw - 32)
+    ctx.fillStyle = "#fde68a"
+    ctx.fillText(o.kicker, W / 2, ky + 42)
+    top = ky + kh + 24
+  }
+  let y = top + size
+  ctx.font = `700 ${size}px ${FAMILIES}`
   ctx.fillStyle = "#fde68a"
   for (const line of titleLines) {
     ctx.fillText(line, W / 2, y)

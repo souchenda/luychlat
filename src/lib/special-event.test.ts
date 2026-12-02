@@ -17,8 +17,20 @@ test("title, subtitle up to the blank line, then the post's text", () => {
   assert.ok(r.ok)
   if (!r.ok) return
   assert.equal(r.event.title, "ពិធីអាពាហ៍ពិពាហ៍ខ្មែរ")
+  assert.equal(r.event.kicker, null)
   assert.equal(r.event.subtitle, "ជាបេតិកភណ្ឌវប្បធម៌អរូបី នៃមនុស្សជាតិ")
   assert.equal(r.event.text, "UNESCO បានចុះបញ្ជី…")
+})
+
+test("a kicker before «|» on the title line — the gold label above the title", () => {
+  const r = parseSpecialCaption("/special អបអរសាទរ ការចុះបញ្ជី | ពិធីអាពាហ៍ពិពាហ៍ខ្មែរ\nរង")
+  assert.ok(r.ok && r.event.kicker === "អបអរសាទរ ការចុះបញ្ជី" && r.event.title === "ពិធីអាពាហ៍ពិពាហ៍ខ្មែរ")
+  assert.ok(r.ok && r.event.text === "ពិធីអាពាហ៍ពិពាហ៍ខ្មែរ\nរង")
+  const empty = parseSpecialCaption("/special  | ចំណងជើង")
+  assert.ok(empty.ok && empty.event.kicker === null)
+  const long = parseSpecialCaption(`/special ${"ក".repeat(41)} | x`)
+  assert.ok(!long.ok && /ស្លាក/.test(long.reason))
+  assert.deepEqual(parseSpecialCaption("/special អបអរសាទរ |"), { ok: false, reason: SPECIAL_HELP })
 })
 
 test("no text → the title and subtitle are the caption; no subtitle → null", () => {
