@@ -145,7 +145,8 @@ export function wrap(ctx: SKRSContext2D, text: string, maxWidth: number, maxLine
       if (width([...row, segment]) <= maxWidth || !row.length) row.push(segment)
       else {
         rows.push(row)
-        row = [segment.trimStart()]
+        // Untrimmed: a space moved or kept at a line's start is trimmed by the line's join, never lost between two words.
+        row = [segment]
       }
     }
     if (row.join("").trim()) rows.push(row)
@@ -154,7 +155,8 @@ export function wrap(ctx: SKRSContext2D, text: string, maxWidth: number, maxLine
       const last = rows[rows.length - 1]
       const above = rows[rows.length - 2]
       if (width(last) >= maxWidth * ORPHAN_SHARE || above.length < 2) break
-      const moved = [above[above.length - 1].trimStart(), ...last]
+      // The piece as it is (a space too): trimming it here lost the space before «UNESCO» (founder, 2/12/2026).
+      const moved = [above[above.length - 1], ...last]
       const rest = above.slice(0, -1)
       if (width(moved) > maxWidth || width(rest) < width(moved)) break
       rows[rows.length - 2] = rest

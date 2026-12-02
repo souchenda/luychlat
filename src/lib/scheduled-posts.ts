@@ -22,7 +22,7 @@ import { SUNNAH_FAST } from "@/lib/islamic/glossary"
  * notices, the 20:00 reminder, the Saturday spotlight, the market bulletin, the evening NBC rates,
  * festival posters and holy-day notes.
  */
-export type PostKind = "MORNING" | "HOLIDAY" | "FUEL" | "EVENING" | "SPOTLIGHT" | "BULLETIN" | "RATES" | "POSTER" | "HOLYDAY" | "DILEMMA" | "FAMILIAR" | "ISLAMIC_BULLETIN" | "NATIONAL_DAY" | IslamicKind
+export type PostKind = "MORNING" | "HOLIDAY" | "FUEL" | "EVENING" | "SPOTLIGHT" | "BULLETIN" | "RATES" | "POSTER" | "HOLYDAY" | "DILEMMA" | "FAMILIAR" | "SPECIAL" | "ISLAMIC_BULLETIN" | "NATIONAL_DAY" | IslamicKind
 /** `channel`: which Telegram channel (lib/islamic-channel.ts channelFor) — the general one unless said. */
 export type Targets = { telegram: boolean; facebook: boolean; channel?: "community" | "islamic" }
 export type PostStatus = "PENDING" | "APPROVED" | "PUBLISHED" | "PAUSED" | "EXPIRED"
@@ -190,6 +190,7 @@ const KIND_LABEL: Record<PostKind, string> = {
   HOLYDAY: "សារថ្ងៃសីល",
   DILEMMA: "សំណួរហិរញ្ញវត្ថុពិភាក្សា (Money Dilemma)",
   FAMILIAR: "ធ្លាប់ទេ? បញ្ហាពិត និងដំណោះស្រាយក្នុងអេប (Poster)",
+  SPECIAL: "ព្រឹត្តិការណ៍ពិសេស (Poster) — ផ្សាយភ្លាមពេលចុច ✅",
   ISLAMIC_DAILY: "ហ៊ីជរី និងមេរៀនហិរញ្ញវត្ថុហាឡាល់",
   ISLAMIC_FAST: `រំលឹក${SUNNAH_FAST} (ច័ន្ទ / ព្រហស្បតិ៍)`,
   ISLAMIC_JUMUAH: `${G.JUMUAH} (ថ្ងៃសុក្រ)`,

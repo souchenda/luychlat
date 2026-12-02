@@ -46,3 +46,16 @@ describe("poster lines never leave a lone word on the last line", () => {
     assert.equal(wrap(ctx, text, W, 6).join("").replace(/\s/g, ""), text.replace(/\s/g, ""))
   })
 })
+
+// Regression (2/12/2026): balancing moved a space down and trimmed it away — «ចូលបញ្ជីUNESCO» on the special-event poster.
+describe("a space between two words is never lost when a line is balanced", () => {
+  loadFonts()
+  const ctx = createCanvas(FRAME.W, FRAME.H).getContext("2d")
+  it("the UNESCO title keeps its space whatever the width", () => {
+    ctx.font = `700 66px ${FAMILIES}`
+    for (const w of [700, 800, 900, 936]) {
+      const joined = wrap(ctx, "ពិធីអាពាហ៍ពិពាហ៍ខ្មែរ ចូលបញ្ជី UNESCO", w, 3).join(" ")
+      assert.match(joined, /\sUNESCO$/, joined)
+    }
+  })
+})

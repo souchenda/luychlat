@@ -1,0 +1,139 @@
+// Server only: the «ព្រឹត្តិការណ៍ពិសេស» poster (founder, 2/12/2026 — lib/special-event.ts), 1080 × 1350 (4:5, the Page's
+// and Telegram's tallest feed image). The standard frame (poster-kit.ts): the mascot header with the date pill, the
+// title (gold) and subtitle centred, the founder's photo in a rounded gold frame (cover-cropped), the app-first footer.
+// The photo is whatever the founder sent — the poster adds every word, so a photo never needs text of its own.
+import { createCanvas, loadImage } from "@napi-rs/canvas"
+
+import { longDate } from "@/lib/dates"
+import { latinCanvas } from "@/lib/numerals"
+
+import { FAMILIES, FRAME, drawFooter, drawHeader, loadFonts, posterAssetsReady, roundRect, wrap } from "./poster-kit"
+import { botToken, tg } from "./telegram-bot"
+
+export const SPECIAL_W = 1080
+export const SPECIAL_H = 1350
+
+/** The date pill: «ថ្ងៃពុធ 2 ធ្នូ 2026» (0-9 — Task #440). */
+function datePill(day: string): string {
+  const [yy, mm, dd] = day.split("-").map(Number)
+  return longDate(new Date(yy, mm - 1, dd, 12), "km").replace("ខែ", "").replace("ឆ្នាំ", "").replace(/ទី\s*0?(\d)/, "$1").replace(/\s+/g, " ").trim()
+}
+
+/**
+ * The title on one line, else two split at one of the founder's own spaces — the most even split that fits («ពិធីអាពាហ៍ពិពាហ៍ខ្មែរ
+ * / ចូលបញ្ជី UNESCO», never «… ចូល / បញ្ជី …» mid-word); the word wrapper only when no space gives a fitting split.
+ */
+export function titleRows(ctx: { measureText(t: string): { width: number } }, title: string, width: number): string[] {
+  if (ctx.measureText(title).width <= width) return [title]
+  const words = title.split(/\s+/).filter(Boolean)
+  let best: [string, string] | null = null
+  let bestW = Infinity
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(" ")
+    const b = words.slice(i).join(" ")
+    const w = Math.max(ctx.measureText(a).width, ctx.measureText(b).width)
+    if (w <= width && w < bestW) {
+      best = [a, b]
+      bestW = w
+    }
+  }
+  return best ?? wrap(ctx as Parameters<typeof wrap>[0], title, width, 2)
+}
+
+export async function specialPoster(o: { photo: Buffer; title: string; subtitle: string | null; day: string }): Promise<Buffer> {
+  loadFonts()
+  await posterAssetsReady
+  const image = await loadImage(o.photo)
+  const W = SPECIAL_W
+  const H = SPECIAL_H
+  const { PAD } = FRAME
+  const canvas = createCanvas(W, H)
+  const ctx = latinCanvas(canvas.getContext("2d"))
+
+  // The tip poster's emerald, glow and warmth (brand v3).
+  const bg = ctx.createLinearGradient(0, 0, W * 0.4, H)
+  bg.addColorStop(0, "#064e3b")
+  bg.addColorStop(0.6, "#047857")
+  bg.addColorStop(1, "#059669")
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, W, H)
+  const glow = ctx.createRadialGradient(W * 0.9, H * 0.04, 0, W * 0.9, H * 0.04, W * 0.8)
+  glow.addColorStop(0, "rgba(167,243,208,0.28)")
+  glow.addColorStop(1, "rgba(167,243,208,0)")
+  ctx.fillStyle = glow
+  ctx.fillRect(0, 0, W, H)
+  const warm = ctx.createRadialGradient(0, H, 0, 0, H, W * 0.8)
+  warm.addColorStop(0, "rgba(252,211,77,0.16)")
+  warm.addColorStop(1, "rgba(252,211,77,0)")
+  ctx.fillStyle = warm
+  ctx.fillRect(0, 0, W, H)
+
+  drawHeader(ctx, { text: datePill(o.day), icon: "calendar" })
+
+  // The title (gold, up to two balanced lines) and the subtitle (white, up to two), centred.
+  ctx.textAlign = "center"
+  ctx.textBaseline = "alphabetic"
+  const width = W - 2 * PAD
+  let size = 66
+  ctx.font = `700 ${size}px ${FAMILIES}`
+  let titleLines = titleRows(ctx, o.title, width)
+  while (size > 48 && titleLines.some((l) => ctx.measureText(l).width > width)) {
+    size -= 4
+    ctx.font = `700 ${size}px ${FAMILIES}`
+    titleLines = titleRows(ctx, o.title, width)
+  }
+  let y = FRAME.contentTop + 70
+  ctx.fillStyle = "#fde68a"
+  for (const line of titleLines) {
+    ctx.fillText(line, W / 2, y)
+    y += Math.round(size * 1.38)
+  }
+  if (o.subtitle) {
+    ctx.font = `500 34px ${FAMILIES}`
+    ctx.fillStyle = "rgba(255,255,255,0.92)"
+    y += 2
+    for (const line of wrap(ctx, o.subtitle, width, 2)) {
+      ctx.fillText(line, W / 2, y)
+      y += 54
+    }
+  }
+
+  // The photo: the rest of the space above the footer, cover-cropped (centred), in a rounded gold frame.
+  const footerTop = H - (FRAME.H - FRAME.footerTop)
+  const box = { x: PAD, y: y - 6, w: width, h: footerTop - 34 - (y - 6) }
+  const scale = Math.max(box.w / image.width, box.h / image.height)
+  const sw = box.w / scale
+  const sh = box.h / scale
+  ctx.save()
+  roundRect(ctx, box.x, box.y, box.w, box.h, 30)
+  ctx.clip()
+  ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, box.x, box.y, box.w, box.h)
+  ctx.restore()
+  roundRect(ctx, box.x, box.y, box.w, box.h, 30)
+  ctx.lineWidth = 4
+  ctx.strokeStyle = "rgba(252,211,77,0.85)"
+  ctx.stroke()
+
+  // The standard footer, moved down to this taller canvas.
+  ctx.save()
+  ctx.translate(0, H - FRAME.H)
+  drawFooter(ctx)
+  ctx.restore()
+  return canvas.toBuffer("image/png")
+}
+
+/** The photo the founder sent, by its Telegram file id (kept for the cards' redraws; a few at most). */
+const photos = new Map<string, Buffer>()
+export async function telegramPhoto(fileId: string): Promise<Buffer | null> {
+  const hit = photos.get(fileId)
+  if (hit) return hit
+  const token = botToken()
+  const file = await tg<{ file_path?: string }>("getFile", { file_id: fileId }).catch(() => null)
+  if (!token || !file?.ok || !file.result?.file_path) return null
+  const res = await fetch(`https://api.telegram.org/file/bot${token}/${file.result.file_path}`).catch(() => null)
+  if (!res?.ok) return null
+  const buf = Buffer.from(await res.arrayBuffer())
+  if (photos.size >= 6) photos.delete(photos.keys().next().value!)
+  photos.set(fileId, buf)
+  return buf
+}

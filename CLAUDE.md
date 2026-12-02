@@ -181,6 +181,9 @@ cluttered, and unreadable»):
   - Tuesday / Friday 18:30 money dilemma (`lib/money-dilemmas.ts`, an open question + the app CTA) → both.
   - Wednesday 18:30 «ធ្លាប់ទេ?» (founder, 29/10/2026 — `lib/familiar.ts`, from 4 November 2026): a pain the reader knows and
     the app's answer, twelve in turn, on the approved tip poster → both; previewed, published only on ✅ / 🚀.
+  - «ព្រឹត្តិការណ៍ពិសេស» (founder, 2/12/2026 — `lib/special-event.ts`): a super admin's photo captioned `/special <title>` in the bot's
+    private chat → the branded 1080×1350 poster (`lib/server/special-poster.ts`) in «LCA Approval»; ✅ / 🚀 publishes at once → both,
+    never @LuyChlatIslamic; silence = HOLD until midnight.
   - Buddhist Sil day (07:00 on 8 / 15 កើត, 8 រោច, ដាច់ខែ) → the branded poster (`lib/server/sil-poster.ts`) to the
     community channel **and** the Page — never @LuyChlatIslamic; the eve stays a channel note.
 - **Zero public posts without the founder's approval (founder, 18/10/2026 — replaces the 12/10 auto-publish

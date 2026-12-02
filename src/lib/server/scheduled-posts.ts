@@ -28,6 +28,7 @@ import { renderSilPoster, silPosterReady } from "@/lib/server/sil-poster"
 import { DILEMMA_MINUTE, DILEMMA_POSTERS_ENABLED, DILEMMA_WEEKDAYS, dilemmaOfDay, dilemmaPostText } from "@/lib/money-dilemmas"
 import { FAMILIAR_TAG, familiarOfDay, familiarPoster, familiarPostText } from "@/lib/familiar"
 import { tipPoster } from "@/lib/server/tip-poster"
+import { specialPoster, telegramPhoto } from "@/lib/server/special-poster"
 import { renderDilemmaPoster } from "@/lib/server/dilemma-poster"
 import { posterAssetsReady } from "@/lib/server/poster-kit"
 import { posterPreview, publishFestivalPoster } from "@/lib/server/festival-poster"
@@ -286,6 +287,8 @@ export function createScheduler(d: SchedulerDeps) {
     const r = d.remind
     const level = reminderLevel(row.publish_at, d.now())
     if (!r || row.status !== "PENDING" || level === 0 || (row.reminders ?? 0) >= level) return
+    // A special event is the founder's own, sent a minute ago: no «ដល់ម៉ោងហើយ» at once — only the hour-later nudge.
+    if (row.kind === "SPECIAL" && level < 2) return
     // Its hours are over (a morning post after 11:00): nothing to remind — it can no longer be published.
     if (!publishWindow(row.kind, d.now()).ok) return
     if (!(await r.claim(row.id, level))) return
@@ -568,6 +571,11 @@ const realDeps = (): SchedulerDeps => ({
         await posterAssetsReady
         return { png: poster(() => tipPoster(familiarPoster(f), day, { tag: FAMILIAR_TAG })), body: familiarPostText(f) }
       }
+      case "SPECIAL": {
+        // «ព្រឹត្តិការណ៍ពិសេស» (founder, 2/12/2026): the founder's photo in the branded frame, his words as the caption.
+        const png = await specialPng(row)
+        return { png, body: String(row.payload.text ?? "—") + (png ? "" : "\n\nℹ️ មិនអាចទាញរូបពី Telegram បានទេ — សូមផ្ញើរូបម្ដងទៀត។") }
+      }
       case "NATIONAL_DAY": {
         // A national day or royal ceremony (founder, 20/10/2026): the poster and its caption.
         const d = nationalDayByKey(String(row.payload.key))
@@ -616,6 +624,7 @@ const realDeps = (): SchedulerDeps => ({
     if (row.kind === "SPOTLIGHT") return { telegram, facebook: fb && shouldPublishToFacebook({ kind: "spotlight" }) }
     if (row.kind === "DILEMMA") return { telegram, facebook: fb && shouldPublishToFacebook({ kind: "dilemma" }) }
     if (row.kind === "FAMILIAR") return { telegram, facebook: fb && shouldPublishToFacebook({ kind: "familiar" }) }
+    if (row.kind === "SPECIAL") return { telegram, facebook: fb && shouldPublishToFacebook({ kind: "special" }) }
     // The Sil day post publishes on its own now (founder, 2/11/2026), so it reaches the channel only — the Page stays behind a tap.
     if (row.kind === "EVENING" || row.kind === "BULLETIN" || row.kind === "RATES" || row.kind === "POSTER" || row.kind === "HOLYDAY") return { telegram, facebook: false }
     return { telegram: telegram && Boolean(row.payload.telegram), facebook: fb && Boolean(row.payload.facebook) }
@@ -786,6 +795,25 @@ const realDeps = (): SchedulerDeps => ({
       if (chat) ids.telegram = (await sendPosterPhoto(chat, png, text, { reply_markup: buttons.reply_markup })) ?? (await sentText(text, true))
       if (facebookConfig() && shouldPublishToFacebook({ kind: "familiar" })) {
         const fb = await publishLogged(`familiar (${row.post_key})`, () => publishPhotoToFacebook(approval, png, fbText), fbLog)
+        if (fb?.ok) ids.facebook = fb.postId
+      }
+      return ids
+    }
+    if (row.kind === "SPECIAL") {
+      // «ព្រឹត្តិការណ៍ពិសេស»: the poster with the founder's words on the community channel and the Facebook Page — never
+      // @LuyChlatIslamic (channelFor). No poster (the photo can't be fetched) → nothing is published; the card says so.
+      const png = await specialPng(row)
+      if (!png) {
+        logEvent("error", "scheduled-posts", `SPECIAL ${row.post_key}: NOT published — the photo could not be fetched from Telegram`)
+        return ids
+      }
+      const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      const words = String(row.payload.text ?? "")
+      const text = withFooter(esc(words), postFooter("community"), 1024)
+      const fbText = withFooter(words, postFooter("community", "facebook"), 60_000)
+      if (chat) ids.telegram = await sendPosterPhoto(chat, png, text, { reply_markup: buttons.reply_markup })
+      if (facebookConfig() && shouldPublishToFacebook({ kind: "special" })) {
+        const fb = await publishLogged(`special (${row.post_key})`, () => publishPhotoToFacebook(approval, png, fbText), fbLog)
         if (fb?.ok) ids.facebook = fb.postId
       }
       return ids
@@ -1027,7 +1055,7 @@ async function fuelTextOf(row: PostRow): Promise<string | null> {
   return f ? newPricesText(f.fuel, f.fuel.previous ?? null, f.notice) : null
 }
 
-const FOOTER_KINDS = new Set<string>(["MORNING", "HOLIDAY", "EVENING", "DILEMMA", "FAMILIAR", "FUEL", "ISLAMIC_MORNING", "ISLAMIC_DAILY", "ISLAMIC_JUMUAH", "ISLAMIC_IFTAR", "ISLAMIC_FAST", "ISLAMIC_NIGHT"])
+const FOOTER_KINDS = new Set<string>(["MORNING", "HOLIDAY", "EVENING", "DILEMMA", "FAMILIAR", "SPECIAL", "FUEL", "ISLAMIC_MORNING", "ISLAMIC_DAILY", "ISLAMIC_JUMUAH", "ISLAMIC_IFTAR", "ISLAMIC_FAST", "ISLAMIC_NIGHT"])
 
 /** «(✏️ បានកែសម្រួលដោយ @username ម៉ោង HH:mm)» under an edited caption on the card — the founder's wording. */
 function editedLine(row: PostRow): string {
@@ -1192,6 +1220,21 @@ export const scheduleFuelPost = (noticeId: number, telegram: string, facebook: s
  */
 export const holdForApproval = (kind: PostKind, postKey: string, payload: Record<string, string | null>) =>
   real().schedulePost(kind, postKey, payload, new Date(Date.now() + EVENT_LEAD_MIN * 60_000).toISOString())
+
+/** The special event's poster (its photo fetched by file id), or null when the photo can't be had. */
+async function specialPng(row: PostRow): Promise<Buffer | null> {
+  const photo = row.payload.file_id ? await telegramPhoto(String(row.payload.file_id)) : null
+  if (!photo) return null
+  try {
+    return await specialPoster({ photo, title: String(row.payload.title ?? ""), subtitle: row.payload.subtitle ?? null, day: String(row.payload.day ?? "") })
+  } catch (e) {
+    logEvent("error", "scheduled-posts", `Poster for SPECIAL ${row.post_key} failed: ${e instanceof Error ? e.message : String(e)}`)
+    return null
+  }
+}
+
+/** «ព្រឹត្តិការណ៍ពិសេស»: previewed in «LCA Approval» now; ✅ / 🚀 publishes it at once — silence holds it until midnight. */
+export const scheduleSpecial = (postKey: string, payload: Record<string, string | null>) => holdForApproval("SPECIAL", postKey, payload)
 
 export { isScheduledPostCallback } from "@/lib/scheduled-posts"
 export const handleScheduledPostCallback = (cb: Callback) => real().onCallback(cb)

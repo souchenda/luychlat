@@ -73,6 +73,8 @@ export type ChannelPostKind =
   | { kind: "dilemma" }
   /** «ធ្លាប់ទេ?» (Wednesday 18:30, founder 29/10/2026): a pain and the app's answer — the community channel and the Page. */
   | { kind: "familiar" }
+  /** «ព្រឹត្តិការណ៍ពិសេស» (founder, 2/12/2026 — lib/special-event.ts): a moment the whole country shares — channel and Page. */
+  | { kind: "special" }
   /** The Buddhist Sil day poster (07:00 on the day, founder 19/10/2026): the community channel and the Page. */
   | { kind: "silday" }
   /** A national day or royal ceremony poster (founder, 20/10/2026): the community channel and the Page. */
@@ -86,6 +88,7 @@ export function shouldPublishToFacebook(post: ChannelPostKind): boolean {
     case "spotlight":
     case "dilemma":
     case "familiar":
+    case "special":
     case "silday":
     case "national":
       return true

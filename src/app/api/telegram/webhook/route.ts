@@ -63,6 +63,7 @@ import { GATE_ALERT, gateDecision, gateKeyboard, gateMessage, isAppDeepLink, SHA
 import { signUpByContact } from "@/lib/server/telegram-signup"
 import { SIGNUP_NUDGE, wantsWelcome } from "@/lib/telegram-signup"
 import { handleFuelNoticePhoto, isFuelNoticePhoto } from "@/lib/server/moc-fuel-sync"
+import { isSpecialCommand, SPECIAL_HELP } from "@/lib/special-event"
 import { guardDiscussionMessage, guardReaction, type ReactionUpdate } from "@/lib/server/channel-guard"
 import type { Entity } from "@/lib/bot/channel-guard"
 
@@ -556,6 +557,14 @@ export async function POST(request: Request) {
   const slipPhoto = bestPhoto(message.photo)
   // An admin's MoC fuel notice (forwarded from @mocnewsfeed, or captioned «/setfuel»): read as the notice, not a slip
   // (founder, 21/10/2026 — lib/server/moc-fuel-sync.ts handleFuelNoticePhoto; never applied without the admin's /setfuel).
+  // A super admin's «ព្រឹត្តិការណ៍ពិសេស» (founder, 2/12/2026): a photo captioned /special → a poster in «LCA Approval».
+  if (slipPhoto && message.chat.type === "private" && isSpecialCommand(message.caption)) {
+    const chatId = message.chat.id
+    const fromId = message.from?.id
+    const messageId = message.message_id ?? Date.now()
+    after(async () => (await import("@/lib/server/special-event")).handleSpecialPhoto(chatId, fromId, slipPhoto, message.caption ?? "", messageId))
+    return NextResponse.json({ ok: true })
+  }
   if (slipPhoto && isFuelNoticePhoto({ caption: message.caption, forwardedFrom: message.forward_origin?.chat?.username ?? message.forward_from_chat?.username }) && (await isAdminChat(message.chat.id))) {
     const chatId = message.chat.id
     after(() => handleFuelNoticePhoto(chatId, slipPhoto, message.caption))
@@ -674,6 +683,9 @@ export async function POST(request: Request) {
     const result = await checkMocFuel(phnomPenhToday().day, false)
     const fuel = (await currentMarket())?.fuel
     await sendText(chatId, [`⛽ /fuelsync៖ ${result}`, ...(fuel ? ["", ...fuelLines(fuel, (k, p) => tr("km", k, p), phnomPenhToday().day, "km")] : [])].join("\n"))
+  } else if (/^\/special(@\w+)?$/i.test(command) && (await isAdminChat(chatId))) {
+    // «ព្រឹត្តិការណ៍ពិសេស» without a photo: how to send one (the photo with the caption — handled above).
+    await sendText(chatId, SPECIAL_HELP)
   } else if (/^\/setfuel(@\w+)?$/i.test(command) && (await isAdminChat(chatId))) {
     // Admins only: MoC fuel and gas prices for a 10-day cycle (others get the normal help).
     await sendText(chatId, await setFuelReply(text, chatId))
