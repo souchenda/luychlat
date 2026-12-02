@@ -1,13 +1,15 @@
 // Server only: the «ព្រឹត្តិការណ៍ពិសេស» poster (founder, 2/12/2026 — lib/special-event.ts), 1080 × 1350 (4:5, the Page's
-// and Telegram's tallest feed image). The standard frame (poster-kit.ts): the mascot header with the date pill, the
-// title (gold) and subtitle centred, the founder's photo in a rounded gold frame (cover-cropped), the app-first footer.
+// and Telegram's tallest feed image): the date pill centred on top, the title (gold) and subtitle centred, the founder's
+// photo in a rounded gold frame (cover-cropped), and the logo — the mascot tile with «អេប លុយឆ្លាត» / «App Luy Chlat» —
+// centred at the bottom in place of the footer (founder, 2/12/2026: «remove the footer, put the logo instead»; the logo
+// once, so no logo in the header either).
 // The photo is whatever the founder sent — the poster adds every word, so a photo never needs text of its own.
 import { createCanvas, loadImage } from "@napi-rs/canvas"
 
 import { longDate } from "@/lib/dates"
 import { latinCanvas } from "@/lib/numerals"
 
-import { FAMILIES, FRAME, drawFooter, drawHeader, loadFonts, posterAssetsReady, roundRect, wrap } from "./poster-kit"
+import { FAMILIES, FRAME, drawIcon, drawSpread, loadFonts, posterAssetsReady, posterMascot, roundRect, wrap } from "./poster-kit"
 import { botToken, tg } from "./telegram-bot"
 
 export const SPECIAL_W = 1080
@@ -68,7 +70,24 @@ export async function specialPoster(o: { photo: Buffer; title: string; subtitle:
   ctx.fillStyle = warm
   ctx.fillRect(0, 0, W, H)
 
-  drawHeader(ctx, { text: datePill(o.day), icon: "calendar" })
+  // The date pill, centred (the poster-kit pill's look: soft gold, a drawn calendar).
+  ctx.font = `600 28px ${FAMILIES}`
+  const pillText = datePill(o.day)
+  const pillH = 56
+  const pillW = ctx.measureText(pillText).width + 84
+  const px = (W - pillW) / 2
+  const py = 56
+  roundRect(ctx, px, py, pillW, pillH, pillH / 2)
+  ctx.fillStyle = "rgba(251,191,36,0.13)"
+  ctx.fill()
+  ctx.lineWidth = 2
+  ctx.strokeStyle = "rgba(251,191,36,0.6)"
+  ctx.stroke()
+  drawIcon(ctx, "calendar", px + 32, py + pillH / 2)
+  ctx.fillStyle = "#fde68a"
+  ctx.textAlign = "left"
+  ctx.textBaseline = "alphabetic"
+  ctx.fillText(pillText, px + 58, py + 38)
 
   // The title (gold, up to two balanced lines) and the subtitle (white, up to two), centred.
   ctx.textAlign = "center"
@@ -82,7 +101,7 @@ export async function specialPoster(o: { photo: Buffer; title: string; subtitle:
     ctx.font = `700 ${size}px ${FAMILIES}`
     titleLines = titleRows(ctx, o.title, width)
   }
-  let y = FRAME.contentTop + 70
+  let y = 112 + 104
   ctx.fillStyle = "#fde68a"
   for (const line of titleLines) {
     ctx.fillText(line, W / 2, y)
@@ -99,8 +118,8 @@ export async function specialPoster(o: { photo: Buffer; title: string; subtitle:
   }
 
   // The photo: the rest of the space above the footer, cover-cropped (centred), in a rounded gold frame.
-  const footerTop = H - (FRAME.H - FRAME.footerTop)
-  const box = { x: PAD, y: y - 6, w: width, h: footerTop - 34 - (y - 6) }
+  const logoTop = H - 128
+  const box = { x: PAD, y: y - 6, w: width, h: logoTop - 36 - (y - 6) }
   const scale = Math.max(box.w / image.width, box.h / image.height)
   const sw = box.w / scale
   const sh = box.h / scale
@@ -114,11 +133,31 @@ export async function specialPoster(o: { photo: Buffer; title: string; subtitle:
   ctx.strokeStyle = "rgba(252,211,77,0.85)"
   ctx.stroke()
 
-  // The standard footer, moved down to this taller canvas.
-  ctx.save()
-  ctx.translate(0, H - FRAME.H)
-  drawFooter(ctx)
-  ctx.restore()
+  // The logo, centred: the mascot tile, «អេប លុយឆ្លាត» over «App Luy Chlat» (spread to the same width).
+  const mark = 76
+  ctx.font = `700 38px ${FAMILIES}`
+  const name = "អេប លុយឆ្លាត"
+  const nameW = ctx.measureText(name).width
+  const lx = (W - (mark + 20 + nameW)) / 2
+  const ly = logoTop + 16
+  const logo = posterMascot()
+  if (logo) {
+    ctx.save()
+    roundRect(ctx, lx, ly, mark, mark, 20)
+    ctx.clip()
+    ctx.drawImage(logo, lx, ly, mark, mark)
+    ctx.restore()
+  }
+  roundRect(ctx, lx, ly, mark, mark, 20)
+  ctx.lineWidth = 2
+  ctx.strokeStyle = "rgba(252,211,77,0.75)"
+  ctx.stroke()
+  ctx.textAlign = "left"
+  ctx.fillStyle = "#ffffff"
+  ctx.fillText(name, lx + mark + 20, ly + 40)
+  ctx.font = `500 22px ${FAMILIES}`
+  ctx.fillStyle = "rgba(209,250,229,0.8)"
+  drawSpread(ctx, "App Luy Chlat", lx + mark + 20, ly + 70, nameW)
   return canvas.toBuffer("image/png")
 }
 
