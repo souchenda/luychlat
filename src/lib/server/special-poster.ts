@@ -4,11 +4,14 @@
 // centred at the bottom in place of the footer (founder, 2/12/2026: «remove the footer, put the logo instead»; the logo
 // once, so no logo in the header either).
 // The photo is whatever the founder sent — the poster adds every word, so a photo never needs text of its own.
+import { existsSync, readFileSync } from "node:fs"
+import path from "node:path"
+
 import { createCanvas, loadImage } from "@napi-rs/canvas"
 
 import { latinCanvas } from "@/lib/numerals"
 
-import { FAMILIES, FRAME, drawSpread, loadFonts, posterAssetsReady, posterMascot, roundRect, wrap } from "./poster-kit"
+import { FAMILIES, drawSpread, loadFonts, posterAssetsReady, posterMascot, roundRect, wrap } from "./poster-kit"
 import { botToken, tg } from "./telegram-bot"
 
 export const SPECIAL_W = 1080
@@ -43,13 +46,21 @@ export function titleRows(ctx: { measureText(t: string): { width: number } }, ti
   return best ?? wrap(ctx as Parameters<typeof wrap>[0], title, width, 2)
 }
 
+/**
+ * The Khmer frame (founder, 2/12/2026 — «should it have a Khmer frame?»): the founder's own kbach backdrop, 1080 × 1350 —
+ * deep emerald, the kbach / lotus watermark and four golden ornate corners (public/images/holidays, README.txt). Missing,
+ * the brand emerald is used; the app never draws ornaments as clipart.
+ */
+const KBACH_BACKDROP = path.join(process.cwd(), "public", "images", "holidays", "bg_royal_coronation.jpg")
+/** Inside the frame, clear of the corner ornaments: the text and the photo stay between x 160 and 920. */
+const INNER = { x: 160, w: 760 }
+
 export async function specialPoster(o: { photo: Buffer; title: string; subtitle: string | null; day: string }): Promise<Buffer> {
   loadFonts()
   await posterAssetsReady
   const image = await loadImage(o.photo)
   const W = SPECIAL_W
   const H = SPECIAL_H
-  const { PAD } = FRAME
   const canvas = createCanvas(W, H)
   const ctx = latinCanvas(canvas.getContext("2d"))
 
@@ -70,12 +81,13 @@ export async function specialPoster(o: { photo: Buffer; title: string; subtitle:
   warm.addColorStop(1, "rgba(252,211,77,0)")
   ctx.fillStyle = warm
   ctx.fillRect(0, 0, W, H)
+  if (existsSync(KBACH_BACKDROP)) ctx.drawImage(await loadImage(readFileSync(KBACH_BACKDROP)), 0, 0, W, H)
 
   // The founder's pattern (2/12/2026 — «the date doesn't go on top»): the title (gold) at the top, a short gold rule, the
   // subtitle (white), then the date (gold) right above the photo — all centred.
   ctx.textAlign = "center"
   ctx.textBaseline = "alphabetic"
-  const width = W - 2 * PAD
+  const width = INNER.w
   let size = 80
   ctx.font = `700 ${size}px ${FAMILIES}`
   let titleLines = titleRows(ctx, o.title, width)
@@ -84,7 +96,7 @@ export async function specialPoster(o: { photo: Buffer; title: string; subtitle:
     ctx.font = `700 ${size}px ${FAMILIES}`
     titleLines = titleRows(ctx, o.title, width)
   }
-  let y = 70 + size
+  let y = 128 + size
   ctx.fillStyle = "#fde68a"
   for (const line of titleLines) {
     ctx.fillText(line, W / 2, y)
@@ -109,19 +121,19 @@ export async function specialPoster(o: { photo: Buffer; title: string; subtitle:
   ctx.fillText(specialDateLine(o.day), W / 2, y)
   y += 58
 
-  // The photo: the rest of the space above the footer, cover-cropped (centred), in a rounded gold frame.
-  const logoTop = H - 128
-  const box = { x: PAD, y: y - 6, w: width, h: logoTop - 36 - (y - 6) }
+  // The photo: the rest of the space above the logo, cover-cropped (centred), in a rounded gold frame inside the kbach one.
+  const logoTop = H - 196
+  const box = { x: INNER.x, y: y - 6, w: INNER.w, h: logoTop - 28 - (y - 6) }
   const scale = Math.max(box.w / image.width, box.h / image.height)
   const sw = box.w / scale
   const sh = box.h / scale
   ctx.save()
-  roundRect(ctx, box.x, box.y, box.w, box.h, 30)
+  roundRect(ctx, box.x, box.y, box.w, box.h, 22)
   ctx.clip()
   ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, box.x, box.y, box.w, box.h)
   ctx.restore()
-  roundRect(ctx, box.x, box.y, box.w, box.h, 30)
-  ctx.lineWidth = 4
+  roundRect(ctx, box.x, box.y, box.w, box.h, 22)
+  ctx.lineWidth = 3
   ctx.strokeStyle = "rgba(252,211,77,0.85)"
   ctx.stroke()
 
