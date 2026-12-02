@@ -6,19 +6,20 @@
 // The photo is whatever the founder sent — the poster adds every word, so a photo never needs text of its own.
 import { createCanvas, loadImage } from "@napi-rs/canvas"
 
-import { longDate } from "@/lib/dates"
 import { latinCanvas } from "@/lib/numerals"
 
-import { FAMILIES, FRAME, drawIcon, drawSpread, loadFonts, posterAssetsReady, posterMascot, roundRect, wrap } from "./poster-kit"
+import { FAMILIES, FRAME, drawSpread, loadFonts, posterAssetsReady, posterMascot, roundRect, wrap } from "./poster-kit"
 import { botToken, tg } from "./telegram-bot"
 
 export const SPECIAL_W = 1080
 export const SPECIAL_H = 1350
 
-/** The date pill: «ថ្ងៃពុធ 2 ធ្នូ 2026» (0-9 — Task #440). */
-function datePill(day: string): string {
+const KM_MONTHS = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"]
+
+/** The date line under the subtitle: «ថ្ងៃទី 2 ខែធ្នូ ឆ្នាំ 2026» (0-9 — Task #440). */
+export function specialDateLine(day: string): string {
   const [yy, mm, dd] = day.split("-").map(Number)
-  return longDate(new Date(yy, mm - 1, dd, 12), "km").replace("ខែ", "").replace("ឆ្នាំ", "").replace(/ទី\s*0?(\d)/, "$1").replace(/\s+/g, " ").trim()
+  return `ថ្ងៃទី ${dd} ខែ${KM_MONTHS[mm - 1]} ឆ្នាំ ${yy}`
 }
 
 /**
@@ -70,30 +71,12 @@ export async function specialPoster(o: { photo: Buffer; title: string; subtitle:
   ctx.fillStyle = warm
   ctx.fillRect(0, 0, W, H)
 
-  // The date pill, centred (the poster-kit pill's look: soft gold, a drawn calendar).
-  ctx.font = `600 28px ${FAMILIES}`
-  const pillText = datePill(o.day)
-  const pillH = 56
-  const pillW = ctx.measureText(pillText).width + 84
-  const px = (W - pillW) / 2
-  const py = 56
-  roundRect(ctx, px, py, pillW, pillH, pillH / 2)
-  ctx.fillStyle = "rgba(251,191,36,0.13)"
-  ctx.fill()
-  ctx.lineWidth = 2
-  ctx.strokeStyle = "rgba(251,191,36,0.6)"
-  ctx.stroke()
-  drawIcon(ctx, "calendar", px + 32, py + pillH / 2)
-  ctx.fillStyle = "#fde68a"
-  ctx.textAlign = "left"
-  ctx.textBaseline = "alphabetic"
-  ctx.fillText(pillText, px + 58, py + 38)
-
-  // The title (gold, up to two balanced lines) and the subtitle (white, up to two), centred.
+  // The founder's pattern (2/12/2026 — «the date doesn't go on top»): the title (gold) at the top, a short gold rule, the
+  // subtitle (white), then the date (gold) right above the photo — all centred.
   ctx.textAlign = "center"
   ctx.textBaseline = "alphabetic"
   const width = W - 2 * PAD
-  let size = 66
+  let size = 80
   ctx.font = `700 ${size}px ${FAMILIES}`
   let titleLines = titleRows(ctx, o.title, width)
   while (size > 48 && titleLines.some((l) => ctx.measureText(l).width > width)) {
@@ -101,21 +84,30 @@ export async function specialPoster(o: { photo: Buffer; title: string; subtitle:
     ctx.font = `700 ${size}px ${FAMILIES}`
     titleLines = titleRows(ctx, o.title, width)
   }
-  let y = 112 + 104
+  let y = 70 + size
   ctx.fillStyle = "#fde68a"
   for (const line of titleLines) {
     ctx.fillText(line, W / 2, y)
     y += Math.round(size * 1.38)
   }
+  // The gold rule between the title and what follows.
+  y -= Math.round(size * 1.38) - Math.round(size * 0.62)
+  ctx.fillStyle = "rgba(252,211,77,0.85)"
+  roundRect(ctx, W / 2 - 50, y, 100, 4, 2)
+  ctx.fill()
+  y += 4 + 58
   if (o.subtitle) {
-    ctx.font = `500 34px ${FAMILIES}`
-    ctx.fillStyle = "rgba(255,255,255,0.92)"
-    y += 2
+    ctx.font = `500 36px ${FAMILIES}`
+    ctx.fillStyle = "rgba(255,255,255,0.94)"
     for (const line of wrap(ctx, o.subtitle, width, 2)) {
       ctx.fillText(line, W / 2, y)
-      y += 54
+      y += 56
     }
   }
+  ctx.font = `600 34px ${FAMILIES}`
+  ctx.fillStyle = "#fcd34d"
+  ctx.fillText(specialDateLine(o.day), W / 2, y)
+  y += 58
 
   // The photo: the rest of the space above the footer, cover-cropped (centred), in a rounded gold frame.
   const logoTop = H - 128
