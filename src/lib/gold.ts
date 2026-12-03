@@ -86,12 +86,6 @@ export function marketValue(hun: number, kind: GoldKind, rates: GoldRates, grade
   return rate ? roundMoney((hun / HUN_PER_DAMLUNG) * rate, "USD") : null
 }
 
-/** USD per damlung from a spot price per troy ounce of the pure metal (purity of the kind, or of a platinum grade). */
-export function rateFromSpot(spotPerOunce: number, kind: GoldKind, grade?: PlatinumGrade): number {
-  const purity = grade ? GRADE_PURITY[grade] : PURITY[kind]
-  return roundMoney(spotPerOunce * OUNCES_PER_DAMLUNG * purity, "USD")
-}
-
 export type Holding = {
   kind: GoldKind
   grade?: PlatinumGrade | null
@@ -155,14 +149,4 @@ export function portfolio(holdings: Holding[], rates: GoldRates, khrPerUsd: numb
     percent: cost ? Math.round((profit / cost) * 1000) / 10 : null,
     unpriced,
   }
-}
-
-/** Rates from app_settings "gold_rates" (strings) → numbers; empty ones dropped. */
-export function parseRates(raw: Record<string, unknown> | null | undefined): GoldRates {
-  const out: GoldRates = {}
-  for (const key of [...RATE_KEYS, "PLATINUM" as const]) {
-    const n = Number(raw?.[key])
-    if (Number.isFinite(n) && n > 0) out[key] = n
-  }
-  return out
 }

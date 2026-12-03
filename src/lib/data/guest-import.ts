@@ -39,16 +39,6 @@ export function currentGuestData(): GuestData {
 
 export type GuestSummary = { wallets: number; transactions: number; debts: number; budgets: number; tontines: number }
 
-export function guestSummary(data: GuestData = currentGuestData()): GuestSummary {
-  return {
-    wallets: data.wallets.length,
-    transactions: data.transactions.length,
-    debts: data.debts.length,
-    budgets: data.budgets?.length ?? 0,
-    tontines: data.tontines?.length ?? 0,
-  }
-}
-
 export const hasGuestData = (s: GuestSummary) => s.wallets + s.transactions + s.debts + s.budgets + s.tontines > 0
 
 export type ImportPayload = {

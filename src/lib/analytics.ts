@@ -1,5 +1,4 @@
 import type { Transaction } from "@/lib/data/types"
-import { monthKey, type MonthKey } from "@/lib/dates"
 import { roundMoney } from "@/lib/money"
 
 /** A money total expressed in both currencies at the configured rate. */
@@ -38,42 +37,9 @@ export function cashFlow(transactions: Transaction[], khrPerUsd: number, exclude
   }
 }
 
-const toUsd = (tx: Transaction, khrPerUsd: number) => (tx.currency === "USD" ? tx.amount : tx.amount / khrPerUsd)
-
-/** Income and expense per month (USD equivalent), for `months` oldest first. */
-export function monthlyTrend(transactions: Transaction[], months: MonthKey[], khrPerUsd: number, exclude?: Set<string>) {
-  const rows = new Map(months.map((m) => [m, { month: m, income: 0, expense: 0 }]))
-  for (const tx of transactions) {
-    if (tx.type === "TRANSFER" || !counts(tx, exclude)) continue
-    const row = rows.get(monthKey(new Date(tx.transaction_date)))
-    if (!row) continue
-    if (tx.type === "INCOME") row.income += toUsd(tx, khrPerUsd)
-    else row.expense += toUsd(tx, khrPerUsd)
-  }
-  return [...rows.values()].map((r) => ({
-    ...r,
-    income: roundMoney(r.income, "USD"),
-    expense: roundMoney(r.expense, "USD"),
-  }))
-}
-
-/** Expense per category (USD equivalent), largest first; the tail folds into one "other" row. */
-export function topExpenseCategories(transactions: Transaction[], khrPerUsd: number, limit = 5, exclude?: Set<string>) {
-  const totals = new Map<string | null, number>()
-  for (const tx of transactions) {
-    if (tx.type !== "EXPENSE" || !counts(tx, exclude)) continue
-    totals.set(tx.category_id, (totals.get(tx.category_id) ?? 0) + toUsd(tx, khrPerUsd))
-  }
-  const sorted = [...totals.entries()]
-    .map(([categoryId, usd]) => ({ categoryId, usd: roundMoney(usd, "USD") }))
-    .sort((a, b) => b.usd - a.usd)
-  if (sorted.length <= limit) return { rows: sorted, other: 0 }
-  const other = sorted.slice(limit - 1).reduce((acc, r) => acc + r.usd, 0)
-  return { rows: sorted.slice(0, limit - 1), other: roundMoney(other, "USD") }
-}
 
 /**
- * This month's spending against last month's (from monthlyTrend's expense column, oldest first): the
+ * This month's spending against last month's (monthly expense totals, oldest first): the
  * change in percent, or null when last month had nothing to compare with (never «+∞%»).
  */
 export function spendingChange(expenses: number[]): { current: number; previous: number; pct: number | null } {

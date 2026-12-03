@@ -1,4 +1,4 @@
-import { addMonths, differenceInCalendarDays, differenceInCalendarMonths, differenceInMonths, format, parseISO } from "date-fns"
+import { differenceInCalendarDays, differenceInCalendarMonths, format, parseISO } from "date-fns"
 
 import type { Debt, DebtStatus } from "@/lib/data/types"
 import { nextScheduledDue } from "@/lib/loans/installments"
@@ -59,37 +59,6 @@ export function daysLeft(debt: Pick<Debt, "due_date">, today: string = todayDate
  */
 export function dueOf(debt: Debt, today: string = todayDate()): string | null {
   return nextScheduledDue(debt, today)?.date ?? debt.due_date
-}
-
-/**
- * Time left until a due date as years, months and days (today 2026-10-05,
- * due 2036-09-20: 9 years 11 months 15 days, 3,637 days in all). Null when
- * it is today or past.
- */
-export function remainingSpan(dueDate: string | null, today: string = todayDate()): { years: number; months: number; days: number; total: number } | null {
-  if (!dueDate) return null
-  const total = differenceInCalendarDays(parseISO(dueDate), parseISO(today))
-  if (total <= 0) return null
-  const now = parseISO(today)
-  const allMonths = differenceInMonths(parseISO(dueDate), now)
-  return { years: Math.floor(allMonths / 12), months: allMonths % 12, days: differenceInCalendarDays(parseISO(dueDate), addMonths(now, allMonths)), total }
-}
-
-/**
- * How long a debt has been overdue as whole months plus leftover days
- * (due 2026-01-10, today 2026-08-16: 7 months 6 days, 218 days in all).
- * Null when it isn't overdue.
- */
-export function overdueSpan(
-  debt: Pick<Debt, "due_date">,
-  today: string = todayDate(),
-): { months: number; days: number; total: number } | null {
-  const left = daysLeft(debt, today)
-  if (left === null || left >= 0) return null
-  const due = parseISO(debt.due_date!)
-  const now = parseISO(today)
-  const months = differenceInMonths(now, due)
-  return { months, days: differenceInCalendarDays(now, addMonths(due, months)), total: -left }
 }
 
 /**

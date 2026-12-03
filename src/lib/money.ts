@@ -23,12 +23,6 @@ export function convert(amount: number, from: Currency, to: Currency, khrPerUsd:
   return roundMoney(from === "USD" ? amount * khrPerUsd : amount / khrPerUsd, to)
 }
 
-/** Rate that turns `from` amounts into `to` amounts. */
-export function rateBetween(from: Currency, to: Currency, khrPerUsd: number): number {
-  if (from === to) return 1
-  return from === "USD" ? khrPerUsd : 1 / khrPerUsd
-}
-
 const usdFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const khrFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 })
 

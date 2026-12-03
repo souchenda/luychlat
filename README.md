@@ -42,7 +42,7 @@ Open http://localhost:3000 and sign in.
 | `npm run dev` | Development server with hot reload |
 | `npm run build && npm start` | Production build. The service worker (offline / install) only runs here |
 | `npm run dev:lan` | Dev server reachable from phones on the same Wi-Fi (`http://<PC-IP>:3000`; add the IP to `allowedDevOrigins` in `next.config.ts`) |
-| `npm run build:standalone` · `npm run start:standalone` | Self-contained server for Docker / PM2 deployments |
+| `npm run build:standalone` · `npm run start:standalone` | Self-contained server (the Docker image uses it) |
 | `docker compose up -d --build` | Build and run the production container on port 3000 |
 | `npm run lint` · `npx tsc --noEmit` | Lint and typecheck |
 | `node scripts/generate-icons.mjs` | Regenerate the PWA / iOS icons in `public/icons/` |
@@ -101,7 +101,7 @@ Open http://localhost:3000 and sign in.
 
 You can also deploy from the terminal: `npx vercel` for a preview, `npx vercel --prod` for production.
 
-**DigitalOcean instead?** See [docs/deploy-digitalocean.md](docs/deploy-digitalocean.md). It covers App Platform (from GitHub) and a Droplet (Docker or PM2, plus Nginx and Certbot SSL), using the included `Dockerfile`, `docker-compose.yml` and `.do/app.yaml`.
+**DigitalOcean instead?** See [docs/deploy-digitalocean.md](docs/deploy-digitalocean.md). It covers App Platform (from GitHub) and a Droplet (Docker, plus Nginx and Certbot SSL), using the included `Dockerfile`, `docker-compose.yml` and `.do/app.yaml`.
 
 Server routes and services on Vercel:
 

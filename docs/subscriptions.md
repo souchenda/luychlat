@@ -76,7 +76,7 @@ After that, **Settings** shows an **Admin** button, which opens `/admin`. Every 
 
 ## Deploy checklist
 
-1. Apply the SQL: `supabase db push`, or paste `supabase_full_setup.sql` into the SQL editor. It is safe to re-run.
+1. Apply the SQL: `supabase db push`, or paste the bundle from `npm run db:bundle` into the SQL editor. It is safe to re-run.
 2. Make yourself admin (SQL above).
 3. On the Droplet, add the AI key to `.env` next to `docker-compose.yml`:
 

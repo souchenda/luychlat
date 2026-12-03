@@ -26,5 +26,3 @@ export const guestReceipts = {
     await Promise.all([guestDb.receipts.clear(), guestDb.snapshots.clear()])
   },
 }
-
-export const receiptIdOf = (ref: string) => (ref.startsWith(PREFIX) ? ref.slice(PREFIX.length) : null)

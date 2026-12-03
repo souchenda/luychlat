@@ -21,7 +21,6 @@ Files used here (all in the repo):
 | `.dockerignore` | Keeps `.env*`, `node_modules`, `.next` and `.git` out of the build |
 | `docker-compose.yml` | Runs the image on port 3000 with a healthcheck, restart policy and log limits |
 | `.do/app.yaml` | App Platform spec |
-| `ecosystem.config.cjs` | PM2 config, for running without Docker |
 | `deploy/nginx/luysmart.conf` | Nginx reverse proxy for a new Droplet (Certbot adds SSL) |
 | `deploy/nginx/luy.yourdomain.com.conf` | Complete HTTPS server block for a subdomain on a shared Droplet |
 | `deploy/update.sh` | Pull, apply new database migrations, rebuild, then wait for the health check |
@@ -81,7 +80,7 @@ doctl apps update <app-id> --spec .do/app.yaml
 
 ---
 
-## B. Droplet (Ubuntu + Docker or PM2, Nginx, Certbot)
+## B. Droplet (Ubuntu + Docker, Nginx, Certbot)
 
 You need a domain or subdomain for the SSL certificate, e.g. `luysmart.example.com`.
 
@@ -118,7 +117,7 @@ You need a domain or subdomain for the SSL certificate, e.g. `luysmart.example.c
    ```
    For a private repository, use a GitHub deploy key or a personal access token.
 
-Then choose **B2 (Docker)** or **B3 (PM2)**.
+Then continue with **B2 (Docker)**.
 
 ### B2. Run with Docker (recommended)
 
@@ -145,35 +144,7 @@ curl -s http://127.0.0.1:3000/api/health
 git pull && docker compose up -d --build && docker image prune -f
 ```
 
-### B3. Run with PM2 (no Docker)
-
-```bash
-# Node.js 22 LTS
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt -y install nodejs
-sudo npm i -g pm2
-
-# Build-time public variables (gitignored); required
-cat > .env.production.local <<'EOF'
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-NEXT_PUBLIC_BIOMETRIC_MOCK=false
-EOF
-
-npm ci
-npm run build:standalone          # next build + copies static assets next to server.js
-pm2 start ecosystem.config.cjs    # listens on 127.0.0.1:3000
-pm2 save
-pm2 startup                       # run the command it prints, so PM2 starts on boot
-curl -s http://127.0.0.1:3000/api/health
-```
-
-**Updates:**
-```bash
-git pull && npm ci && npm run build:standalone && pm2 reload luysmart
-```
-
-### B4. Nginx reverse proxy
+### B3. Nginx reverse proxy
 
 ```bash
 sudo apt -y install nginx
@@ -186,7 +157,7 @@ sudo nginx -t && sudo systemctl reload nginx
 
 Now `http://<your-domain>` should show the app.
 
-### B5. Free SSL with Certbot (Let's Encrypt)
+### B4. Free SSL with Certbot (Let's Encrypt)
 
 ```bash
 sudo apt -y install certbot python3-certbot-nginx
@@ -350,7 +321,7 @@ How it works:
 - Each new file in `supabase/migrations/` runs once, in its own transaction, and is recorded in `supabase_migrations.schema_migrations`. This is the same table the Supabase CLI uses.
 - If a migration fails, it is rolled back, the old app keeps running, and the auto-update retries every 5 minutes. Check the error with `tail -f /var/log/luysmart-deploy.log`.
 - psql runs from the `postgres:17-alpine` Docker image, so nothing extra is installed on the Droplet.
-- Without `DATABASE_URL`, migrations are skipped and deploys work as before. `supabase_full_setup.sql` stays available as a manual fallback.
+- Without `DATABASE_URL`, migrations are skipped and deploys work as before. For a manual fallback, `npm run db:bundle` builds `supabase_full_setup.sql` from the migrations.
 
 ### C10. Official Telegram bot (@LuyChlat_bot)
 
@@ -367,19 +338,6 @@ The token never leaves the server: the database only keeps the SHA-256 of a key 
 
 **Voice notes (optional).** PRO users who turn on "Log by chat" can also send voice notes; the server transcribes them with Whisper. Add one key to `.env` — `GROQ_API_KEY` (Groq, `whisper-large-v3`, used first) or `OPENAI_API_KEY` (OpenAI, `whisper-1`) — and auto-update redeploys within 5 minutes. Without a key the bot replies that voice isn't on and asks users to type. Each chat is limited to 30 voice notes an hour, 60 seconds each; the audio is sent to the provider only to transcribe it and is not stored.
 
-### PM2 instead of Docker
-
-```bash
-# needs Node.js 20+ on the Droplet
-cd /opt/luysmart
-printf '%s\n' 'NEXT_PUBLIC_SUPABASE_URL=' 'NEXT_PUBLIC_SUPABASE_ANON_KEY=' 'NEXT_PUBLIC_BIOMETRIC_MOCK=false' > .env.production.local
-npm ci && npm run build:standalone
-sudo npm i -g pm2
-pm2 start ecosystem.config.cjs && pm2 save && pm2 startup     # run the command pm2 startup prints
-```
-
-PM2 listens on `127.0.0.1:3000`; the Nginx file from C6 works unchanged. To use a different port, change `PORT` in `ecosystem.config.cjs` and the upstream line.
-
 ---
 
 ## Troubleshooting
@@ -387,7 +345,7 @@ PM2 listens on `127.0.0.1:3000`; the Nginx file from C6 works unchanged. To use 
 | Symptom | Fix |
 | --- | --- |
 | Build killed / `JavaScript heap out of memory` | Add swap (B1 step 3) or build on a 2 GB droplet / App Platform |
-| `502 Bad Gateway` from Nginx | App not running: `docker compose logs -f` or `pm2 logs luysmart`; check `curl 127.0.0.1:3000/api/health` |
+| `502 Bad Gateway` from Nginx | App not running: `docker compose logs -f`; check `curl 127.0.0.1:3000/api/health` |
 | App Platform health check failing | HTTP port must be `3000`, health path `/api/health` |
 | "Login is disabled" | Supabase variables were empty **at build time**. Set them and redeploy / rebuild |
 | PIN can't be set, no fingerprint, no install prompt | You're on `http://`. Use the HTTPS URL |

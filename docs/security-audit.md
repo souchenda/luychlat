@@ -58,7 +58,7 @@ and `.dockerignore` exclude every `.env*` file except `.env.example`.
 ## Fixes
 
 Database — `supabase/migrations/20261001090000_security_hardening.sql`
-(also in `supabase_full_setup.sql`):
+(also in the bundle from `npm run db:bundle`):
 - The balance trigger runs as the table owner; clients have no UPDATE right on
   `balance`, and the balance helper can't be called.
 - Column-level UPDATE rights on every table (e.g. wallets: name, icon, colour,
@@ -86,7 +86,7 @@ Infrastructure:
 
 ## Still to do (outside the code)
 
-1. **Apply the database fix**: run `supabase_full_setup.sql` in the Supabase SQL
+1. **Apply the database fix**: run the bundle from `npm run db:bundle` in the Supabase SQL
    Editor (safe to re-run).
 2. **Supabase › Authentication**: minimum password length 8 with letters + digits;
    enable leaked-password protection (Pro plan); keep "Confirm email" on once an

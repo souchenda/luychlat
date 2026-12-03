@@ -67,9 +67,3 @@ export function alertText(debt: Debt, stage: AlertKey, language: "km" | "en", op
   const side = debt.type === "PAYABLE" ? `${e("📤")}I owe` : `${e("📥")}Owed to me`
   return { title, body: `${side}: ${name}\n${e("💰")}Remaining: ${left} of ${total}\n${e("📅")}Due: ${due}` }
 }
-
-/** Full Telegram message (HTML parse mode). */
-export function telegramAlertMessage(debt: Debt, stage: AlertKey, language: "km" | "en") {
-  const { title, body } = alertText(debt, stage, language, { html: true, emoji: true })
-  return `<b>${title}</b>\n${body}\n\n— អេប លុយឆ្លាត`
-}

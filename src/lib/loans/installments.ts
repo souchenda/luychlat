@@ -30,8 +30,6 @@ export type ScheduleFields = {
   schedule_principal: number
 }
 
-export const hasSchedule = (d: Pick<Debt, "schedule_frequency">) => Boolean(d.schedule_frequency)
-
 /** The schedule a debt was saved with (null without one). */
 export function debtSchedule(d: Debt): LoanSchedule | null {
   if (!d.schedule_frequency || !d.schedule_count || !d.schedule_method || !d.schedule_first_due || !d.schedule_principal) return null

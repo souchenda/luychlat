@@ -4,7 +4,7 @@ No external API: the customer scans the shop's static KHQR and pays, then taps "
 
 ## Set up (once)
 
-1. Run the updated `supabase_full_setup.sql` in Supabase. It's safe to re-run. It adds the `payment-qr` storage bucket and removes the earlier dynamic Bakong version if you had applied it.
+1. Build the bundle with `npm run db:bundle` (it builds `supabase_full_setup.sql` from the migrations) and run it in Supabase. It's safe to re-run. It adds the `payment-qr` storage bucket and removes the earlier dynamic Bakong version if you had applied it.
 2. In the **ABA app**, open your account's KHQR to receive money (Receive money › KHQR) and take a screenshot.
 3. Go to **/admin › Payment details**:
    - **Upload QR image** with that screenshot. It's stored in the public `payment-qr` bucket, and only admins can upload or replace it.

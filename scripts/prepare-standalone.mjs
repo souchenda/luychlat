@@ -1,6 +1,6 @@
 // Copies static assets next to the standalone server so it can run on its own
 // (the Dockerfile does the same with COPY). Used by `npm run build:standalone`
-// for PM2 deployments: then run `node .next/standalone/server.js`.
+// to run it without Docker: `node .next/standalone/server.js`.
 import { cp, rm } from "node:fs/promises"
 
 const target = ".next/standalone"

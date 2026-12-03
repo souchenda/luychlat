@@ -93,18 +93,6 @@ export function usePlaceMutations() {
   }
 }
 
-/**
- * Coordinates from what people paste: "11.55, 104.92", a Google Maps link with
- * "@11.55,104.92" or "q=11.55,104.92". Null when none is found or out of range.
- */
-export function parseLatLng(text: string): { lat: number; lng: number } | null {
-  const m = text.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/)
-  if (!m) return null
-  const lat = Number(m[1])
-  const lng = Number(m[2])
-  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null
-}
-
 /** Google Maps link for a place: its pin when known, otherwise a search by name and address. */
 export function mapsUrl(p: Pick<IslamicPlace, "name" | "address" | "province" | "lat" | "lng">): string {
   const query = p.lat != null && p.lng != null ? `${p.lat},${p.lng}` : [p.name, p.address, p.province, "Cambodia"].filter(Boolean).join(", ")

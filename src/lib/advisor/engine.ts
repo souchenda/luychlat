@@ -224,11 +224,6 @@ export function matchIntent(text: string): Intent | null {
   return null
 }
 
-/** Maps free text (Khmer or English) to a supported question; the overview when it names no subject. */
-export function detectIntent(text: string): Intent {
-  return matchIntent(text) ?? "health"
-}
-
 /**
  * The answer for a question in a conversation (memory): its own subject; else a follow-up («ហេតុអ្វី?»,
  * «ពន្យល់បន្ថែម», "why?") stays on the previous subject; else the overview once, then «what I can answer»
