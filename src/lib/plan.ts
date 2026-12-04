@@ -93,7 +93,7 @@ export function usePlan() {
   return { plan, isPro: plan.tier !== "FREE", isUltra: plan.tier === "ULTRA", loading: Boolean(userId) && query.isLoading }
 }
 
-/** Admin console: the lifetime (owner) accounts, shown «LIFETIME (Permanent)» instead of an end date. */
+/** Admin console: the lifetime (owner) accounts, shown «អចិន្ត្រៃយ៍ (មិនផុតកំណត់)» instead of an end date. */
 export function useLifetimeUsers(): Set<string> {
   const { plan } = usePlan()
   const query = useQuery({

@@ -30,8 +30,14 @@ export type NightlyFacts = {
   note?: string
   /** Sunday: last week in Google Search (lib/search-console.ts — founder, 3/11/2026). */
   google?: string
+  /** How members are getting started (founder, 3/12/2026 — the support team bot): counts only. */
+  progress?: { members: number; activeWeek: number; notStarted: number; helpedToday: number; openQuestions: number }
 }
 
+
+/** «👥 Members: 12 · Active this week: 3 · Not started yet: 6 · Support bot helped today: 2 · Open questions: 0». */
+export const progressLine = (p: NonNullable<NightlyFacts["progress"]>) =>
+  `👥 Members: ${p.members} · Active this week: ${p.activeWeek} · Not started yet: ${p.notStarted} · Support bot helped today: ${p.helpedToday} · Open questions: ${p.openQuestions}`
 
 /** The founder's nightly card on the Reporting Standard: 📊 · 🚀 3–5 highlights · one health line · 🎯 actions. */
 export function nightlyReportText(f: NightlyFacts): string {
@@ -42,7 +48,7 @@ export function nightlyReportText(f: NightlyFacts): string {
     highlights: f.highlights ?? [],
     patches: f.patches ?? 0,
     health: healthLine({ healthy: f.healthy && f.dockerOk, issues: [...f.issues, ...(f.dockerOk ? [] : ["docker"])], diskFreeGb: f.diskFreeGb, ramPct: f.ramPct, webhookOk: f.webhookOk }),
-    facts: [`👥 New members: ${f.newUsers} · Approvals: ${f.approvals}${staff}`, ...(f.google ? [f.google] : []), ...(f.note ? [f.note] : [])],
+    facts: [`👥 New members: ${f.newUsers} · Approvals: ${f.approvals}${staff}`, ...(f.progress ? [progressLine(f.progress)] : []), ...(f.google ? [f.google] : []), ...(f.note ? [f.note] : [])],
     actions: f.actions ?? [],
     scheduled: f.scheduled,
     others: f.others,

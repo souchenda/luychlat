@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, it } from "node:test"
 
-import { nightlyDue, nightlyReportText } from "./nightly-report"
+import { nightlyDue, nightlyReportText, progressLine } from "./nightly-report"
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8")
 const facts = { day: "2026-10-19", healthy: true, issues: [], diskFreeGb: 52.3, diskPct: 33.1, ramPct: 61.2, ramTotalGb: 3.8, newUsers: 4, approvals: 7, dockerOk: true, webhookOk: true }
@@ -98,5 +98,15 @@ describe("Staff performance in the founder's nightly card (founder, 20/10/2026)"
     assert.match(sql, /'by_approver'/)
     assert.ok(sql.includes("regexp_match(a.note, ' · by (.+) " + String.fromCharCode(92) + "(Telegram"), "the name and Telegram id as audited")
     assert.match(read("src/lib/server/nightly-report.ts"), /staff: \(stats\.by_approver/)
+  })
+})
+
+describe("👥 how members are getting started (founder, 3/12/2026 — the support team bot)", () => {
+  it("one counts-only line under the members line; absent when the numbers could not be read", () => {
+    const progress = { members: 12, activeWeek: 3, notStarted: 6, helpedToday: 2, openQuestions: 0 }
+    assert.equal(progressLine(progress), "👥 Members: 12 · Active this week: 3 · Not started yet: 6 · Support bot helped today: 2 · Open questions: 0")
+    const text = nightlyReportText({ ...facts, progress })
+    assert.ok(text.indexOf("👥 New members") < text.indexOf("👥 Members: 12"))
+    assert.doesNotMatch(nightlyReportText(facts), /Not started yet/)
   })
 })

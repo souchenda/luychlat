@@ -123,11 +123,11 @@ function CustomerRow({ c, onOpen, report, live }: { c: Customer; onOpen: () => v
           </span>
           {daysLeft !== null && (
             <p className={cn("mt-0.5 text-[11px] tabular-nums", daysLeft <= 7 ? "font-medium text-amber-600" : "text-muted-foreground")}>
-              {t("customers.daysLeft", { duration: formatDuration(Math.max(0, daysLeft), "remaining", locale) })} · {format(new Date(c.period_end!), "dd/MM/yy")}
+              {t("customers.daysLeft", { duration: formatDuration(Math.max(0, daysLeft), "remaining", locale) })} · {format(new Date(c.period_end!), "dd/MM/yyyy")}
             </p>
           )}
           {lifetime && <p className="mt-0.5 text-[11px] font-medium text-amber-600">{t("admin.lifetime")}</p>}
-          {!lifetime && c.status === "EXPIRED" && c.period_end && <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">{format(new Date(c.period_end), "dd/MM/yy")}</p>}
+          {!lifetime && c.status === "EXPIRED" && c.period_end && <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">{format(new Date(c.period_end), "dd/MM/yyyy")}</p>}
         </div>
       </div>
       <p className="text-[11px] text-muted-foreground">
@@ -135,7 +135,7 @@ function CustomerRow({ c, onOpen, report, live }: { c: Customer; onOpen: () => v
           how,
           c.last_paid_at
             ? t("customers.lastPaid", {
-                date: format(new Date(c.last_paid_at), "dd/MM/yy"),
+                date: format(new Date(c.last_paid_at), "dd/MM/yyyy"),
                 amount: c.last_payment_amount !== null && c.last_payment_currency ? formatMoney(Number(c.last_payment_amount), c.last_payment_currency) : "",
                 method: t(`customers.method.${c.last_payment_method ?? "OTHER"}`),
               })
@@ -229,7 +229,7 @@ function CustomerSheet({ c, onClose }: { c: Customer; onClose: () => void }) {
             <p className="font-semibold">
               {lifetime ? "ULTRA" : c.status === "ACTIVE" ? c.tier : t("plan.free")}
               {lifetime && <span className="block text-xs font-medium text-amber-600">{t("admin.lifetime")}</span>}
-              {!lifetime && c.status === "ACTIVE" && c.period_end && <span className="text-xs font-normal text-muted-foreground"> · {format(new Date(c.period_end), "dd/MM/yy")}</span>}
+              {!lifetime && c.status === "ACTIVE" && c.period_end && <span className="text-xs font-normal text-muted-foreground"> · {format(new Date(c.period_end), "dd/MM/yyyy")}</span>}
             </p>
           </div>
           <div className="rounded-xl bg-muted/60 px-3 py-2">

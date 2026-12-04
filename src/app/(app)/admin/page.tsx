@@ -328,7 +328,7 @@ function SubscriberSheet({ user, onClose }: { user: Subscriber | null; onClose: 
             <ul className="space-y-1 text-xs">
               {events.data.map((e) => (
                 <li key={e.id} className="flex gap-2">
-                  <span className="w-20 shrink-0 text-muted-foreground tabular-nums">{format(new Date(e.created_at), "dd/MM/yy")}</span>
+                  <span className="w-20 shrink-0 text-muted-foreground tabular-nums">{format(new Date(e.created_at), "dd/MM/yyyy")}</span>
                   <span className="flex-1">
                     <span className="font-medium">{e.kind}</span>
                     {e.period_end && <span className="text-muted-foreground"> → {format(new Date(e.period_end), "dd/MM/yyyy")}</span>}
@@ -421,7 +421,7 @@ function Subscribers() {
                 {lifetimeUsers.has(u.user_id) ? (
                   <p className="mt-0.5 text-[11px] font-medium text-amber-600">{t("admin.lifetime")}</p>
                 ) : (
-                  u.period_end && <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">{format(new Date(u.period_end), "dd/MM/yy")}</p>
+                  u.period_end && <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">{format(new Date(u.period_end), "dd/MM/yyyy")}</p>
                 )}
                 {u.pending_payments > 0 && <p className="mt-0.5 text-[11px] font-medium text-amber-600">{t("admin.pendingCount", { count: u.pending_payments })}</p>}
               </div>

@@ -64,6 +64,7 @@ import { signUpByContact } from "@/lib/server/telegram-signup"
 import { SIGNUP_NUDGE, wantsWelcome } from "@/lib/telegram-signup"
 import { handleFuelNoticePhoto, isFuelNoticePhoto } from "@/lib/server/moc-fuel-sync"
 import { isSpecialCommand, SPECIAL_HELP } from "@/lib/special-event"
+import { isFirstStepsCallback } from "@/lib/support-bot"
 import { guardDiscussionMessage, guardReaction, type ReactionUpdate } from "@/lib/server/channel-guard"
 import type { Entity } from "@/lib/bot/channel-guard"
 
@@ -424,7 +425,11 @@ export async function POST(request: Request) {
     // Members only in a private chat (groups — LCA Approval, pools — are never gated).
     const cb = update.callback_query
     if (await gated(cb.message?.chat, { callbackId: cb.id })) return NextResponse.json({ ok: true })
-    if (isAtmReportCallback(update.callback_query.data)) {
+    if (isFirstStepsCallback(update.callback_query.data)) {
+      // 🎙️ / 📸 / 💬 under the support team's first-steps message (founder, 3/12/2026 — lib/support-bot.ts).
+      const ctx = update.callback_query.message ? await botContext(update.callback_query.message.chat.id) : null
+      await (await import("@/lib/server/support-bot")).handleFirstStepsCallback(update.callback_query, contextLocale(ctx))
+    } else if (isAtmReportCallback(update.callback_query.data)) {
       await handleAtmReportCallback(update.callback_query)
     } else if (isGiftCallback(update.callback_query.data)) {
       const ctx = update.callback_query.message ? await botContext(update.callback_query.message.chat.id) : null
@@ -625,6 +630,8 @@ export async function POST(request: Request) {
     const replyTo = message.reply_to_message.message_id
     if (
       (await handleNoteReply(chatId, replyTo, message.text)) ||
+      // The answer to «💬 សួរក្រុមជំនួយ» → a support ticket (founder, 3/12/2026).
+      (await (await import("@/lib/server/support-bot")).handleSupportReply(chatId, replyTo, message.text, contextLocale(await botContext(chatId)))) ||
       (await handleTipReply(chatId, replyTo, message.text)) ||
       (await handleAccountGoalReply(chatId, replyTo, message.text))
     )

@@ -9,6 +9,8 @@ import type { MessageKey } from "@/lib/i18n/dictionaries"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import { loginLabel } from "@/lib/auth-identifier"
+import { khmerAgo } from "@/lib/relative-time"
+import { useLocaleStore } from "@/stores/locale-store"
 
 /** Shared pieces of the /admin and /admin/super pages. */
 
@@ -20,7 +22,11 @@ export const rpc = async <T,>(name: string, args?: Record<string, unknown>) => {
 
 /** Name, else the sign-in (a phone account shows its number, not its internal address). */
 export const who = (u: { display_name: string | null; email: string | null }) => u.display_name || loginLabel(u.email) || "—"
-export const ago = (iso: string | null) => (iso ? formatDistanceToNowStrict(new Date(iso), { addSuffix: true }) : "—")
+/** How long ago, in the app's language: «2 ម៉ោងមុន» in Khmer (founder, 3/12/2026 — lib/relative-time.ts), date-fns otherwise. */
+export const ago = (iso: string | null) => {
+  if (!iso) return "—"
+  return useLocaleStore.getState().locale === "km" ? khmerAgo(Date.parse(iso)) : formatDistanceToNowStrict(new Date(iso), { addSuffix: true })
+}
 
 export function useInvalidateAdmin() {
   const queryClient = useQueryClient()

@@ -27,6 +27,7 @@ import { atmSyncTick } from "@/lib/server/atm-sync"
 import { islamicPlacesSyncTick } from "@/lib/server/islamic-places-sync"
 import { flushPoolPosts } from "@/lib/server/pool-bot"
 import { birthdayTick, dormancyTick, flushDepartureAlerts, flushSignupAlerts } from "@/lib/server/member-events"
+import { firstStepsTick, flushSupport } from "@/lib/server/support-bot"
 import { flushPlaceSubmissions, flushPlaceThanks } from "@/lib/server/place-alerts"
 import { syncEnvApprovers } from "@/lib/server/co-approvers"
 import { nightlyReportTick } from "@/lib/server/nightly-report"
@@ -178,6 +179,9 @@ export async function dispatchOnce() {
     await flushPlaceThanks()
     await birthdayTick()
     await dormancyTick()
+    // «ក្រុមជំនួយ»: questions and answers every 2 minutes, first steps every 30 (founder, 3/12/2026 — lib/support-bot.ts).
+    if (passes % 2 === 0) await flushSupport()
+    if (passes % 30 === 0) await firstStepsTick()
     // Groups the bot must leave: every 10 minutes is soon enough (founder, 6/11/2026 — fewer database calls).
     if (passes % 10 === 0) await groupSweepTick()
     await devEodTick()

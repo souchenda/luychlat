@@ -47,6 +47,8 @@ export async function sendNightlyReport(day: string): Promise<number> {
   const { data } = await botDb().rpc("bot_nightly_stats", { p_key: botKey(), p_day: day })
   const stats = (data as { new_users?: number; approvals?: number; by_approver?: { name?: string | null; count?: number }[] } | null) ?? {}
   const issues = findIssues([sample])
+  const { data: prog } = await botDb().rpc("bot_member_progress", { p_key: botKey(), p_day: day })
+  const p = prog as { members?: number; active_week?: number; not_started?: number; helped_today?: number; open_questions?: number } | null
   // The executive summary (founder, 21/10/2026 — lib/report-standard.ts): 3–5 highlights from ROADMAP.md items finished
   // today and the exact count of today's other commits, one health line, then only the founder's actions.
   const card = await taskScorecard(day)
@@ -65,6 +67,9 @@ export async function sendNightlyReport(day: string): Promise<number> {
     staff: (stats.by_approver ?? []).map((p) => ({ name: p.name?.trim() || "—", count: Number(p.count ?? 0) })),
     dockerOk: sample.db_ms !== null,
     webhookOk: !sample.webhook_error,
+    ...(p
+      ? { progress: { members: Number(p.members ?? 0), activeWeek: Number(p.active_week ?? 0), notStarted: Number(p.not_started ?? 0), helpedToday: Number(p.helped_today ?? 0), openQuestions: Number(p.open_questions ?? 0) } }
+      : {}),
     ...card,
     ...(gsc ? { google: searchConsoleLine(day, gsc) } : {}),
   })
