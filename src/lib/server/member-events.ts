@@ -49,12 +49,15 @@ export async function flushSignupAlerts() {
       source: !src ? null : typeof src === "string" ? tr("km", `source.${src}`) : `${tr("km", "source.other")}: ${src.other}`,
       total: Number(p.total_members),
     })
-    let delivered = false
+    let delivered = 0
     for (const chat of chats) {
-      // Straight to Telegram, quietly (no sound): the founder asked to see the new member's number (sendText would mask it).
-      const sent = (await tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", disable_notification: true, disable_web_page_preview: true })) as { ok?: boolean }
-      delivered ||= Boolean(sent.ok)
+      // Straight to Telegram (sendText would mask the number the founder asked to see), WITH a sound: «tell me when a
+      // new member signs up» (founder, 10/12/2026 — the quiet card went unnoticed). Departures stay quiet.
+      const sent = (await tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true })) as { ok?: boolean }
+      if (sent.ok) delivered++
     }
+    // A dispatcher says how many chats really received it (CLAUDE.md — never a bare «sent»).
+    logEvent(delivered ? "info" : "warn", "members", `Sign-up card delivered to ${delivered}/${chats.length} founder chat(s)`, { fold: true })
     if (delivered) await db.rpc("bot_signup_alert_sent", { p_key: botKey(), p_user_id: p.user_id })
   }
 }

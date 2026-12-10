@@ -66,6 +66,9 @@ describe("Thanks to contributors, in their own community's words (founder, 19/10
     assert.match(signupAlertText({ name: "<b>x", account: "a", at: "t", islamic: false, method: "m", source: null, total: 1 }), /&lt;b&gt;x/)
     const events = readFileSync(join(process.cwd(), "src/lib/server/member-events.ts"), "utf8")
     assert.match(events, /const chats = await founderChats\(\)/) // the founder's private chat, never «LCA Approval» (20/10/2026)
-    assert.match(events, /parse_mode: "HTML", disable_notification: true/) // quiet
+    const signup = events.slice(events.indexOf("export async function flushSignupAlerts"), events.indexOf("type Departure = "))
+    // It rings (founder, 10/12/2026 — «tell me when a new member signs up»: the quiet card went unnoticed), and counts.
+    assert.doesNotMatch(signup, /disable_notification/)
+    assert.match(signup, /Sign-up card delivered to \$\{delivered\}\/\$\{chats\.length\}/)
   })
 })
