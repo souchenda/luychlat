@@ -28,6 +28,7 @@ import { InstallBanner } from "@/components/layout/install-banner"
 import { HelplineChat } from "@/components/helpline/helpline-chat"
 import { FlipToHideListener } from "@/components/privacy/flip-to-hide"
 import { PaymentChimeListener } from "@/components/payments/payment-chime-listener"
+import { NewMemberVoice } from "@/components/admin/new-member-voice"
 import { SoundboxPrayerQuietWriter } from "@/components/islamic/soundbox-prayer-quiet"
 import { WebVitalsReporter } from "@/components/common/web-vitals-reporter"
 import { AppLock } from "@/components/lock/app-lock"
@@ -86,6 +87,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <PrayerAlertScheduler />
       <PaymentChimeListener />
       <CounterModeKeeper />
+      <NewMemberVoice />
       <AppUpdatePrompt />
       {/* «ដំឡើងអេប លុយឆ្លាត» with one tap, in a browser only (founder, 3/11/2026). */}
       <InstallBanner />
