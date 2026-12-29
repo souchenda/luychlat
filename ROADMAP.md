@@ -1,6 +1,6 @@
 # LuyChlat - Master Feature Roadmap & Task Backlog
 
-**Last updated:** 25/10/2026 · 23:10 (Cambodia time)
+**Last updated:** 29/12/2026 · 09:30 (Cambodia time)
 
 The single source of truth for every feature request, idea discussed and pending backlog item, so nothing agreed is
 dropped between sessions. The founder reviews it every evening.
@@ -179,4 +179,4 @@ Every phase is done before the freeze; a feature not live on 2026-12-14 moves af
 - [x] Play policy blockers B1 and B2 (founder, 15/11/2026 — docs/play-store-readiness.md): a «play» build without the self-updater or USE_EXACT_ALARM (`deploy/build-apk.sh play` → a private .aab); the sideloaded APK unchanged
 - [x] Play blocker B3 — the SoundBox battery prompt (30/11/2026): the Google Play build has no REQUEST_IGNORE_BATTERY_OPTIMIZATIONS; its button «បើកការកំណត់ថ្ម» opens Android's battery list with the steps (All apps › «អេប លុយឆ្លាត» › Don't optimise); the sideloaded APK keeps the direct prompt (`BuildConfig.BATTERY_PROMPT`) ⛔ 🟢 ពេលបង្កើត APK ថ្មី៖ SoundBox › ប៊ូតុងថ្មនៅតែសួរ «អនុញ្ញាត» ដូចមុន
 - [ ] Feature Freeze 2026-12-15 → 2026-12-31: Closed Testing, bug fixes and Google Play Console policy compliance only (store listing, data-safety form, target API level)
-- [ ] Target Launch 2027-01-01: the official public launch of «អេប លុយឆ្លាត» on the Google Play Store
+- [ ] ~~Target Launch 2027-01-01~~ — **postponed by the founder on 29/12/2026**: no Play Store work until he names a new date. When it resumes: rebuild the Play bundle (`sudo bash deploy/build-apk.sh play` — the 15/11 .aab predates B3 of 30/11) and check Closed Testing (12 testers × 14 days for a new personal developer account) ⛔ 🟡 កំណត់ថ្ងៃថ្មីសម្រាប់ដាក់ Google Play Store
