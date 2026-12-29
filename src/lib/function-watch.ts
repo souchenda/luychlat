@@ -16,8 +16,21 @@
 export type Level = "info" | "warn" | "error" | "security"
 export type WatchEvent = { at: number; level: Level; source: string; message: string }
 
-/** `anySource`: one fault for every source (the AI quota is one quota, whichever feature hit it); `label`: its name. */
-export type Rule = { id: string; level: Level; sources?: string[]; match?: RegExp; threshold: number; windowMin: number; anySource?: boolean; label?: string }
+/**
+ * `anySource`: one fault for every source (the AI quota is one quota, whichever feature hit it); `label`: its name.
+ * `action` + `recoversOn`: a fault only the founder can fix (a dead token) — the alert says what to do, and it is over only
+ * when the feature really works again (an event matching `recoversOn`), never because it went quiet.
+ */
+export type Rule = { id: string; level: Level; sources?: string[]; match?: RegExp; threshold: number; windowMin: number; anySource?: boolean; label?: string; action?: string; recoversOn?: RegExp }
+
+/**
+ * The Facebook Page token dead (founder, 29/12/2026 — «why did nobody tell me?»): from 10/12 every post missed the Page
+ * («code 190 … the session has been invalidated because the user changed their password»), 19 times; each alert was
+ * followed 30 minutes later by «🟢 ល្អវិញ» — the posts are a few a day, so «quiet» was never «fixed».
+ */
+export const FACEBOOK_TOKEN_DEAD = /code 190|Error validating access token|session has been invalidated|OAuthException/i
+/** A post that really reached the Page: «… · Facebook 1412894668565532_1221…» (an id, not «Facebook —»). */
+export const FACEBOOK_POSTED = /· Facebook \d/
 
 /** An error page instead of an answer: HTML, or a gateway's own wording. */
 export const UPSTREAM_PAGE = /<!DOCTYPE|<html|Bad Gateway|Gateway Time-?out|upstream connect error/i
@@ -28,6 +41,19 @@ export const readableReason = (message: string) =>
 
 /** Checked in order; an event counts for the first rule it matches only. */
 export const RULES: Rule[] = [
+  // Only the founder can fix it: a new Page token (Meta), put on the server — said plainly, and kept open until a post
+  // reaches the Page again. One a day at most while it lasts (each failing post re-alerts after the cooldown).
+  {
+    id: "facebook-token",
+    level: "error",
+    match: FACEBOOK_TOKEN_DEAD,
+    threshold: 1,
+    windowMin: 24 * 60,
+    anySource: true,
+    label: "Facebook Page ឈប់ផ្សាយ — token របស់ Page ផុតសុពលភាព",
+    action: "បង្កើត token Facebook Page ថ្មី ហើយដាក់ FB_PAGE_ACCESS_TOKEN តាម Droplet console",
+    recoversOn: FACEBOOK_POSTED,
+  },
   // A server in front of the database or an outside service answering with an error PAGE (HTML, «Bad Gateway») for a
   // moment — a blip, not a broken feature (founder, 6/11/2026: «Prayer push: phones not read — <!DOCTYPE html>»).
   // Told only when it keeps happening, across every feature; one blip retries on its own at the next pass.
@@ -112,7 +138,7 @@ export const faultKey = (r: Rule, e: WatchEvent) => (r.id === "error" ? `error|$
  * repairs itself is not sent at all (one line in the 23:59 report).
  */
 export const PAYMENT_SOURCES = ["khqr", "soundbox", "payment-chime", "bank-alert"]
-export const loud = (f: Pick<Fault, "rule" | "source">) => f.rule.id === "payments" || (f.rule.id === "error" && PAYMENT_SOURCES.includes(f.source))
+export const loud = (f: Pick<Fault, "rule" | "source">) => Boolean(f.rule.action) || f.rule.id === "payments" || (f.rule.id === "error" && PAYMENT_SOURCES.includes(f.source))
 
 /** Ids, counts and times vary between repeats of the same error: «post #35007 failed» and «post #35008 failed» are one fault. */
 export const normalize = (message: string) => message.replace(/\(×\d+ more in 10 min\)/, "").replace(/\d+/g, "#").trim().slice(0, 120)
@@ -135,7 +161,7 @@ export function firing(events: WatchEvent[], now: number): Fault[] {
   return [...by.values()].filter((f) => f.count >= f.rule.threshold)
 }
 
-export type WatchState = { open: Map<string, { since: number; lastAlert: number; lastSeen: number; source: string }>; sent: number[] }
+export type WatchState = { open: Map<string, { since: number; lastAlert: number; lastSeen: number; source: string; ruleId?: string }>; sent: number[] }
 export const newState = (): WatchState => ({ open: new Map(), sent: [] })
 
 export type Message = { kind: "alert" | "recovered" | "capped"; text: string; key?: string; loud?: boolean }
@@ -153,6 +179,9 @@ export const quietHour = (at: number) => {
 }
 
 export function alertText(f: Fault): string {
+  // Only the founder can fix it: what broke, since when, and the one step — not a technical reason to decode.
+  if (f.rule.action)
+    return [`🔴 បង ${f.rule.label}`, `បរាជ័យចុងក្រោយម៉ោង ${hhmm(f.last.at)} — នឹងនៅតែបរាជ័យ រហូតដល់បងជួសជុល`, `👉 បងត្រូវធ្វើ៖ ${f.rule.action}`].join("\n")
   const what = f.rule.id === "error" ? "មានកំហុស" : `បរាជ័យ ${f.count} ដងក្នុង ${f.rule.windowMin} នាទី`
   return [
     `${loud(f) ? "🔴" : "🟡"} បង មុខងារមួយមានបញ្ហា៖ ${f.rule.label ?? sourceLabel(f.source)}`,
@@ -160,6 +189,17 @@ export function alertText(f: Fault): string {
     `មូលហេតុ៖ ${readableReason(f.last.message)}`,
     "លម្អិត៖ Admin › Super › មជ្ឈមណ្ឌលបញ្ជា › សន្តិសុខ",
   ].join("\n")
+}
+
+/** A founder-only fault really fixed (the feature worked again). */
+export const fixedText = (label: string) => `🟢 បង ${label.split(" — ")[0]} ដំណើរការវិញហើយ`
+
+/** What only the founder can fix and is still broken — for the 23:30 report (one short imperative each). */
+export function openFounderActions(state: WatchState): { label: string; action: string }[] {
+  return [...state.open.values()]
+    .map((o) => RULES.find((r) => r.id === o.ruleId))
+    .filter((r): r is Rule & { action: string } => Boolean(r?.action))
+    .map((r) => ({ label: r.label ?? r.id, action: r.action }))
 }
 
 export const recoveredText = (source: string, since: number) => `🟢 បង ${sourceLabel(source)} ល្អវិញហើយ (បញ្ហាចាប់ពីម៉ោង ${hhmm(since)}, គ្មានថ្មីរយៈពេល 30 នាទី)`
@@ -179,19 +219,19 @@ export function evaluate(events: WatchEvent[], now: number, state: WatchState): 
     // Already quiet for 30 minutes = over, even while its events are still inside a longer window (founder, 30/11/2026:
     // the payments rule counts an hour, so after the «🟢 ល្អវិញ» at 30 quiet minutes the same three events re-opened it
     // and «🟢 ល្អវិញ» / «មានបញ្ហា 1 ទៀត» reached him every minute for half an hour).
-    if (!open && now - f.last.at >= QUIET_TO_RECOVER_MS) continue
+    if (!open && now - f.last.at >= QUIET_TO_RECOVER_MS && !f.rule.recoversOn) continue
     if (open) {
       open.lastSeen = Math.max(open.lastSeen, f.last.at)
       if (now - open.lastAlert < COOLDOWN_MS || f.last.at <= open.lastAlert) continue
     }
     if (state.sent.length >= MAX_ALERTS_PER_HOUR) {
       capped += 1
-      if (!open) state.open.set(f.key, { since: f.last.at, lastAlert: now, lastSeen: f.last.at, source: f.source })
+      if (!open) state.open.set(f.key, { since: f.last.at, lastAlert: now, lastSeen: f.last.at, source: f.source, ruleId: f.rule.id })
       continue
     }
     state.sent.push(now)
     if (open) open.lastAlert = now
-    else state.open.set(f.key, { since: f.last.at, lastAlert: now, lastSeen: f.last.at, source: f.rule.anySource ? f.rule.id : f.source })
+    else state.open.set(f.key, { since: f.last.at, lastAlert: now, lastSeen: f.last.at, source: f.rule.anySource ? f.rule.id : f.source, ruleId: f.rule.id })
     out.push({ kind: "alert", key: f.key, text: alertText(f), loud: loud(f) })
   }
   if (capped) out.push({ kind: "capped", text: cappedText(capped) })
@@ -202,6 +242,14 @@ export function evaluate(events: WatchEvent[], now: number, state: WatchState): 
     if (open) open.lastSeen = Math.max(open.lastSeen, e.at)
   }
   for (const [key, o] of state.open) {
+    const rule = RULES.find((r) => r.id === o.ruleId)
+    // Only the founder can fix it: over when the feature really worked again after it broke — never by going quiet.
+    if (rule?.recoversOn) {
+      if (!events.some((e) => e.at > o.lastSeen && rule.recoversOn!.test(e.message))) continue
+      state.open.delete(key)
+      out.push({ kind: "recovered", key, text: fixedText(rule.label ?? rule.id) })
+      continue
+    }
     if (now - o.lastSeen < QUIET_TO_RECOVER_MS) continue
     state.open.delete(key)
     out.push({ kind: "recovered", key, text: recoveredText(o.source, o.since) })

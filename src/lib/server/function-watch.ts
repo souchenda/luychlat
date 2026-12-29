@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
 import path from "path"
 
-import { evaluate, mayRestart, missedJobs, missedText, newState, quietHour, rosterText, schedulerOkText, schedulerState, schedulerText, type RosterChange } from "@/lib/function-watch"
+import { evaluate, mayRestart, missedJobs, missedText, newState, openFounderActions, quietHour, rosterText, schedulerOkText, schedulerState, schedulerText, type RosterChange } from "@/lib/function-watch"
 import { logEvent } from "@/lib/server/events"
 import { dispatcherExpected, heartbeat, recentEvents } from "@/lib/server/heartbeat"
 import { botDb, botKey, maskNumbers, tg } from "@/lib/server/telegram-bot"
@@ -23,6 +23,9 @@ let today = { day: "", alerts: 0 }
 let ticks = 0
 
 const cambodiaDay = (at: number) => new Date(at + 7 * 3_600_000).toISOString().slice(0, 10)
+
+/** What only the founder can fix and is still broken (a dead Facebook token …) — the 23:30 report asks for it. */
+export const founderFixes = () => openFounderActions(state)
 
 export function faultsToday(now = Date.now()): number {
   return today.day === cambodiaDay(now) ? today.alerts : 0

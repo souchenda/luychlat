@@ -16,6 +16,7 @@ import { searchConsoleWeek } from "./search-console"
 import { botDb, botKey, tg } from "./telegram-bot"
 import { claimDaily } from "@/lib/server/claim-daily"
 import { opsDests } from "@/lib/server/ops-group"
+import { founderFixes } from "@/lib/server/function-watch"
 
 export async function nightlyReportTick() {
   const now = phnomPenhToday()
@@ -46,7 +47,10 @@ export async function sendNightlyReport(day: string): Promise<number> {
   const sample = await takeSample()
   const { data } = await botDb().rpc("bot_nightly_stats", { p_key: botKey(), p_day: day })
   const stats = (data as { new_users?: number; approvals?: number; by_approver?: { name?: string | null; count?: number }[] } | null) ?? {}
-  const issues = findIssues([sample])
+  // What only the founder can fix and is still broken (founder, 29/12/2026 — the Facebook token dead for 19 days while the
+  // report said «Healthy»): 🟠 on the health line, and its step under 🎯.
+  const fixes = founderFixes()
+  const issues = [...findIssues([sample]), ...fixes.map((f) => f.label.split(" — ")[0])]
   const { data: prog } = await botDb().rpc("bot_member_progress", { p_key: botKey(), p_day: day })
   const p = prog as { members?: number; active_week?: number; not_started?: number; helped_today?: number; open_questions?: number } | null
   // The executive summary (founder, 21/10/2026 — lib/report-standard.ts): 3–5 highlights from ROADMAP.md items finished
@@ -71,6 +75,7 @@ export async function sendNightlyReport(day: string): Promise<number> {
       ? { progress: { members: Number(p.members ?? 0), activeWeek: Number(p.active_week ?? 0), notStarted: Number(p.not_started ?? 0), helpedToday: Number(p.helped_today ?? 0), openQuestions: Number(p.open_questions ?? 0) } }
       : {}),
     ...card,
+    ...(fixes.length ? { actions: [...fixes.map((f) => f.action), ...(card.actions ?? [])] } : {}),
     ...(gsc ? { google: searchConsoleLine(day, gsc) } : {}),
   })
   const pages = paginate(text)

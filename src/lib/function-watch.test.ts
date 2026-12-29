@@ -14,6 +14,7 @@ import {
   missedText,
   MAX_ALERTS_PER_HOUR,
   newState,
+  openFounderActions,
   normalize,
   quietHour,
   ruleOf,
@@ -254,4 +255,40 @@ test("regression 14/11/2026: a job seen done is never «missed» later that day,
   assert.ok(!missedJobs([], at("10:16"), boot, settled).some((x) => x.id === "prayer-times"))
   // A real miss still alerts: nothing seen by the deadline.
   assert.deepEqual(missedJobs([], at("05:51"), boot, new Set()).map((x) => x.id), ["prayer-times"])
+})
+
+test("regression 29/12/2026: a dead Facebook token is never «🟢 ល្អវិញ» by going quiet — the founder is told what to do until a post reaches the Page", () => {
+  const at = (d: string, hm: string) => Date.parse(`2026-12-${d}T${hm}:00+07:00`)
+  const dead = (d: string, hm: string): WatchEvent => ({ at: at(d, hm), level: "error", source: "routine", message: "Facebook morning post failed after 1 attempt(s): HTTP 400 · code 190: Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons." })
+  const state = newState()
+  // 10/12 07:03: the first failure → one 🔴 alert with the step to take.
+  const first = evaluate([dead("10", "07:03")], at("10", "07:04"), state)
+  assert.equal(first.length, 1)
+  assert.equal(first[0].kind, "alert")
+  assert.equal(first[0].loud, true)
+  assert.match(first[0].text, /^🔴 បង Facebook Page ឈប់ផ្សាយ/)
+  assert.match(first[0].text, /👉 បងត្រូវធ្វើ៖ បង្កើត token Facebook Page ថ្មី ហើយដាក់ FB_PAGE_ACCESS_TOKEN/)
+  // 30 minutes of quiet (07:34 — what happened every day): no «🟢 ល្អវិញ».
+  assert.deepEqual(evaluate([dead("10", "07:03")], at("10", "07:34"), state), [])
+  assert.deepEqual(evaluate([], at("10", "12:00"), state), []) // the 4-hour feed empty: still open
+  assert.equal(openFounderActions(state).length, 1)
+  assert.ok(openFounderActions(state)[0].action.startsWith("បង្កើត token Facebook Page ថ្មី"))
+  // 11/12 07:01: it fails again → reminded again (not a new «first» — the same open fault).
+  const next = evaluate([dead("11", "07:01")], at("11", "07:02"), state)
+  assert.equal(next.length, 1)
+  assert.match(next[0].text, /👉 បងត្រូវធ្វើ៖/)
+  // A post that missed the Page («Facebook —») is not a fix…
+  const tgOnly: WatchEvent = { at: at("11", "08:00"), level: "info", source: "scheduled-posts", message: "MORNING 2026-12-11 published (founder) · Telegram 297 · Facebook —" }
+  assert.deepEqual(evaluate([tgOnly], at("11", "08:01"), state), [])
+  // …one that reached it is: «🟢 … ដំណើរការវិញហើយ», and the 23:30 report stops asking.
+  const posted: WatchEvent = { ...tgOnly, at: at("11", "09:00"), message: "MORNING 2026-12-11 published (founder) · Telegram 298 · Facebook 1412894668565532_122114679111500901" }
+  const fixed = evaluate([posted], at("11", "09:01"), state)
+  assert.equal(fixed.length, 1)
+  assert.equal(fixed[0].kind, "recovered")
+  assert.match(fixed[0].text, /^🟢 បង Facebook Page ឈប់ផ្សាយ ដំណើរការវិញហើយ$/)
+  assert.deepEqual(openFounderActions(state), [])
+  // The 23:30 report carries it: 🟠 on the health line and the step under 🎯.
+  const nightly = readFileSync("src/lib/server/nightly-report.ts", "utf8")
+  assert.match(nightly, /const fixes = founderFixes\(\)/)
+  assert.match(nightly, /actions: \[\.\.\.fixes\.map\(\(f\) => f\.action\)/)
 })
