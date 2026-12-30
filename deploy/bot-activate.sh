@@ -58,8 +58,18 @@ const api = (m, b) => fetch("https://api.telegram.org/bot" + t + "/" + m, { meth
   if (!me.ok) { console.log("ERR bad_token"); return }
   let hook = "no_public_url"
   if (process.env.PUBLIC_URL) {
-    const r = await api("setWebhook", { url: process.env.PUBLIC_URL + "/api/telegram/webhook", secret_token: h("luychlat-webhook"), allowed_updates: ["message", "edited_message", "callback_query", "my_chat_member", "message_reaction"] })
-    hook = r.ok ? "ok" : "failed"
+    // 3 tries, a short pause between (30/12/2026: a Telegram hiccup right after the deploy printed «webhook: failed» while
+    // the webhook was in fact set); still not ok → ask getWebhookInfo whether it points here before saying «failed».
+    const want = process.env.PUBLIC_URL + "/api/telegram/webhook"
+    for (let i = 0; i < 3 && hook !== "ok"; i++) {
+      if (i) await new Promise((r) => setTimeout(r, 2000 * i))
+      const r = await api("setWebhook", { url: want, secret_token: h("luychlat-webhook"), allowed_updates: ["message", "edited_message", "callback_query", "my_chat_member", "message_reaction"] })
+      hook = r.ok ? "ok" : "failed"
+    }
+    if (hook !== "ok") {
+      const info = await api("getWebhookInfo")
+      if (info.ok && info.result && info.result.url === want) hook = "ok_already_set"
+    }
   }
   // The command menu: src/lib/bot-commands.json (the same list as /admin › "Activate bot").
   if (process.env.BOT_COMMANDS) await api("setMyCommands", { commands: JSON.parse(process.env.BOT_COMMANDS) })

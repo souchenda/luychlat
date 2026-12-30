@@ -1,0 +1,14 @@
+# The deploy and APK build logs, rotated (founder, 30/12/2026 — the ops sweep: /var/log/luysmart-deploy.log had reached
+# 212 MB). Installed as /etc/logrotate.d/luysmart-deploy by deploy/update.sh, rewritten when this file changes.
+# copytruncate: the 5-minute cron (enable-auto-update.sh) appends with «>>» and is never restarted — the file keeps its
+# inode, so nothing is lost or written to a rotated copy. Four weeks are kept, compressed.
+/var/log/luysmart-deploy.log /var/log/luysmart-apk-build.log {
+    weekly
+    rotate 4
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su root root
+}

@@ -135,6 +135,11 @@ prune_cron="0 3 * * 0 root cd $(pwd) && bash deploy/weekly-prune.sh >/dev/null 2
 if [ -d /etc/cron.d ] && [ "$(cat /etc/cron.d/luychlat-weekly-prune 2>/dev/null)" != "$prune_cron" ]; then
   echo "$prune_cron" > /etc/cron.d/luychlat-weekly-prune
 fi
+# The deploy and APK build logs, rotated weekly, 4 kept (founder, 30/12/2026 — the deploy log had reached 212 MB):
+# deploy/logrotate-luysmart, (re)installed only when missing or different. Never fails a live release.
+if [ -d /etc/logrotate.d ] && ! cmp -s deploy/logrotate-luysmart /etc/logrotate.d/luysmart-deploy; then
+  install -m 0644 deploy/logrotate-luysmart /etc/logrotate.d/luysmart-deploy || echo "! Log rotation not installed (the app is deployed)"
+fi
 # Lets auto-update.sh redeploy when .env changes (e.g. a new token).
 sha256sum .env 2>/dev/null | cut -d' ' -f1 > deploy/.deployed-env || true
 # Every image no container runs (founder, 21/10/2026): with Docker's containerd store the old build layers stay «shared»
