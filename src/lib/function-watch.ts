@@ -175,6 +175,10 @@ export function notDelivered(state: WatchState, m: Message, reportedMissed?: Set
   if (m.kind === "alert" && m.key) {
     const open = state.open.get(m.key)
     if (open) open.lastAlert = 0
+    // Nothing reached him, so it does not use up the hour's allowance either: left in `sent`, a 10-minute Telegram outage
+    // filled MAX_ALERTS_PER_HOUR with failed sends and the fault (lastAlert 0) then took the «capped» branch every minute —
+    // 50 «មានបញ្ហា 1 ទៀត» messages once Telegram was back (independent review, 30/12/2026).
+    state.sent.pop()
   }
   if (reportedMissed && missedKey) reportedMissed.delete(missedKey)
 }

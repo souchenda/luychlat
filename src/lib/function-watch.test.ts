@@ -310,6 +310,22 @@ test("regression (13/12/2026 «→ 0 chat(s)»): an alert that reached no chat i
   assert.equal(again[0].kind, "alert")
 })
 
+test("regression (review 30/12/2026): a 10-minute Telegram outage then recovery sends him one alert, never a capped message a minute", () => {
+  const s = newState()
+  const fault = (now: number) => [ev(0, "error", "scheduled-posts", "post #35007 failed: Bad Request"), ev(now - T0 - MIN, "error", "scheduled-posts", "post #35007 failed: Bad Request")]
+  let delivered = 0
+  for (let m = 1; m <= 40; m++) {
+    const now = T0 + m * MIN
+    for (const msg of evaluate(fault(now), now, s)) {
+      if (msg.kind === "recovered") continue
+      if (m <= 10) notDelivered(s, msg) // Telegram down: reached 0 chats
+      else delivered += 1
+    }
+  }
+  assert.ok(delivered <= 2, `delivered ${delivered}`)
+  assert.ok(delivered >= 1)
+})
+
 test("a missed job that reached no chat is reported again; one that reached a chat is not", () => {
   const reported = new Set(["nightly-report|2026-11-06", "dev-eod|2026-11-06"])
   notDelivered(newState(), { kind: "capped", text: "" }, reported, "nightly-report|2026-11-06")
