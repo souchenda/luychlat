@@ -39,7 +39,7 @@ export function NbcStamp({ nbc, fetchedAt, locale }: { nbc: NbcRates; fetchedAt?
         <InfoIcon className="ml-auto size-3.5 shrink-0 group-open:text-primary" aria-hidden />
       </summary>
       <div className="mt-1.5 space-y-0.5 leading-relaxed">
-        {nbc.source === "manual" && nbc.others_date && <p>{t("market.othersAsOf", { date: dayDate(day(nbc.others_date), locale) })}</p>}
+        {nbc.others_date && nbc.others_date !== nbc.date && <p>{t("market.othersAsOf", { date: dayDate(day(nbc.others_date), locale) })}</p>}
         <p>{t("market.nbcSchedule")}</p>
       </div>
     </details>

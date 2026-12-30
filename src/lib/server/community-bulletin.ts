@@ -380,7 +380,9 @@ export function marketSnapshotText(market: MarketLive | null, locale: Locale, to
   const nbc = market?.nbc
   if (nbc) {
     lines.push("", t("bot.marketNbc", { date: d(nbc.date.split("-").reverse().join("/")) }))
-    for (const code of ["USD", "CNY", "EUR", "VND", "MYR", "THB"]) {
+    // Only the dollar when the others are of an older day (lib/nbc-rates.ts).
+    const usdOnly = Boolean(nbc.others_date && nbc.others_date !== nbc.date)
+    for (const code of usdOnly ? ["USD"] : ["USD", "CNY", "EUR", "VND", "MYR", "THB"]) {
       const v = nbc.khr_per[code]
       if (v) lines.push(rateLine(code, v))
     }

@@ -123,11 +123,11 @@ export type NbcRates = {
   usd_khr: number
   /** KHR per 1 unit of each currency (USD included). */
   khr_per: Record<string, number>
-  /** "nbc" (nbc.gov.kh itself), "frankfurter" (its NBC mirror, fallback) or "manual" (an admin's /setrate, USD only). */
-  source?: "nbc" | "frankfurter" | "manual"
+  /** "nbc" (nbc.gov.kh itself), "gdt" (its USD rate as the tax department republishes it, fallback), "frankfurter" (its NBC mirror, fallback) or "manual" (an admin's /setrate, USD only). */
+  source?: "nbc" | "gdt" | "frankfurter" | "manual"
   /** When this rate was last fetched or confirmed (ISO). */
   fetched_at?: string
-  /** With a manual USD rate: the "As of" date of the other currencies. */
+  /** With a manual or GDT USD rate: the "As of" date of the other currencies. */
   others_date?: string
 }
 

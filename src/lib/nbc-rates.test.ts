@@ -67,3 +67,12 @@ describe("The Islamic bulletin carries the same full table (founder, 21/10/2026)
     assert.match(html, /• ១ ជី ≈ \$413 · ១ តម្លឹង ≈ \$4,125/)
   })
 })
+
+describe("Only the dollar when the other currencies are of an older day (tax.gov.kh / a /setrate — 30/12/2026)", () => {
+  it("never an older day's baht under today's date", () => {
+    const nbc = { date: "2026-12-30", others_date: "2026-12-28", khr_per: { USD: 4081, THB: 123.45, EUR: 4675 } }
+    assert.deepEqual(nbcRateRows(nbc), ["🇺🇸 1 USD       =  4,081 ៛"])
+    assert.equal(nbcRateRows({ ...nbc, others_date: "2026-12-30" }).length, 3)
+    assert.equal(nbcRateRows({ khr_per: nbc.khr_per }).length, 3)
+  })
+})

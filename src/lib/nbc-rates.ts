@@ -7,7 +7,9 @@
  *   🇹🇭 1 THB       = 123.45 ៛
  *   🇻🇳 1,000 VND   =    158 ៛
  *
- * A currency NBC did not publish is left out. Pure (nbc-rates.test.ts).
+ * A currency NBC did not publish is left out, and so is every currency but the dollar when only the dollar is of the
+ * table's day (`others_date` — a /setrate or the tax department's copy of NBC's rate): never an older day's baht under
+ * today's date. Pure (nbc-rates.test.ts).
  */
 import type { MarketLive } from "@/lib/market-calc"
 
@@ -17,10 +19,14 @@ const FLAGS: Record<string, string> = { USD: "🇺🇸", THB: "🇹🇭", MYR: "
 
 const fmt = (n: number, digits = 0) => new Intl.NumberFormat("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n)
 
+type NbcTable = Pick<NonNullable<MarketLive["nbc"]>, "khr_per"> & Partial<Pick<NonNullable<MarketLive["nbc"]>, "date" | "others_date">>
+
 /** Each published currency: its flag, «1 USD» / «1,000 VND» (a small unit per 100 or 1,000, as NBC quotes it), riel. */
-export function nbcRateItems(nbc: Pick<NonNullable<MarketLive["nbc"]>, "khr_per">): { code: string; flag: string; label: string; value: string }[] {
+export function nbcRateItems(nbc: NbcTable): { code: string; flag: string; label: string; value: string }[] {
   const items: { code: string; flag: string; label: string; value: string }[] = []
+  const usdOnly = Boolean(nbc.others_date && nbc.date && nbc.others_date !== nbc.date)
   for (const code of RATE_ORDER) {
+    if (usdOnly && code !== "USD") continue
     const v = nbc.khr_per[code]
     if (!v) continue
     const unit = v < 1 ? 1000 : v < 10 ? 100 : 1
@@ -30,8 +36,8 @@ export function nbcRateItems(nbc: Pick<NonNullable<MarketLive["nbc"]>, "khr_per"
 }
 
 /** The rows, aligned for a monospaced block. */
-export const nbcRateRows = (nbc: Pick<NonNullable<MarketLive["nbc"]>, "khr_per">): string[] =>
+export const nbcRateRows = (nbc: NbcTable): string[] =>
   nbcRateItems(nbc).map((i) => `${i.flag} ${i.label.padEnd(11)} = ${i.value.padStart(6)} ៛`)
 
 /** The table as Telegram HTML (a <pre> block). */
-export const nbcRatesBlock = (nbc: Pick<NonNullable<MarketLive["nbc"]>, "khr_per">) => `<pre>${nbcRateRows(nbc).join("\n")}</pre>`
+export const nbcRatesBlock = (nbc: NbcTable) => `<pre>${nbcRateRows(nbc).join("\n")}</pre>`

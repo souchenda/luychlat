@@ -4,6 +4,7 @@ import https from "https"
 
 import { findCsnjItem, parseCsnjArticle, plausible, type LocalGold } from "@/lib/local-gold"
 import { khrPerUnit, NBC_CURRENCIES, nextWorkingDay, pickNbc, referenceRates, type FuelPrices, type MarketLive, type NbcRates, previousCycle } from "@/lib/market-calc"
+import { latestGdtRate, nbcFallback, type GdtRate } from "@/lib/gdt-rate"
 import { parseNbcPage } from "@/lib/nbc"
 import { botDb, botKey, tg } from "@/lib/server/telegram-bot"
 import { logEvent } from "@/lib/server/events"
@@ -15,8 +16,11 @@ import { opsDests } from "@/lib/server/ops-group"
  * Sources (no API keys):
  *   - NBC official rates: the National Bank of Cambodia's own page
  *     (nbc.gov.kh exchange_rate.php — today's rate, and from 16:00 the next
- *     working day's through its date form); Frankfurter's NBC mirror only as a
- *     fallback (it lags: on 07/10/2026 it still served 06/10's 4,061)
+ *     working day's through its date form). When it refuses the server (CloudFront
+ *     403 since 8/12/2026), NBC's dollar rate as the General Department of
+ *     Taxation republishes it (tax.gov.kh/en/exchange-rate, lib/gdt-rate.ts) and
+ *     Frankfurter's NBC mirror (all currencies, but it lags: on 07/10/2026 it
+ *     still served 06/10's 4,061) — the newer day wins
  *   - Gold / platinum spot ($/oz): gold-api.com
  *   - Phnom Penh counter prices: CSNJ's daily report on Oknha News (RSS feed,
  *     category "តម្លៃមាសប្រចាំថ្ងៃ", published ~09:00), or an admin's /setgold
@@ -26,10 +30,18 @@ import { opsDests } from "@/lib/server/ops-group"
 
 const FRANKFURTER = "https://api.frankfurter.dev/v2/rates"
 const NBC_PAGE = "https://www.nbc.gov.kh/english/economic_research/exchange_rate.php"
+const GDT_RATES = "https://www.tax.gov.kh/en/exchange-rate"
 // nbc.gov.kh answers 403 to non-browser clients.
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36"
 const GOLD_API = "https://api.gold-api.com/price"
 const OKNHA_FEED = "https://www.oknha.news/feed"
+/**
+ * The «ហាងមាសពេជ្រ CSNJ» tag's own feed: its last 10 reports. The site-wide feed holds only the last 10 articles of
+ * every kind, so a report can leave it within hours; the site-wide feed stays the fallback. (30/12/2026: neither had a
+ * report after 15/12 — CSNJ itself stopped publishing there; the gold then shows its date, or an admin's /setgold.)
+ */
+const OKNHA_CSNJ_FEED = "https://www.oknha.news/tag/%e1%9e%a0%e1%9e%b6%e1%9e%84%e1%9e%98%e1%9e%b6%e1%9e%9f%e1%9e%96%e1%9f%81%e1%9e%87%e1%9f%92%e1%9e%9a-csnj/feed"
+const RSS = "application/rss+xml, application/xml, text/xml"
 const MIN_INTERVAL_MS = 5 * 60_000
 
 /**
@@ -82,12 +94,15 @@ export function phnomPenhToday() {
 
 /** Today's CSNJ prices from the Oknha News feed, if published and plausible. */
 async function fetchLocalGold(reference24k: number | null | undefined): Promise<LocalGold | undefined> {
-  const xml = await withRetries(() => getText(OKNHA_FEED, "application/rss+xml, application/xml, text/xml"))
-  if (!xml) {
+  const day = phnomPenhToday().day
+  const tagged = await withRetries(() => getText(OKNHA_CSNJ_FEED, RSS))
+  let item = tagged ? findCsnjItem(tagged, day) : null
+  const site = item ? null : await withRetries(() => getText(OKNHA_FEED, RSS))
+  if (!item && site) item = findCsnjItem(site, day)
+  if (!tagged && !site) {
     sourceStatus.local = { ok: false, at: Date.now(), detail: "Oknha News feed unreachable" }
     return undefined
   }
-  const item = findCsnjItem(xml, phnomPenhToday().day)
   const parsed = item ? parseCsnjArticle(item.text) : null
   if (!item || !parsed || !plausible(parsed, reference24k)) return undefined
   sourceStatus.local = { ok: true, at: Date.now(), detail: item.url }
@@ -183,17 +198,30 @@ async function fetchNbcMirror(): Promise<NbcRates | undefined> {
   return { date: khr.date, usd_khr: khr.rate, khr_per: khrPerUnit(khr.rate, perUsd), source: "frankfurter", fetched_at: new Date().toISOString() }
 }
 
-/** NBC's page first; the mirror only when the page can't be read, and the newer "As of" day wins. */
+/** NBC's dollar rate from the tax department's page (fallback). */
+async function fetchNbcGdt(): Promise<GdtRate | null> {
+  return withRetries(async () => {
+    const r = await request(GDT_RATES)
+    return r && r.status === 200 ? latestGdtRate(r.body) : null
+  })
+}
+
+/**
+ * NBC's page first; when it can't be read, the newer "As of" day of the tax department's copy and the mirror. Counts as
+ * a working source (no founder alert) when that day is today or later — the bulletin's rule is a rate dated today.
+ */
 export async function fetchNbc(): Promise<MarketLive["nbc"] | undefined> {
   const direct = await fetchNbcDirect()
   if (direct && direct !== "unpublished") {
     sourceStatus.nbc = { ok: true, at: Date.now(), detail: `${direct.date} ${direct.usd_khr}` }
     return direct
   }
-  const mirror = await fetchNbcMirror()
-  sourceStatus.nbc = { ok: false, at: Date.now(), detail: `nbc.gov.kh unreadable${mirror ? `; mirror ${mirror.date} ${mirror.usd_khr}` : "; mirror failed too"}` }
-  logEvent("warn", "nbc", `nbc.gov.kh unreadable after retries — ${mirror ? `using Frankfurter (${mirror.date})` : "keeping the last rate"}`, { fold: true })
-  return mirror
+  const [gdt, mirror] = await Promise.all([fetchNbcGdt(), fetchNbcMirror()])
+  const picked = nbcFallback(gdt, mirror, new Date().toISOString())
+  const seen = [gdt ? `tax.gov.kh ${gdt.date} ${gdt.usd_khr}` : "tax.gov.kh failed", mirror ? `mirror ${mirror.date} ${mirror.usd_khr}` : "mirror failed"].join("; ")
+  sourceStatus.nbc = { ok: Boolean(picked && picked.date >= phnomPenhToday().day), at: Date.now(), detail: `nbc.gov.kh unreadable; ${seen}` }
+  logEvent("warn", "nbc", `nbc.gov.kh unreadable after retries — ${picked ? `using ${picked.source === "gdt" ? "tax.gov.kh" : "Frankfurter"} (${picked.date})` : "keeping the last rate"}`, { fold: true })
+  return picked
 }
 
 async function fetchGold(): Promise<MarketLive["gold"] | undefined> {
@@ -390,7 +418,7 @@ export function syncMarket(force = false): Promise<MarketLive | null> {
     try {
       const [nbc, gold, previous] = await Promise.all([fetchNbc(), fetchGold(), currentMarket()])
       const local = await fetchLocalGold((gold ?? previous?.gold)?.reference.GOLD_24K)
-      if (!nbc) logEvent("warn", "nbc", "NBC rates unavailable (Frankfurter) — keeping the last ones", { fold: true })
+      if (!nbc) logEvent("warn", "nbc", "NBC rates unavailable (nbc.gov.kh, tax.gov.kh, Frankfurter) — keeping the last ones", { fold: true })
       if (!gold) logEvent("warn", "gold-spot", "World gold price unavailable (gold-api.com) — keeping the last one", { fold: true })
       if (!nbc && !gold && !local) return previous
       const next: MarketLive = {
