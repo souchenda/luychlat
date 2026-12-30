@@ -1,7 +1,7 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { HandCoinsIcon, Loader2Icon, SplitIcon, Trash2Icon } from "lucide-react"
+import { ChevronDownIcon, HandCoinsIcon, Loader2Icon, SplitIcon, Trash2Icon } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
@@ -96,6 +96,9 @@ export function EntryFormSheet({ open, onOpenChange, workspaceId, wallets, type:
   const [needWantTouched, setNeedWantTouched] = useState(false)
   // 🎤 What the voice note said, shown under the button so the person checks the filled sheet.
   const [heard, setHeard] = useState<string | null>(null)
+  // «ព័ត៌មានបន្ថែម» (founder, 30/12/2026): date, note, receipt, need / want and the meal folded under one row, so the
+  // amount, wallet, category and Save fit one screen; open while any of them holds something (and for a saved entry).
+  const [moreOpen, setMoreOpen] = useState(false)
   const voice = useFeatures().allowed("voice_entry") && !editing
 
   const islamic = useIslamicEnabled()
@@ -157,10 +160,14 @@ export function EntryFormSheet({ open, onOpenChange, workspaceId, wallets, type:
     setMeal(transaction?.subcategory ?? null)
     setNeedWantTouched(Boolean(transaction))
     setHeard(null)
+    setMoreOpen(Boolean(transaction))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the sheet opens
   }, [open, transaction?.id])
 
-  const [amountText, currency, walletId, categoryId] = useWatch({ control, name: ["amount", "currency", "walletId", "categoryId"] })
+  const [amountText, currency, walletId, categoryId, dateText, noteText] = useWatch({ control, name: ["amount", "currency", "walletId", "categoryId", "date", "note"] })
+  // Something in the folded fields (a voice note's date, a pasted note, a receipt): show them rather than hide it.
+  const moreShown =
+    moreOpen || Boolean(noteText?.trim()) || receipt.kind !== "none" || meal !== null || (Boolean(dateText) && dateText !== toDateInput(new Date().toISOString()))
   const preset = categories.find((c) => c.id === categoryId)?.preset_key ?? null
   const isFood = type === "EXPENSE" && preset === "food"
   useEffect(() => {
@@ -431,76 +438,98 @@ export function EntryFormSheet({ open, onOpenChange, workspaceId, wallets, type:
               {err(formState.errors.categoryId?.message)}
             </div>
 
-            {isFood && (
-              <div className="space-y-2">
-                <Label>{t("meal.label")}</Label>
-                <div role="radiogroup" aria-label={t("meal.label")} className="flex flex-wrap gap-1.5">
-                  {(["breakfast", "lunch", "dinner", "snack"] as const).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      role="radio"
-                      aria-checked={meal === m}
-                      // Tap the chosen meal again to clear it.
-                      onClick={() => setMeal((v) => (v === m ? null : m))}
-                      className={cn(
-                        "rounded-full px-3 py-1.5 text-sm transition-all active:scale-95",
-                        meal === m ? "bg-primary font-semibold text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {t(`meal.${m}`)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {type === "EXPENSE" && (
-              <div className="space-y-2">
-                <Label>{t("nw.label")}</Label>
-                <Segmented
-                  aria-label={t("nw.label")}
-                  value={needWant}
-                  onChange={(v) => {
-                    setNeedWantTouched(true)
-                    setNeedWant(v)
-                  }}
-                  options={[
-                    { value: "NONE", label: t("nw.none") },
-                    { value: "NEED", label: t("nw.NEED") },
-                    { value: "WANT", label: t("nw.WANT") },
-                  ]}
-                />
-              </div>
-            )}
             </fieldset>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <Label htmlFor="entry-date">{t("entry.date")}</Label>
-                <Input id="entry-date" type="date" className="h-11" max="9999-12-31" {...register("date")} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="entry-note">{t("entry.note")}</Label>
-                <Input
-                  id="entry-note"
-                  className="h-11"
-                  maxLength={500}
-                  placeholder={t(type === "INCOME" ? "entry.notePlaceholderIncome" : "entry.notePlaceholder")}
-                  {...register("note")}
-                />
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={() => setMoreOpen((o) => !o)}
+              aria-expanded={moreShown}
+              disabled={moreShown && !moreOpen}
+              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border px-3 text-left hover:bg-muted/50 disabled:opacity-100"
+            >
+              <span className="min-w-0">
+                <span className="block text-sm font-medium">{t("entry.more")}</span>
+                {!moreShown && <span className="block text-[13px] text-muted-foreground">{t("entry.moreHint")}</span>}
+              </span>
+              <ChevronDownIcon className={cn("size-4 shrink-0 text-muted-foreground transition-transform", moreShown && "rotate-180")} aria-hidden />
+            </button>
+            {moreShown && (
+              <div className="space-y-4">
+                <fieldset disabled={debtLinked} className="space-y-4 disabled:opacity-60">
+                {isFood && (
+                  <div className="space-y-2">
+                    <Label>{t("meal.label")}</Label>
+                    <div role="radiogroup" aria-label={t("meal.label")} className="flex flex-wrap gap-1.5">
+                      {(["breakfast", "lunch", "dinner", "snack"] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          role="radio"
+                          aria-checked={meal === m}
+                          // Tap the chosen meal again to clear it.
+                          onClick={() => setMeal((v) => (v === m ? null : m))}
+                          className={cn(
+                            "rounded-full px-3 py-1.5 text-sm transition-all active:scale-95",
+                            meal === m ? "bg-primary font-semibold text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          {t(`meal.${m}`)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-            <div className="space-y-2">
-              <Label>{t(type === "INCOME" ? "entry.receiptIncome" : "entry.receipt")}</Label>
-              <ReceiptField value={receipt} onChange={setReceipt} />
-            </div>
+                {type === "EXPENSE" && (
+                  <div className="space-y-2">
+                    <Label>{t("nw.label")}</Label>
+                    <Segmented
+                      aria-label={t("nw.label")}
+                      value={needWant}
+                      onChange={(v) => {
+                        setNeedWantTouched(true)
+                        setNeedWant(v)
+                      }}
+                      options={[
+                        { value: "NONE", label: t("nw.none") },
+                        { value: "NEED", label: t("nw.NEED") },
+                        { value: "WANT", label: t("nw.WANT") },
+                      ]}
+                    />
+                  </div>
+                )}
+                </fieldset>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label htmlFor="entry-date">{t("entry.date")}</Label>
+                  <Input id="entry-date" type="date" className="h-11" max="9999-12-31" {...register("date")} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="entry-note">{t("entry.note")}</Label>
+                  <Input
+                    id="entry-note"
+                    className="h-11"
+                    maxLength={500}
+                    placeholder={t(type === "INCOME" ? "entry.notePlaceholderIncome" : "entry.notePlaceholder")}
+                    {...register("note")}
+                  />
+                </div>
+              </div>
 
-            <Button type="submit" className="h-12 w-full text-base" disabled={formState.isSubmitting}>
-              {formState.isSubmitting && <Loader2Icon className="animate-spin" />}
-              {t("common.save")}
-            </Button>
+              <div className="space-y-2">
+                <Label>{t(type === "INCOME" ? "entry.receiptIncome" : "entry.receipt")}</Label>
+                <ReceiptField value={receipt} onChange={setReceipt} />
+              </div>
+              </div>
+            )}
+
+            {/* Save stays in reach at the bottom of the sheet, above the iPhone home bar (founder, 30/12/2026). */}
+            <div className="sticky bottom-0 z-10 -mx-4 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+              <Button type="submit" className="h-12 w-full text-base" disabled={formState.isSubmitting}>
+                {formState.isSubmitting && <Loader2Icon className="animate-spin" />}
+                {t("common.save")}
+              </Button>
+            </div>
             {editing && type === "EXPENSE" && !debtLinked && transaction && (
               <Button type="button" variant="outline" className="h-11 w-full" onClick={() => setSplitOpen(true)}>
                 <SplitIcon />
