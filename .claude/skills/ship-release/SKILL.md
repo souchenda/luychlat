@@ -5,7 +5,8 @@ description: The App Luy Chlat release procedure — targeted tests, Khmer commi
 
 # Ship a release (App Luy Chlat)
 
-1. **Test only what changed** (founder, 5/11/2026): `node scripts/affected-tests.mjs <changed files> | xargs -n 60 npx tsx --test`,
+1. **Test only what changed** (founder, 5/11/2026): write the changed files, one per line, to a list file, then
+   `node scripts/affected-tests.mjs <list file> | tr -d '\r' | xargs -n 40 npx tsx --test` (it reads the list from that file),
    `npx tsc --noEmit -p .`, `npx eslint <changed files>`. Never the full `npm test`. Or hand this to the `qa-tester` agent.
 2. **A bug fix carries its regression test.** Never weaken a golden test.
 3. **Commit** — conventional subject, the founder's reason and date in brackets; the body has one line
@@ -16,6 +17,6 @@ description: The App Luy Chlat release procedure — targeted tests, Khmer commi
 6. **Before pushing:** `ssh luychlat-prod 'pgrep -fa "[b]uild-apk"'` must print nothing (never push during an APK build).
 7. **Push** to `master`. The Droplet's 5-minute cron deploys (migrations → build with affected tests → blue/green).
    A `-- contract:` migration waits for 22:00–06:59.
-8. **Health check** once live — run the `deploy-health` skill or the `ops-health-checker` agent.
+8. **Health check** once live — the `ops-health-checker` agent, Mode A (it waits until the commit is live).
 9. **Tell the founder:** a PushNotification to his phone, then a short Khmer reply («បង …»): what is live, the
    health line, anything he must do (🟡).

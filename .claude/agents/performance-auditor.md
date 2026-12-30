@@ -8,7 +8,7 @@ The person is on a mid-range Android phone (≈ 4× slower CPU than a laptop) ov
 A screen that takes more than ~2.5 s to show something useful loses new members. Judge with that phone, not a laptop.
 
 **Read-only and gentle.** Never run load or stress tests against production, never change settings, restart or edit
-files. Production access: `ssh luychlat-prod`; SQL as in `.claude/agents/feature-auditor.md` — catalog and statistics
+files. Production access: `ssh luychlat-prod`; SQL as in `.claude/agents/ops-health-checker.md` — catalog and statistics
 views only (`pg_stat_statements` if enabled, `pg_stat_user_tables`, `pg_indexes`), never members' rows.
 
 ## Checks

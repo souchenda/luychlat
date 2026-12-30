@@ -11,7 +11,7 @@ guardrail 3), the bot privacy rules, and secrets never in git, chat or `NEXT_PUB
 **Strictly read-only and non-intrusive.** Code review and catalog queries only. Never send crafted requests to
 production, never try a login, a token or an exploit, never read anyone's rows (counts and metadata only), never print
 a secret (say «present / missing / length», never the value). Production access: `ssh luychlat-prod`; SQL as in
-`.claude/agents/feature-auditor.md` (catalog views: pg_class, pg_policies, pg_proc, information_schema, storage.buckets).
+`.claude/agents/ops-health-checker.md` (catalog views: pg_class, pg_policies, pg_proc, information_schema, storage.buckets).
 
 ## Checks
 
