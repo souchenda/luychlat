@@ -3110,6 +3110,7 @@ export const zh: Partial<Record<MessageKey, string>> = {
   "occupation.GENERAL": "其他",
   "customers.provider.phone": "手机号",
   "bot.resetCode": "🔐 App Luy Chlat 重置密码验证码\n您的验证码是：<b>{code}</b>（10 分钟内有效）\n⚠️ 请勿将此验证码告诉任何人。",
+  "bot.resetLocked": "🔐 有人在 24 小时内为您的 App Luy Chlat 账户输错了 10 次重置密码验证码。为保护您的账户，重置密码已暂停 24 小时。\n您的密码没有被更改。如果不是您本人操作，请勿将任何验证码告诉他人。",
   "bot.resetShareContact": "🔐 为确认账户属于您，请点击下方按钮分享您的 Telegram 手机号。号码须与 App Luy Chlat 账户一致。",
   "bot.resetShareButton": "📱 分享我的手机号",
   "bot.resetNotOwnContact": "⚠️ 请用“分享我的手机号”按钮分享您本人的号码。",

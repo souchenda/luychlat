@@ -11,7 +11,7 @@ import { useT } from "@/lib/i18n/use-t"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 
-import { MIN_PASSWORD, PasswordHint } from "./password-hint"
+import { PasswordHint, RESET_MIN_PASSWORD } from "./password-hint"
 
 export type ResetStart = { id: LoginIdentifier; link: string | null; emailed: boolean }
 
@@ -46,7 +46,7 @@ export function TelegramReset({ start, onBack, onDone, field, label }: { start: 
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(undefined)
-    if (password.length < MIN_PASSWORD) return setError(t("login.passwordShort", { min: MIN_PASSWORD }))
+    if (password.length < RESET_MIN_PASSWORD) return setError(t("login.passwordShort", { min: RESET_MIN_PASSWORD }))
     setBusy(true)
     const { error } = await getSupabaseBrowserClient()!.rpc("reset_set_password", { p_grant: grant, p_password: password })
     setBusy(false)
@@ -139,7 +139,7 @@ export function TelegramReset({ start, onBack, onDone, field, label }: { start: 
                 {show ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
               </button>
             </div>
-            <PasswordHint password={password} />
+            <PasswordHint password={password} min={RESET_MIN_PASSWORD} />
           </div>
           {error && (
             <p role="alert" className="text-sm text-red-600 dark:text-red-400">

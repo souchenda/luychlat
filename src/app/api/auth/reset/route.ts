@@ -4,6 +4,7 @@ import { parseLoginIdentifier } from "@/lib/auth-identifier"
 import type { Locale } from "@/lib/i18n/dictionaries"
 import { botDb, botKey, tg, tr } from "@/lib/server/telegram-bot"
 import { logEvent } from "@/lib/server/events"
+import { clientIp } from "@/lib/server/guard"
 
 /**
  * Forgot password, step 1 (no sign-in): a 6-digit code to the Telegram chat
@@ -28,7 +29,8 @@ async function username() {
 }
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown"
+  // Cloudflare's CF-Connecting-IP: X-Forwarded-For's first hop is whatever the caller sent (security audit, 30/12/2026).
+  const ip = clientIp(request)
   const now = Date.now()
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW)
   if (recent.length >= LIMIT) return NextResponse.json({ error: "rate_limited" }, { status: 429 })

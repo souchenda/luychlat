@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 
 import { guardRequest, readJson } from "@/lib/server/guard"
+import { createSupabaseServerClient } from "@/lib/supabase/server"
 
 /**
  * Thin proxy to the Telegram Bot API for the browser (Telegram doesn't allow
@@ -47,6 +48,11 @@ export async function POST(request: Request) {
   // Test messages and chat lookups: a few per minute is plenty.
   const blocked = guardRequest(request, { name: "telegram", limit: 10, windowMs: 60_000, maxBytes: MAX_BYTES })
   if (blocked) return blocked
+  // Signed-in members only (security audit, 30/12/2026): without it, a call with no Origin made this a relay to
+  // Telegram for anyone's bot token.
+  const supabase = await createSupabaseServerClient()
+  const { data: auth } = await supabase.auth.getUser()
+  if (!auth.user) return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 })
   const parsed = body.safeParse(await readJson(request, MAX_BYTES))
   if (!parsed.success) return NextResponse.json({ ok: false, error: "invalid_input" }, { status: 400 })
   const input = parsed.data
