@@ -79,23 +79,25 @@ export function PushInviteCard() {
     } catch {}
   }
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-3">
+    // One slim row (founder, 30/12/2026 — the three-line card pushed the grid off the first screen): the title, the
+    // button, a 44 px close; the explanation is the title's tooltip and the button's own words.
+    <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 py-1.5 pl-3 pr-1">
       <SunIcon className="size-5 shrink-0 text-amber-500" aria-hidden />
-      <div className="min-w-0 flex-1 space-y-2">
-        <p className="text-sm font-medium">{t("push.inviteTitle")}</p>
-        <p className="text-xs text-muted-foreground">{t("push.inviteBody")}</p>
-        <Button
-          size="sm"
-          onClick={async () => {
-            const s = await turnOn(t)
-            setState(s)
-            if (s === "on" || s === "denied") dismiss()
-          }}
-        >
-          {t("push.inviteButton")}
-        </Button>
-      </div>
-      <button type="button" className="rounded-md p-1 text-muted-foreground hover:bg-muted" aria-label={t("common.close")} onClick={dismiss}>
+      <p className="line-clamp-2 min-w-0 flex-1 text-[13px] font-medium" title={t("push.inviteBody")}>
+        {t("push.inviteTitle")}
+      </p>
+      <Button
+        size="sm"
+        className="shrink-0"
+        onClick={async () => {
+          const s = await turnOn(t)
+          setState(s)
+          if (s === "on" || s === "denied") dismiss()
+        }}
+      >
+        {t("push.inviteButton")}
+      </Button>
+      <button type="button" className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label={t("common.close")} onClick={dismiss}>
         <XIcon className="size-4" />
       </button>
     </div>

@@ -179,7 +179,6 @@ export default function HomePage() {
         {workspace?.type === "FAMILY" && <FamilyStrip workspace={workspace} />}
         <BusinessTrialTag workspace={workspace} className="mt-1.5" />
       </header>
-      <PushInviteCard />
 
       {/* Festivals and Khmer-Chinese offering days: a wish on the day, closable. */}
       <FestivalBanner />
@@ -209,15 +208,18 @@ export default function HomePage() {
         onTransfer={() => setTransferOpen(true)}
       />
 
-      {/* The signature dashboard (founder, 17/10/2026): the spending pulse, then the smart hub — the K-Score
-          (the person's own: Personal only) and the next obligation within a week. Siblings BELOW the hero card,
-          full width — never inside its action column (18/10/2026: nested, they were squashed into ~100 px). */}
+      {/* What is due first (founder, 30/12/2026 — «I must scroll many times to reach the important places»): right below
+          the grid, the smart hub — the K-Score (the person's own: Personal only) and the next obligation within a week —
+          the tontine turn and the insurance renewal beside it, then «ថ្ងៃនេះចាយបាន»; the spending pulse after them, its
+          chart folded. Siblings BELOW the hero card, full width — never inside it (18/10/2026: nested, squashed to ~100 px). */}
       {/* Islamic Mode: the next prayer, one line, one tap to /islamic (a sibling below the hero, founder 19/10/2026). */}
       <NextPrayerChip />
-      <SpendingTrendCard transactions={transactions} categories={categoriesQuery.data ?? []} />
       <SmartHub workspaceId={ws} personal={workspace?.type === "PERSONAL"} />
+      <TontineDueCard workspaceId={ws} />
+      <InsuranceRenewalCard debts={debtsQuery.data} />
       {/* «ថ្ងៃនេះចាយបាន» (founder, 9/11/2026): a household's money only — never in a business. */}
       {(workspace?.type === "PERSONAL" || workspace?.type === "FAMILY") && <SafeToSpendCard workspaceId={ws} wallets={wallets} transactions={transactions} />}
+      <SpendingTrendCard transactions={transactions} categories={categoriesQuery.data ?? []} />
       {/* «ចាយខុសធម្មតា» (founder, 9/11/2026): one gentle line, household money only. */}
       {(workspace?.type === "PERSONAL" || workspace?.type === "FAMILY") && <UnusualSpendingCard transactions={transactions} categories={categoriesQuery.data ?? []} />}
       {/* «ប្រាក់ហោប៉ៅកូន» on its day (founder, 9/11/2026): one tap gives it. */}
@@ -289,9 +291,8 @@ export default function HomePage() {
         )}
       </section>
 
-      <TontineDueCard workspaceId={ws} />
-
-      <InsuranceRenewalCard debts={debtsQuery.data} />
+      {/* The notification invite: last, one slim row (30/12/2026 — on top it pushed the grid off the first screen). */}
+      <PushInviteCard />
 
       <WalletFormSheet open={walletFormOpen} onOpenChange={setWalletFormOpen} workspaceId={ws} />
       <TransferSheet open={transferOpen} onOpenChange={setTransferOpen} workspaceId={ws} wallets={wallets} />

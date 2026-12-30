@@ -76,7 +76,7 @@ export function FestivalBanner() {
       {look.mark && <Icon aria-hidden className={`pointer-events-none absolute -right-3 -bottom-3 size-20 rotate-12 ${look.mark}`} />}
       <button
         type="button"
-        className="absolute top-1 right-1 rounded-full p-1.5 text-muted-foreground hover:bg-white/60 dark:hover:bg-white/10"
+        className="absolute top-0 right-0 grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-white/60 dark:hover:bg-white/10"
         aria-label={t("common.close")}
         onClick={() => {
           setDay(null)

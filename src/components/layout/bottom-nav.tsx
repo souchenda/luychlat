@@ -33,7 +33,7 @@ function NavItem({ item, pathname }: { item: Item; pathname: string }) {
     <li className="flex-1">
       <Link
         href={item.href}
-        className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] transition-colors", active ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground")}
+        className={cn("flex flex-col items-center gap-0.5 py-2 text-[12px] transition-colors", active ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground")}
         aria-current={active ? "page" : undefined}
       >
         <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-200", active && "bg-primary/12")}>
@@ -63,7 +63,7 @@ function QuickAdd() {
         <DropdownMenuTrigger asChild disabled={disabled}>
           <button
             type="button"
-            className="-mt-4 flex flex-col items-center gap-1 text-[11px] font-medium text-primary disabled:opacity-40"
+            className="-mt-4 flex flex-col items-center gap-1 text-[12px] font-medium text-primary disabled:opacity-40"
             aria-label={t("nav.add")}
           >
             <span className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-emerald-900/25 ring-4 ring-background">

@@ -1,6 +1,6 @@
 "use client"
 
-import { TrendingDownIcon, TrendingUpIcon } from "lucide-react"
+import { ChevronDownIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
@@ -19,6 +19,7 @@ import { usePrefsStore } from "@/stores/prefs-store"
 
 const PERIOD_KEY = "luychlat:home-pulse-period"
 const KIND_KEY = "luychlat:home-pulse-kind"
+const CHART_KEY = "luychlat:home-pulse-chart"
 
 /**
  * Home «spending pulse» (founder, 17/10/2026): spending per day (the last 7 days, Khmer weekdays), per week
@@ -29,6 +30,8 @@ const KIND_KEY = "luychlat:home-pulse-kind"
  * One tap between spending and income (founder, 21/10/2026 — Task #446): the title, the total line, the series colour
  * (--viz-expense coral ⇄ --viz-income emerald) and the change pill's meaning follow it (lib/spending-pulse › pulseTheme);
  * the day / week / month tabs work for both. Remembered on this device, like the period.
+ * Folded by default (founder, 30/12/2026 — «I must scroll many times»): today's figure and the span's total in one short
+ * card; «មើលក្រាហ្វ» opens the tabs and the chart (remembered on this device).
  */
 export function SpendingTrendCard({ transactions, categories }: { transactions: Transaction[]; categories: Category[] }) {
   const t = useT()
@@ -61,6 +64,21 @@ export function SpendingTrendCard({ transactions, categories }: { transactions: 
       localStorage.setItem(KIND_KEY, k)
     } catch {}
   }
+  const [chartOpen, setChartOpenState] = useState(() => {
+    try {
+      return typeof window !== "undefined" && localStorage.getItem(CHART_KEY) === "1"
+    } catch {
+      return false
+    }
+  })
+  const toggleChart = () => {
+    setChartOpenState((open) => {
+      try {
+        localStorage.setItem(CHART_KEY, open ? "0" : "1")
+      } catch {}
+      return !open
+    })
+  }
   const theme = pulseTheme(kind)
   const pulse = useMemo(
     () => spendingPulse(transactions, period, { khrPerUsd, exclude: adjustmentCategoryIds(categories), locale, kind }),
@@ -70,6 +88,11 @@ export function SpendingTrendCard({ transactions, categories }: { transactions: 
   // Green when the change is good news (less spending, more income), rose when it is not.
   const good = up === theme.riseIsGood
   const empty = pulse.points.every((p) => p.khr === 0)
+  // Today (Cambodia day): the last day of the 7-day span, whatever period the chart shows.
+  const today = useMemo(
+    () => spendingPulse(transactions, "day", { khrPerUsd, exclude: adjustmentCategoryIds(categories), locale, kind }).points.at(-1)?.khr ?? 0,
+    [transactions, khrPerUsd, categories, locale, kind],
+  )
 
   return (
     <section className="space-y-2">
@@ -87,24 +110,33 @@ export function SpendingTrendCard({ transactions, categories }: { transactions: 
         />
       </div>
       <Card className="gap-3 px-4 py-4">
-        <Segmented
-          aria-label={t("home.pulseTitle")}
-          value={period}
-          onChange={setPeriod}
-          options={[
-            { value: "day", label: t("home.pulseDay") },
-            { value: "week", label: t("home.pulseWeek") },
-            { value: "month", label: t("home.pulseMonth") },
-          ]}
-        />
+        {chartOpen && (
+          <Segmented
+            aria-label={t("home.pulseTitle")}
+            value={period}
+            onChange={setPeriod}
+            options={[
+              { value: "day", label: t("home.pulseDay") },
+              { value: "week", label: t("home.pulseWeek") },
+              { value: "month", label: t("home.pulseMonth") },
+            ]}
+          />
+        )}
+        {/* Today first — the figure a person looks for — then the span's total. */}
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm text-muted-foreground">{t(`${theme.total}.${period}` as MessageKey)}</p>
-            <Amount value={pulse.total} currency="KHR" className="block truncate text-2xl font-bold tracking-tight tabular-nums" />
+            <p className="text-sm text-muted-foreground">{t(`home.today${kind}` as MessageKey)}</p>
+            <Amount value={today} currency="KHR" className="block truncate text-2xl font-bold tracking-tight tabular-nums" />
+          </div>
+          <div className="min-w-0 text-right">
+            <p className="text-[13px] text-muted-foreground">{t(`${theme.total}.${period}` as MessageKey)}</p>
+            <Amount value={pulse.total} currency="KHR" className="block truncate text-base font-semibold tabular-nums" />
             <p className="text-[13px] text-muted-foreground tabular-nums">
               ≈ <Amount value={pulse.total / khrPerUsd} currency="USD" />
             </p>
           </div>
+        </div>
+        <div className="flex min-h-11 items-center justify-between gap-3">
           {pulse.pct !== null && !hideBalances && (
             <span
               className={cn(
@@ -116,8 +148,18 @@ export function SpendingTrendCard({ transactions, categories }: { transactions: 
               {t(`home.pulseVs.${period}`, { pct: `${up ? "+" : ""}${pulse.pct}` })}
             </span>
           )}
+          {/* The change pill stays on the folded card; the toggle sits opposite it. */}
+          <button
+            type="button"
+            onClick={toggleChart}
+            aria-expanded={chartOpen}
+            className="ml-auto inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-[13px] font-medium text-primary hover:bg-muted/60"
+          >
+            {t(chartOpen ? "home.hideChart" : "home.showChart")}
+            <ChevronDownIcon className={cn("size-4 transition-transform", chartOpen && "rotate-180")} aria-hidden />
+          </button>
         </div>
-        {empty ? (
+        {!chartOpen ? null : empty ? (
           <p className="py-6 text-center text-sm text-muted-foreground">{t("chart.noData")}</p>
         ) : (
           <div className="h-44" role="img" aria-label={t(theme.title as MessageKey)}>

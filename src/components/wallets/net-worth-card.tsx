@@ -75,7 +75,7 @@ export function NetWorthCard({
                 if (hideBalances && flipToHide) askMotionOnce()
                 toggleHideBalances()
               }}
-              className="-my-1.5 rounded-full p-1.5 text-white/75 transition-colors hover:bg-white/15 hover:text-white"
+              className="-my-3.5 -mr-3 grid size-11 place-items-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-white"
               aria-label={t("netWorth.toggle")}
               aria-pressed={hideBalances}
             >

@@ -15,6 +15,7 @@ import {
   ShieldCheckIcon,
   TargetIcon,
   UsersIcon,
+  WalletIcon,
 } from "lucide-react"
 import Link from "next/link"
 
@@ -37,6 +38,7 @@ const ICONS: Record<QuickActionKey, LucideIcon> = {
   bills: CalendarClockIcon,
   budgets: ScaleIcon,
   market: ChartCandlestickIcon,
+  wallets: WalletIcon,
   // The Islamic features' own icon (founder, 5/11/2026) — easy to spot; the logo stays the kopiah mascot.
   islamic: MosqueIcon,
   export: FileDownIcon,

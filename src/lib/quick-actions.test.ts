@@ -11,19 +11,21 @@ const by = (k: string, o = base) => quickActions(o).find((a) => a.key === k)!
 
 describe("home quick actions — nine essential actions, three a row (founder, 21/10/2026)", () => {
   it("daily cash · obligations · control, in the founder's order", () => {
-    assert.deepEqual(keys(base), ["scan", "entry", "transfer", "loans", "goals", "bills", "budgets", "market", "export"])
+    assert.deepEqual(keys(base), ["scan", "entry", "transfer", "loans", "goals", "bills", "budgets", "wallets", "export"])
     assert.deepEqual(
       quickActions(base).map((a) => dictionaries.km[a.label]),
-      ["ស្កេនវិក្កយបត្រ", "កត់ត្រារហ័ស", "ផ្ទេរប្រាក់", "កម្ចី និង CBC", "គោលដៅសន្សំ", "វិក្កយបត្រប្រចាំខែ", "កញ្ចប់ថវិកា", "ទីផ្សារ និងហាងឆេង", "នាំចេញរបាយការណ៍"],
+      ["ស្កេនវិក្កយបត្រ", "កត់ត្រារហ័ស", "ផ្ទេរប្រាក់", "កម្ចី និង CBC", "គោលដៅសន្សំ", "វិក្កយបត្រប្រចាំខែ", "កញ្ចប់ថវិកា", "កាបូបរបស់ខ្ញុំ", "នាំចេញរបាយការណ៍"],
     )
   })
-  it("no filler: rates, gold and fuel are one market hub (they are on the hero's ticker too)", () => {
+  it("no filler: the household grid opens the wallets; rates, gold and fuel stay on the hero's ticker (founder, 30/12/2026)", () => {
     for (const o of [base, { ...base, islamic: true }, { ...base, editable: false }]) {
       const ks = keys(o) as string[]
-      assert.ok(!ks.some((k) => ["rates", "fuel", "gold", "reports"].includes(k)), ks.join(","))
-      assert.equal(ks.filter((k) => k === "market").length, 1)
+      assert.ok(!ks.some((k) => ["rates", "fuel", "gold", "reports", "market"].includes(k)), ks.join(","))
+      assert.equal(ks.filter((k) => k === "wallets").length, 1)
     }
-    assert.equal(by("market").href, "/market")
+    assert.equal(by("wallets").href, "/wallets")
+    // The business keeps its market hub.
+    assert.equal(quickActions({ ...base, personal: false, business: true }).find((a) => a.key === "market")?.href, "/market")
   })
   it("the ninth tile: the Islamic hub with Islamic Mode on, else the report export (Excel / PDF)", () => {
     assert.deepEqual([by("islamic", { ...base, islamic: true }).href, keys({ ...base, islamic: true }).at(-1)], ["/islamic", "islamic"])
@@ -34,10 +36,10 @@ describe("home quick actions — nine essential actions, three a row (founder, 2
     assert.equal(keys({ ...base, personal: false }).at(-1), "export")
   })
   it("a viewer, who cannot record, gets the six look-up tiles (two full rows)", () => {
-    assert.deepEqual(keys({ ...base, editable: false }), ["loans", "goals", "bills", "budgets", "market", "export"])
+    assert.deepEqual(keys({ ...base, editable: false }), ["loans", "goals", "bills", "budgets", "wallets", "export"])
   })
   it("the CBC K-Score only in Personal; a business opens its loans", () => {
-    assert.deepEqual([by("loans").label, by("loans").href], ["quick.loansCbc", "/debts?tab=PAYABLE#credit-health"])
+    assert.deepEqual([by("loans").label, by("loans").href], ["quick.loansCbc", "/debts?tab=PAYABLE"]) // the loan list itself (30/12/2026)
     const biz = by("loans", { ...base, personal: false })
     assert.deepEqual([biz.label, biz.href], ["quick.loans", "/debts?tab=PAYABLE"])
   })
@@ -81,6 +83,6 @@ describe("the Business grid — merchant operations (founder, 21/10/2026 — Tas
     const home = readFileSync("src/app/(app)/home/page.tsx", "utf8")
     assert.match(home, /business: workspace\?\.type === "BUSINESS"/)
     assert.match(home, /onIncome=\{\(\) => setEntryType\("INCOME"\)\}/)
-    assert.deepEqual(keys(base), ["scan", "entry", "transfer", "loans", "goals", "bills", "budgets", "market", "export"])
+    assert.deepEqual(keys(base), ["scan", "entry", "transfer", "loans", "goals", "bills", "budgets", "wallets", "export"])
   })
 })

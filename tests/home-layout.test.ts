@@ -86,6 +86,6 @@ describe("home, decluttered (founder, 21/10/2026 — Task #445): header, hero, t
   it("the grid is the gateway: goals, bills, loans with CBC and the reports are one tap away", async () => {
     const { quickActions } = await import("../src/lib/quick-actions")
     const hrefs = quickActions({ editable: true, personal: true, islamic: false, walletCount: 3 }).map((a) => a.href)
-    for (const h of ["/goals", "/bills", "/debts?tab=PAYABLE#credit-health", "/reports#export"]) assert.ok(hrefs.includes(h), h)
+    for (const h of ["/goals", "/bills", "/debts?tab=PAYABLE", "/wallets", "/reports#export"]) assert.ok(hrefs.includes(h), h)
   })
 })

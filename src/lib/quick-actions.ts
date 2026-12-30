@@ -3,8 +3,10 @@
  * and fuel are on the hero's ticker and in one market hub), three a row:
  *   daily cash   — scan a slip (in the app's own scanner) · quick entry (expense ⇄ income) · transfer      (editors only)
  *   obligations  — loans and CBC · savings goals · monthly bills
- *   control      — budgets · the market hub (NBC rates, gold, fuel) · the Islamic hub with Islamic Mode, else the
- *                  report export (Excel / PDF)
+ *   control      — budgets · the wallets (founder, 30/12/2026: the market moved off the household grid — its rates are on
+ *                  the hero's ticker, one tap to /market — while the wallets were hidden behind the ring) · the Islamic
+ *                  hub with Islamic Mode, else the report export (Excel / PDF)
+ * The loans tile opens the loan list itself (30/12/2026); the K-Score is the folded row at its top.
  * A Business workspace (founder, 21/10/2026 — Task #438, merchant operations, not personal savings):
  *   daily cash   — scan a slip · sales / income · general expense                        (editors only)
  *   money owed   — transfer (editors only) · customers owe (AR, /business/ar) · we owe (AP, /business/ap)
@@ -32,6 +34,7 @@ export type QuickActionKey =
   | "bills"
   | "budgets"
   | "market"
+  | "wallets"
   | "islamic"
   | "export"
 
@@ -90,12 +93,12 @@ export function quickActions({
   return [
     ...daily,
     personal
-      ? { key: "loans", label: "quick.loansCbc", href: "/debts?tab=PAYABLE#credit-health" }
+      ? { key: "loans", label: "quick.loansCbc", href: "/debts?tab=PAYABLE" }
       : { key: "loans", label: "quick.loans", href: "/debts?tab=PAYABLE" },
     { key: "goals", label: "quick.goals", href: "/goals" },
     { key: "bills", label: "quick.bills", href: "/bills" },
     { key: "budgets", label: "quick.budgets", href: "/budgets" },
-    { key: "market", label: "quick.market", href: "/market" },
+    { key: "wallets", label: "quick.wallets", href: "/wallets" },
     islamic ? { key: "islamic", label: "quick.islamic", href: "/islamic" } : { key: "export", label: "quick.export", href: "/reports#export" },
   ]
 }
