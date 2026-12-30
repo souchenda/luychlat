@@ -37,6 +37,30 @@ export function facebookConfig(env: Record<string, string | undefined> = process
   return { pageId, token }
 }
 
+/**
+ * The token that posts as the Page (founder, 30/12/2026): FB_PAGE_ACCESS_TOKEN may be a System user's token — it never
+ * expires and survives a password change (a personal Page token died with one on 28/12) — and posting needs the Page's
+ * own token, so it is asked for once (`?fields=access_token`) and kept an hour. A Page token answers with itself or
+ * nothing: then the configured token is used as it is. Never throws; a failed lookup is retried at the next post.
+ */
+const pageTokens = new Map<string, { token: string; at: number }>()
+const PAGE_TOKEN_TTL_MS = 3_600_000
+export async function pageToken(cfg: FacebookConfig, d: Pick<Deps, "fetch">): Promise<string> {
+  const hit = pageTokens.get(cfg.token)
+  if (hit && Date.now() - hit.at < PAGE_TOKEN_TTL_MS) return hit.token
+  try {
+    const res = await d.fetch(`${GRAPH}/${cfg.pageId}?fields=access_token`, { headers: { Authorization: `Bearer ${cfg.token}` }, signal: AbortSignal.timeout(15_000) })
+    const body = (await res.json().catch(() => ({}))) as { access_token?: unknown }
+    if (res.ok && typeof body.access_token === "string" && body.access_token.length > 20) {
+      pageTokens.set(cfg.token, { token: body.access_token, at: Date.now() })
+      return body.access_token
+    }
+  } catch {
+    // network: the configured token, and another lookup next time
+  }
+  return cfg.token
+}
+
 /** The morning caption — plain text (Facebook has no HTML), the day's quote, a link and the hashtags. */
 export function facebookMorningCaption(day: string): string {
   return [
@@ -156,7 +180,8 @@ export async function deleteFacebookPost(_approval: FounderApproval, postId: str
   const cfg = facebookConfig(d.env)
   if (!cfg || !/^[0-9_]+$/.test(postId)) return false
   try {
-    const res = await d.fetch(`${GRAPH}/${postId}`, { method: "DELETE", headers: { Authorization: `Bearer ${cfg.token}` }, signal: AbortSignal.timeout(20_000) })
+    const token = await pageToken(cfg, d)
+    const res = await d.fetch(`${GRAPH}/${postId}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20_000) })
     const body = (await res.json().catch(() => ({}))) as { success?: boolean }
     return res.ok && body.success === true
   } catch {
@@ -183,6 +208,9 @@ async function postToPage(edge: "photos" | "feed", fill: (form: FormData) => voi
   const d = { ...defaultDeps(), ...deps }
   const cfg = facebookConfig(d.env)
   if (!cfg) return { ok: false, skipped: true, reason: "FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN not set" }
+  const token = await pageToken(cfg, d)
+  // Neither token ever reaches a log line.
+  const scrub = (text: string) => redact(redact(text, cfg.token), token)
   // An update to a published post (Task #441 — edit-in-place.ts): the existing Page post's text is edited; a new post is
   // never made. Its photo stays (the Graph API cannot swap a published photo).
   const edit = editTarget()
@@ -193,7 +221,7 @@ async function postToPage(edge: "photos" | "feed", fill: (form: FormData) => voi
     const message = form.get("caption") ?? form.get("message")
     const body = new FormData()
     body.set("message", typeof message === "string" ? message : "")
-    body.set("access_token", cfg.token)
+    body.set("access_token", token)
     try {
       const res = await d.fetch(`${GRAPH}/${edit.facebookPostId}`, { method: "POST", body, signal: AbortSignal.timeout(30_000) })
       const json = (await res.json().catch(() => ({}))) as { success?: boolean; error?: GraphError }
@@ -201,9 +229,9 @@ async function postToPage(edge: "photos" | "feed", fill: (form: FormData) => voi
         edit.edited.facebook = true
         return { ok: true, postId: edit.facebookPostId, attempts: 1 }
       }
-      return { ok: false, error: redact(`edit HTTP ${res.status}: ${json.error?.message ?? "not edited"}`, cfg.token), retryable: false, attempts: 1 }
+      return { ok: false, error: scrub(`edit HTTP ${res.status}: ${json.error?.message ?? "not edited"}`), retryable: false, attempts: 1 }
     } catch (e) {
-      return { ok: false, error: redact(`edit network: ${e instanceof Error ? e.message : String(e)}`, cfg.token), retryable: false, attempts: 1 }
+      return { ok: false, error: scrub(`edit network: ${e instanceof Error ? e.message : String(e)}`), retryable: false, attempts: 1 }
     }
   }
 
@@ -211,16 +239,16 @@ async function postToPage(edge: "photos" | "feed", fill: (form: FormData) => voi
   for (let attempt = 1; attempt <= BACKOFF_MS.length + 1; attempt++) {
     const form = new FormData()
     fill(form)
-    form.set("access_token", cfg.token)
+    form.set("access_token", token)
     try {
       const res = await d.fetch(`${GRAPH}/${cfg.pageId}/${edge}`, { method: "POST", body: form, signal: AbortSignal.timeout(30_000) })
       const body = (await res.json().catch(() => ({}))) as { id?: string; post_id?: string; error?: GraphError }
       if (res.ok && (body.post_id || body.id)) return { ok: true, postId: String(body.post_id ?? body.id), attempts: attempt }
       const code = body.error?.code
       const retryable = res.status >= 500 || res.status === 429 || (code !== undefined && TRANSIENT_CODES.has(code))
-      last = { error: redact(`HTTP ${res.status}${code !== undefined ? ` · code ${code}` : ""}: ${body.error?.message ?? "no post id"}`, cfg.token), retryable }
+      last = { error: scrub(`HTTP ${res.status}${code !== undefined ? ` · code ${code}` : ""}: ${body.error?.message ?? "no post id"}`), retryable }
     } catch (e) {
-      last = { error: redact(`network: ${e instanceof Error ? e.message : String(e)}`, cfg.token), retryable: true }
+      last = { error: scrub(`network: ${e instanceof Error ? e.message : String(e)}`), retryable: true }
     }
     if (!last.retryable || attempt > BACKOFF_MS.length) return { ok: false, ...last, attempts: attempt }
     await d.sleep(BACKOFF_MS[attempt - 1])

@@ -22,16 +22,27 @@ const env = { FB_PAGE_ID: "102345678901234", FB_PAGE_ACCESS_TOKEN: TOKEN }
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47])
 const noSleep = async () => {}
 
-/** A fake Graph API: answers in turn, records every call. */
+/**
+ * A fake Graph API: answers in turn, records every call. The Page-token lookup (pageToken) is answered apart — `{}` (a
+ * Page token: used as it is) unless `pageAnswer` is given — and kept out of `calls` / `lookups`.
+ */
 function graph(...answers: (Response | Error)[]) {
   const calls: { url: string; init?: RequestInit }[] = []
+  const lookups: { url: string; init?: RequestInit }[] = []
+  let pageAnswer: () => Response | Error = () => json({})
   const fetch = (async (url: string, init?: RequestInit) => {
+    if (url.endsWith("?fields=access_token")) {
+      lookups.push({ url, init })
+      const r = pageAnswer()
+      if (r instanceof Error) throw r
+      return r
+    }
     calls.push({ url, init })
     const next = answers.shift() ?? new Response("{}", { status: 500 })
     if (next instanceof Error) throw next
     return next
   }) as unknown as typeof globalThis.fetch
-  return { fetch, calls }
+  return { fetch, calls, lookups, answerPage: (f: () => Response | Error) => void (pageAnswer = f) }
 }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } })
 
@@ -149,5 +160,35 @@ describe("facebook publisher — curated, not a mirror (founder, 12/10/2026)", (
 describe("facebook publisher — the weekly spotlight", () => {
   it("the Saturday spotlight reaches the Page", () => {
     assert.equal(shouldPublishToFacebook({ kind: "spotlight" }), true)
+  })
+})
+
+describe("facebook publisher — a System user's token (founder, 30/12/2026: the Page token died with a password change)", () => {
+  it("posts with the Page's own token, asked for once with the configured one (never in a URL), and keeps it", async () => {
+    const SYS = "EAAsystemUSERtoken000one"
+    const PAGE = "EAApageTOKENfromSYSTEMuser999"
+    const sysEnv = { FB_PAGE_ID: "102345678901234", FB_PAGE_ACCESS_TOKEN: SYS }
+    const g = graph(json({ id: "1", post_id: "102345678901234_1" }), json({ id: "2", post_id: "102345678901234_2" }))
+    g.answerPage(() => json({ access_token: PAGE, id: "102345678901234" }))
+    assert.equal((await publishPhotoToFacebook(OK, png, "x", { env: sysEnv, fetch: g.fetch, sleep: noSleep })).ok, true)
+    assert.equal((await publishTextToFacebook(OK, "y", { env: sysEnv, fetch: g.fetch, sleep: noSleep })).ok, true)
+    assert.equal(g.lookups.length, 1) // kept: one lookup for both posts
+    assert.equal(g.lookups[0].url, "https://graph.facebook.com/v21.0/102345678901234?fields=access_token")
+    assert.equal((g.lookups[0].init!.headers as Record<string, string>).Authorization, `Bearer ${SYS}`)
+    for (const c of g.calls) {
+      assert.equal((c.init!.body as FormData).get("access_token"), PAGE)
+      assert.doesNotMatch(c.url, /token/i)
+    }
+  })
+
+  it("a lookup that fails: the configured token, no crash, and neither token in the error", async () => {
+    const SYS = "EAAsystemUSERtoken000two"
+    const sysEnv = { FB_PAGE_ID: "102345678901234", FB_PAGE_ACCESS_TOKEN: SYS }
+    const g = graph(json({ error: { message: `bad ${SYS}`, code: 190 } }, 400))
+    g.answerPage(() => new Error("offline"))
+    const res = await publishPhotoToFacebook(OK, png, "x", { env: sysEnv, fetch: g.fetch, sleep: noSleep })
+    assert.equal(res.ok, false)
+    assert.equal((g.calls[0].init!.body as FormData).get("access_token"), SYS)
+    assert.doesNotMatch(JSON.stringify(res), new RegExp(SYS))
   })
 })
