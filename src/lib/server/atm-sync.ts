@@ -6,7 +6,8 @@ import { TOWNS } from "@/lib/kh-towns"
 import { logEvent } from "./events"
 import { phnomPenhToday } from "./market-sync"
 import { botDb, botKey } from "./telegram-bot"
-import { claimDaily } from "@/lib/server/claim-daily"
+import { claimDaily, dailyRan } from "@/lib/server/claim-daily"
+import { nextDay, refreshDue, refreshFailed, retryJob } from "@/lib/weekly-retry"
 
 const MIRRORS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
 const QUERY = `[out:json][timeout:90];
@@ -59,14 +60,25 @@ export async function syncAtms(): Promise<string> {
   return r.status === "ok" ? `${r.rows} rows, ${r.removed ?? 0} removed` : `skipped (${r.rows} rows)`
 }
 
-/** Called every minute by the dispatcher: once on Sunday from 03:00, in the background. */
+/**
+ * Called every minute by the dispatcher: once on Sunday from 03:00, in the background — and, after a try that failed,
+ * once the next day, and the next, until one works (founder, 30/12/2026: Overpass down meant a week without a refresh).
+ */
 export async function atmSyncTick() {
   const now = phnomPenhToday()
-  if (new Date(`${now.day}T12:00:00Z`).getUTCDay() !== 0 || now.hour < 3) return
+  const weekday = new Date(`${now.day}T12:00:00Z`).getUTCDay()
+  const minute = now.hour * 60 + now.minute
+  if (minute < 3 * 60) return
+  const retryPending = weekday !== 0 && (await dailyRan(retryJob("atm-sync"), now.day))
+  if (!refreshDue(weekday, minute, { weekday: 0, startMinute: 3 * 60, retryPending })) return
   const { data: claimed } = await claimDaily("atm-sync", now.day)
   if (claimed !== true) return
+  const failed = (why: string) => {
+    logEvent("error", "atm-sync", `ATM refresh${retryPending ? " (retry)" : ""}: ${why} — tried again tomorrow`)
+    void claimDaily(retryJob("atm-sync"), nextDay(now.day))
+  }
   // Overpass can take a minute or two: the other jobs don't wait for it.
   void syncAtms()
-    .then((result) => logEvent(/failed|unreachable|skipped/.test(result) ? "error" : "info", "atm-sync", `ATM refresh: ${result}`))
-    .catch((e) => logEvent("error", "atm-sync", `ATM refresh failed: ${(e as Error).message}`))
+    .then((result) => (refreshFailed(result) ? failed(result) : logEvent("info", "atm-sync", `ATM refresh${retryPending ? " (retry)" : ""}: ${result}`)))
+    .catch((e) => failed(`failed: ${(e as Error).message}`))
 }

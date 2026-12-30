@@ -166,6 +166,19 @@ export const newState = (): WatchState => ({ open: new Map(), sent: [] })
 
 export type Message = { kind: "alert" | "recovered" | "capped"; text: string; key?: string; loud?: boolean }
 
+/**
+ * An alert that reached no chat (Telegram down — function-watch «→ 0 chat(s)», 13/12/2026) is not «told» (founder,
+ * 30/12/2026): its cooldown is undone, so the next tick sends it again (still within MAX_ALERTS_PER_HOUR). A missed job
+ * that reached no one is taken off the day's «already reported» list for the same reason.
+ */
+export function notDelivered(state: WatchState, m: Message, reportedMissed?: Set<string>, missedKey?: string) {
+  if (m.kind === "alert" && m.key) {
+    const open = state.open.get(m.key)
+    if (open) open.lastAlert = 0
+  }
+  if (reportedMissed && missedKey) reportedMissed.delete(missedKey)
+}
+
 /** Cambodia time «07:00» for an instant. */
 export const hhmm = (at: number) => {
   const d = new Date(at + 7 * 3_600_000)

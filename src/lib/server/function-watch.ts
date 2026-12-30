@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
 import path from "path"
 
-import { evaluate, mayRestart, missedJobs, missedText, newState, openFounderActions, quietHour, rosterText, schedulerOkText, schedulerState, schedulerText, type RosterChange } from "@/lib/function-watch"
+import { evaluate, mayRestart, missedJobs, missedText, newState, notDelivered, openFounderActions, quietHour, rosterText, schedulerOkText, schedulerState, schedulerText, type RosterChange } from "@/lib/function-watch"
 import { logEvent } from "@/lib/server/events"
 import { dispatcherExpected, heartbeat, recentEvents } from "@/lib/server/heartbeat"
 import { botDb, botKey, maskNumbers, tg } from "@/lib/server/telegram-bot"
@@ -125,13 +125,16 @@ export async function functionWatchTick() {
     for (const m of evaluate(recentEvents(), now, state)) {
       const reached = await send(m.text, now, m.loud)
       if (m.kind !== "recovered") alerts += 1
+      if (reached === 0) notDelivered(state, m)
       logEvent(reached ? "info" : "warn", "function-watch", `${m.kind} ${m.key ?? ""} → ${reached} chat(s)`)
     }
     if (dispatcherExpected()) {
       // The day's work that must go out: one alert a day for a job past its deadline with nothing logged.
       for (const x of missedJobs(recentEvents(), now, heartbeat().bootAt, reportedMissed)) {
-        reportedMissed.add(`${x.id}|${cambodiaDay(now)}`)
+        const missedKey = `${x.id}|${cambodiaDay(now)}`
+        reportedMissed.add(missedKey)
         const reached = await send(missedText(x), now)
+        if (reached === 0) notDelivered(state, { kind: "capped", text: "" }, reportedMissed, missedKey)
         alerts += 1
         logEvent("warn", "function-watch", `Missed job ${x.id} → ${reached} chat(s)`)
       }

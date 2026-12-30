@@ -18,3 +18,30 @@ export async function claimDaily(job: string, day: string): Promise<{ data: bool
   if (answered.size > 500) for (const k of [...answered.keys()].slice(0, 250)) answered.delete(k)
   return { data }
 }
+
+/**
+ * Gives a claimed job back (founder, 30/12/2026): a «source late» note that reached no chat, or a weekly refresh whose
+ * source was down, is tried again instead of counting as done. Only the jobs `bot_release_daily` lists (migration
+ * 20270317000000). Forgets this process's answer too, so the next claim really asks the database.
+ */
+export async function releaseDaily(job: string, day: string): Promise<boolean> {
+  answered.delete(`${job}|${day}`)
+  const { error } = await botDb().rpc("bot_release_daily", { p_key: botKey(), p_job: job, p_day: day })
+  return !error
+}
+
+const ran = new Map<string, boolean>()
+/**
+ * Read only: was this job claimed (or its retry written) for that day (public.bot_daily_ran)? Remembered for the day once
+ * the database answered, so the every-minute tick asks once — a retry marker is written the day before.
+ */
+export async function dailyRan(job: string, day: string): Promise<boolean> {
+  const key = `${job}|${day}`
+  const known = ran.get(key)
+  if (known !== undefined) return known
+  const { data, error } = await botDb().rpc("bot_daily_ran", { p_key: botKey(), p_job: job, p_day: day })
+  if (error || typeof data !== "boolean") return false
+  ran.set(key, data)
+  if (ran.size > 200) for (const k of [...ran.keys()].slice(0, 100)) ran.delete(k)
+  return data
+}

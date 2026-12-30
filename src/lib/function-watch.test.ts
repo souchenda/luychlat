@@ -14,6 +14,7 @@ import {
   missedText,
   MAX_ALERTS_PER_HOUR,
   newState,
+  notDelivered,
   openFounderActions,
   normalize,
   quietHour,
@@ -291,4 +292,34 @@ test("regression 29/12/2026: a dead Facebook token is never «🟢 ល្អវ�
   const nightly = readFileSync("src/lib/server/nightly-report.ts", "utf8")
   assert.match(nightly, /const fixes = founderFixes\(\)/)
   assert.match(nightly, /actions: \[\.\.\.fixes\.map\(\(f\) => f\.action\)/)
+})
+
+test("regression (13/12/2026 «→ 0 chat(s)»): an alert that reached no chat is sent again next minute, not after the cooldown", () => {
+  const s = newState()
+  const fault = [ev(0, "error", "scheduled-posts", "post #35007 failed: Bad Request")]
+  const out = evaluate(fault, T0 + MIN, s)
+  assert.equal(out.length, 1)
+  // Delivered: the cooldown holds it back.
+  const held = newState()
+  evaluate(fault, T0 + MIN, held)
+  assert.equal(evaluate(fault, T0 + 2 * MIN, held).length, 0)
+  // Reached 0 chats: the very next tick tries again.
+  notDelivered(s, out[0])
+  const again = evaluate(fault, T0 + 2 * MIN, s)
+  assert.equal(again.length, 1)
+  assert.equal(again[0].kind, "alert")
+})
+
+test("a missed job that reached no chat is reported again; one that reached a chat is not", () => {
+  const reported = new Set(["nightly-report|2026-11-06", "dev-eod|2026-11-06"])
+  notDelivered(newState(), { kind: "capped", text: "" }, reported, "nightly-report|2026-11-06")
+  assert.deepEqual([...reported], ["dev-eod|2026-11-06"])
+})
+
+test("wired: the function watch undoes an undelivered alert and missed job", () => {
+  const p = "src/lib/server/function-watch.ts"
+  if (!existsSync(p)) return
+  const src = readFileSync(p, "utf8")
+  assert.match(src, /if \(reached === 0\) notDelivered\(state, m\)/)
+  assert.match(src, /if \(reached === 0\) notDelivered\(state, \{ kind: "capped", text: "" \}, reportedMissed, missedKey\)/)
 })

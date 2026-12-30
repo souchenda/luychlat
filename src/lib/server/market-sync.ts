@@ -8,7 +8,7 @@ import { parseNbcPage } from "@/lib/nbc"
 import { botDb, botKey, tg } from "@/lib/server/telegram-bot"
 import { logEvent } from "@/lib/server/events"
 import { devopsChats } from "@/lib/server/admin-routes"
-import { claimDaily } from "@/lib/server/claim-daily"
+import { claimDaily, releaseDaily } from "@/lib/server/claim-daily"
 import { opsDests } from "@/lib/server/ops-group"
 
 /**
@@ -335,6 +335,9 @@ async function integrityAlert(kind: "nbc" | "gold", day: string, detail: string)
   for (const dest of await opsDests("alerts", () => devopsChats({ founderFallback: true })))
     if ((await tg("sendMessage", { ...dest, text, disable_notification: true }).catch(() => null))?.ok) reached += 1
   logEvent("warn", kind === "nbc" ? "nbc" : "local-gold", `Source late, founder told in ${reached} chat(s): ${detail}`)
+  // Reached no one (Telegram down, 30/12 10:15): not done — the next slot of the day tries again (CLAUDE.md › no silent
+  // failures: a missed window is caught up, not skipped).
+  if (reached === 0) await releaseDaily(`integrity-${kind}`, day)
 }
 
 /** Called every minute by the dispatcher: the NBC and gold schedules, and their alerts. */
