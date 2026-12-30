@@ -16,7 +16,7 @@
 // a period already entered is not read again.
 import { cycleText } from "@/lib/bot/fuel"
 import type { FuelCycle, FuelPrices } from "@/lib/market-calc"
-import { channelPosts, cleanNoticePrices, isFuelNotice, parseNoticePeriod, pricesAgree, type ChannelPost, type NoticePrices } from "@/lib/moc-fuel"
+import { channelPosts, cleanNoticePrices, DEEP_PAGES, findLatestNotice, noticeDatesAgree, parseNoticePeriod, pricesAgree, SHALLOW_PAGES, type ChannelPost, type NoticePrices } from "@/lib/moc-fuel"
 
 import { logEvent } from "./events"
 import { FUEL_DELAY_MIN } from "@/lib/scheduled-posts"
@@ -49,7 +49,8 @@ const PROMPT = [
   "Take them from the table's LAST row, \"ថ្លៃដែលត្រូវដាក់លក់រាយ/លីត្រ (គិតជារៀល)\" — e.g. \"៥ ១៥០ រៀល\" is 5150.",
   "regular_usd / diesel_usd: the row just above it, \"ថ្លៃដែលត្រូវដាក់លក់រាយ/លីត្រ (គិតជាដុល្លារ)\" — e.g. \"១,២៧ ដុល្លារ\" is 1.27 (the comma is the decimal point).",
   "Khmer digits: ០=0 ១=1 ២=2 ៣=3 ៤=4 ៥=5 ៦=6 ៧=7 ៨=8 ៩=9.",
-  "from / to: the period in the title (\"ចាប់ពីថ្ងៃទី១ ដល់ថ្ងៃទី១១ ខែតុលា ឆ្នាំ២០២៦\" → 2026-10-01 / 2026-10-11).",
+  "from / to: the period in the bold title just under \"សេចក្តីជូនដំណឹង\" (\"ចាប់ពីថ្ងៃទី១ ដល់ថ្ងៃទី១១ ខែតុលា ឆ្នាំ២០២៦\" → 2026-10-01 / 2026-10-11; \"ចាប់ពីថ្ងៃទី២១ ខែធ្នូ ឆ្នាំ២០២៦ ដល់ថ្ងៃទី១ ខែមករា ឆ្នាំ២០២៧\" → 2026-12-21 / 2027-01-01) — exactly the days written there.",
+  "NOT the signing date at the top right (with the lunar date and ព.ស.), NOT the averaging window in the footnotes.",
 ].join("\n")
 
 const kmDigits = (s: string) => s.replace(/\d/g, (d) => "០១២៣៤៥៦៧៨៩"[Number(d)])
@@ -66,22 +67,26 @@ async function toSuperAdmins(text: string) {
 }
 
 /**
- * The newest fuel notice on the channel's public page, or null (none on it). The page shows only
- * the latest ~20 posts: on a busy news day the notice can scroll off, so one older page is read too.
+ * The newest fuel notice on the channel's public page, or null (none found). The page shows only the latest ~20 posts:
+ * two pages while the stored prices still run; once they have ended, back as far as a cycle (`DEEP_PAGES`) — a notice
+ * that was not applied on its day (an unsure reading waiting for /setfuel) is still found days later. The deep search
+ * runs once a day per process; later checks read the first page for anything newer.
  */
-async function latestNotice(): Promise<ChannelPost | null | "unreachable"> {
+let deepFound: { day: string; post: ChannelPost } | null = null
+async function latestNotice(day: string, deep: boolean): Promise<ChannelPost | null | "unreachable"> {
   try {
     const page = async (before?: number) => {
       const res = await fetch(`https://t.me/s/${CHANNEL}${before ? `?before=${before}` : ""}`, { headers: { "User-Agent": UA }, cache: "no-store", signal: AbortSignal.timeout(20_000) })
       return res.ok ? channelPosts(await res.text(), CHANNEL) : null
     }
-    const first = await page()
-    if (!first) return "unreachable"
-    const newest = (posts: ChannelPost[]) => posts.filter((p) => isFuelNotice(p.text) && p.image).sort((a, b) => a.id - b.id).at(-1) ?? null
-    const found = newest(first)
-    if (found || !first.length) return found
-    const oldest = Math.min(...first.map((p) => p.id))
-    return newest((await page(oldest)) ?? [])
+    if (!deep) return await findLatestNotice(page, SHALLOW_PAGES)
+    if (deepFound?.day === day) {
+      const recent = await findLatestNotice(page, 1)
+      return recent === "unreachable" ? recent : recent && recent.id > deepFound.post.id ? recent : deepFound.post
+    }
+    const found = await findLatestNotice(page, DEEP_PAGES)
+    if (found && found !== "unreachable") deepFound = { day, post: found }
+    return found
   } catch {
     return "unreachable"
   }
@@ -126,7 +131,8 @@ export { newPricesText, periodLine } from "@/lib/fuel-post"
  */
 export async function checkMocFuel(day: string, lastSlot: boolean): Promise<string> {
   const fuel = (await currentMarket())?.fuel ?? null
-  const notice = await latestNotice()
+  // The stored prices have ended (or none): search back a whole cycle for the notice that should replace them.
+  const notice = await latestNotice(day, !fuel || fuel.to <= day)
   if (notice === "unreachable") {
     logEvent("warn", "moc-fuel", "t.me/s/mocnewsfeed unreachable — fuel notice not checked", { fold: true })
     return "unreachable"
@@ -191,9 +197,13 @@ export function fuelAnnouncementDue(fuel: FuelPrices | null | undefined, day: st
   return fuel.to >= day && started >= 0 && started <= 2 * 86_400_000
 }
 
+/** Gemini's reading of each notice, kept for the process: a notice waiting for /setfuel is not read again every slot. */
+const readings = new Map<number, Reading>()
+
 async function applyNotice(day: string, notice: ChannelPost, period: { from: string; to: string }, previous: FuelPrices | null) {
-  const reading = notice.image ? await readNotice(notice.image) : null
-  const datesAgree = Boolean(reading && (!reading.prices.from || reading.prices.from === period.from) && (!reading.prices.to || reading.prices.to === period.to))
+  const reading = readings.get(notice.id) ?? (notice.image ? await readNotice(notice.image) : null)
+  if (reading?.reader === "Gemini") readings.set(notice.id, reading)
+  const datesAgree = Boolean(reading && noticeDatesAgree(reading.prices, period))
   const usdKhr = (await currentMarket())?.nbc?.usd_khr
   const consistent = Boolean(reading && pricesAgree(reading.prices, usdKhr))
   const link = `t.me/${CHANNEL}/${notice.id}`
@@ -212,7 +222,7 @@ async function applyNotice(day: string, notice: ChannelPost, period: { from: str
         ]
       : [`⚠️ [តម្លៃប្រេង] សេចក្តីជូនដំណឹងថ្មី (${cycleText(period.from, period.to, "km")}) — អានតម្លៃពីរូបមិនបាន (Gemini / Groq)។`, `• ពិនិត្យរូប៖ ${link}`, `• បញ្ចូលដោយដៃ៖ /setfuel <សាំង> <ស៊ុបពែរ> <ម៉ាស៊ូត> ${from} ${to}`]
     await toSuperAdmins(lines.join("\n"))
-    logEvent("warn", "moc-fuel", `Fuel notice ${notice.id} not applied: ${reading ? `${reading.reader} reading${datesAgree ? "" : ", dates disagree"}${consistent ? "" : ", riel/USD disagree"}` : "unreadable"}`)
+    logEvent("warn", "moc-fuel", `Fuel notice ${notice.id} not applied: ${reading ? `${reading.reader} reading${datesAgree ? "" : `, dates disagree (read ${reading.prices.from ?? "?"} → ${reading.prices.to ?? "?"}, text ${period.from} → ${period.to})`}${consistent ? "" : ", riel/USD disagree"}` : "unreadable"}`)
     return
   }
 

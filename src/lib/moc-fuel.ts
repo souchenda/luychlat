@@ -114,3 +114,37 @@ export function pricesAgree(p: NoticePrices, usdKhr: number | null | undefined):
   const near = (khr: number, usd: number) => Math.abs(khr - usd * usdKhr) <= 100
   return near(p.regular, p.regularUsd) && near(p.diesel, p.dieselUsd)
 }
+
+/** How many channel pages (~20 posts each) a search goes back: the channel posts ~25 a day, a cycle lasts 10–11 days. */
+export const DEEP_PAGES = 15
+export const SHALLOW_PAGES = 2
+
+/**
+ * The newest fuel notice (with its image), going back page by page until one is found — at most `maxPages`. Regression
+ * (30/12/2026): only two pages were read, so the notice of 11/12 and of 21/12, not applied on their day, scrolled off
+ * within a day; the app then forgot them and told the founder every afternoon that the Ministry had published nothing.
+ */
+export async function findLatestNotice(page: (before?: number) => Promise<ChannelPost[] | null>, maxPages: number): Promise<ChannelPost | null | "unreachable"> {
+  let before: number | undefined
+  for (let i = 0; i < maxPages; i += 1) {
+    const posts = await page(before)
+    if (!posts) return i === 0 ? "unreachable" : null
+    const found = posts.filter((p) => isFuelNotice(p.text) && p.image).sort((a, b) => a.id - b.id).at(-1)
+    if (found) return found
+    if (!posts.length) return null
+    before = Math.min(...posts.map((p) => p.id))
+  }
+  return null
+}
+
+/**
+ * Is the image the notice the text announces? The text's period is exact (parseNoticePeriod); the image's own dates only
+ * show it is not an older notice re-posted, so ONE matching end is enough — an older image matches neither. Regression
+ * (30/12/2026): notices #37876 (11/12) and #38538 (21/12) were held as «dates disagree» although the image is the notice:
+ * the stamped page carries several other dates (the day it was signed, the lunar date, the averaging window in the
+ * footnote) for the reader to pick from. (Which one it picked was not logged then; the warning now carries the reading.)
+ */
+export function noticeDatesAgree(read: Pick<NoticePrices, "from" | "to">, period: { from: string; to: string }): boolean {
+  if (!read.from && !read.to) return true
+  return read.from === period.from || read.to === period.to
+}

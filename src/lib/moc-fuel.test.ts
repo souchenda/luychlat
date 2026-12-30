@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
-import { channelPosts, cleanNoticePrices, isFuelNotice, parseNoticePeriod, pricesAgree } from "./moc-fuel"
+import { channelPosts, cleanNoticePrices, DEEP_PAGES, findLatestNotice, isFuelNotice, parseNoticePeriod, pricesAgree, SHALLOW_PAGES, type ChannelPost } from "./moc-fuel"
 
 // The Ministry of Commerce's post on t.me/s/mocnewsfeed (the period is in the text, the prices on the stamped image).
 const POST_TEXT = "សេចក្តីជូនដំណឹង៖ ស្តីពីថ្លៃលក់រាយប្រេងឥន្ធនៈនៅតាមស្ថានីយសម្រាប់ការអនុវត្ត ចាប់ពីវេលាម៉ោង ១ រសៀលថ្ងៃទី១១ ខែតុលា រហូតដល់ថ្ងៃទី២១ ខែតុលា ឆ្នាំ២០២៦"
@@ -90,5 +90,49 @@ describe("An admin sends the MoC notice to the bot (founder, 21/10/2026)", () =>
     assert.doesNotMatch(fn, /setFuelPrices\(|scheduleFuelPost\(/) // a proposal only — the admin's /setfuel applies it
     assert.match(fn, /បើត្រឹមត្រូវ៖ \/setfuel/)
     assert.match(fn, /pricesAgree\(p, usdKhr\)/)
+  })
+})
+
+describe("A notice not applied on its day is still found (regression, 30/12/2026)", () => {
+  // The channel, newest first in pages of 20: the notice of 21/12 (#38538) is ~11 pages back by 30/12.
+  const news = (id: number): ChannelPost => ({ id, text: "ព័ត៌មានផ្សេង", image: null, date: null })
+  const notice: ChannelPost = { id: 38538, text: "ស្តីពីថ្លៃលក់រាយប្រេងឥន្ធនៈ … ថ្ងៃទី២១ ខែធ្នូ ឆ្នាំ២០២៦ ដល់ថ្ងៃទី១ ខែមករា ឆ្នាំ២០២៧", image: "https://cdn5.telesco.pe/file/n.jpg", date: null }
+  const channel = [notice, ...Array.from({ length: 222 }, (_, i) => news(38539 + i))]
+  const pages = (fail = false) => {
+    let calls = 0
+    const page = async (before?: number) => {
+      calls += 1
+      if (fail) return null
+      const older = channel.filter((p) => !before || p.id < before).sort((a, b) => b.id - a.id)
+      return older.slice(0, 20).reverse()
+    }
+    return { page, calls: () => calls }
+  }
+
+  it("two pages lose it (the bug: «the Ministry published nothing» every afternoon); a cycle's search finds it", async () => {
+    assert.equal(await findLatestNotice(pages().page, SHALLOW_PAGES), null)
+    const deep = pages()
+    assert.equal(((await findLatestNotice(deep.page, DEEP_PAGES)) as ChannelPost).id, 38538)
+    assert.equal(deep.calls(), 12) // stops at the page that holds it
+  })
+
+  it("the newest notice on the first page wins at once; an unreachable channel is said so; the channel's start ends the search", async () => {
+    const fresh = [...channel, { ...notice, id: 38800 }]
+    assert.equal(((await findLatestNotice(async () => fresh.slice(-20), DEEP_PAGES)) as ChannelPost).id, 38800)
+    assert.equal(await findLatestNotice(pages(true).page, DEEP_PAGES), "unreachable")
+    assert.equal(await findLatestNotice(async (before) => (before ? [] : [news(1)]), DEEP_PAGES), null)
+  })
+})
+
+describe("The image is the notice when one end of its period matches the text (regression, 30/12/2026)", () => {
+  const period = { from: "2026-12-21", to: "2027-01-01" }
+  it("both ends, one end, or no dates read → the same notice; neither end → an older image, held", async () => {
+    const { noticeDatesAgree } = await import("./moc-fuel")
+    assert.equal(noticeDatesAgree({ from: "2026-12-21", to: "2027-01-01" }, period), true)
+    assert.equal(noticeDatesAgree({ from: "2026-12-21", to: "2026-12-31" }, period), true) // «ends 13:00 on the 1st» read as the 31st
+    assert.equal(noticeDatesAgree({ from: "2026-12-11", to: "2027-01-01" }, period), true) // the signing / averaging date for the start
+    assert.equal(noticeDatesAgree({ from: null, to: null }, period), true)
+    assert.equal(noticeDatesAgree({ from: "2026-12-11", to: "2026-12-21" }, period), false) // the previous cycle's notice
+    assert.equal(noticeDatesAgree({ from: "2026-12-11", to: null }, period), false)
   })
 })
