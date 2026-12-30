@@ -2,6 +2,7 @@ import { createHash } from "crypto"
 import { NextResponse } from "next/server"
 
 import { parseMerchantPayment } from "@/lib/bot/merchant-khqr"
+import { withDbRetry } from "@/lib/db-retry"
 import { logEvent } from "@/lib/server/events"
 import { notifyOwner, ownerText, transferText, type TransferResult } from "@/lib/server/biz-group-bot"
 import { askHeldKhqr, type Held } from "@/lib/server/held-bot"
@@ -100,7 +101,8 @@ export async function POST(request: Request) {
 
   if (apiKey.startsWith("lcp_")) {
     // A shared pool: the payment waits for the treasurer to tap which share it is (in the pool's group).
-    const { data: opened, error: poolError } = await botDb().rpc("bot_pool_khqr_ingest", { p_key: botKey(), p_key_hash: keyHash, p_pay: { ...pay, ref: pay.ref || null } })
+    // Idempotent by reference: a try cancelled by a lock wait wrote nothing and is safe to repeat (lib/db-retry.ts).
+    const { data: opened, error: poolError } = await withDbRetry(() => botDb().rpc("bot_pool_khqr_ingest", { p_key: botKey(), p_key_hash: keyHash, p_pay: { ...pay, ref: pay.ref || null } }))
     if (poolError) {
       logEvent("error", "pool", `Pool KHQR ingest failed: ${poolError.message}`, { fold: true })
       return NextResponse.json({ ok: false, status: "error" }, { status: 500 })
@@ -111,9 +113,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: o.status === "ok" || o.status === "duplicate", status: o.status, pending_id: o.id ?? null }, { status: code[o.status] ?? 500 })
   }
 
-  const { data, error } = await botDb().rpc("bot_khqr_ingest", { p_key: botKey(), p_key_hash: keyHash, p_pay: pay })
+  // A sale is never lost to a lock wait (24/12 and 26/12/2026: cancelled by the 3 s statement timeout while DL Staff's
+  // ERP sync recorded the same sale): retried — safe, khqr_record answers «duplicate» for a reference already in.
+  const { data, error, attempts } = await withDbRetry(() => botDb().rpc("bot_khqr_ingest", { p_key: botKey(), p_key_hash: keyHash, p_pay: pay }))
+  if (!error && attempts > 1) logEvent("warn", "khqr", `KHQR ingest recorded after ${attempts} tries (a lock wait)`, { fold: true })
   if (error) {
-    logEvent("error", "khqr", `KHQR ingest failed: ${error.message}`, { fold: true })
+    logEvent("error", "khqr", `KHQR ingest failed after ${attempts} tries: ${error.message}`, { fold: true })
     return NextResponse.json({ ok: false, status: "error" }, { status: 500 })
   }
   const r = data as {
