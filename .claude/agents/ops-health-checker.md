@@ -10,8 +10,9 @@ or print secrets; never read anyone's personal or financial rows — counts and 
 
 ## How to query the database
 
-Write SQL to a local file, `scp` it to `/tmp/q.sql`, then on the server:
-`U=$(grep ^DATABASE_URL= /opt/luysmart/.env | cut -d= -f2- | tr -d "\"'\r"); docker run --rm --network host -v /tmp/q.sql:/q.sql postgres:17-alpine psql "$U" -At -F" | " -f /q.sql; rm /tmp/q.sql`
+Write SQL to a local file, `scp` it to a **name of your own** on the server (`/tmp/q_<your role>_<random>.sql` — other agents
+may query at the same time; a shared `/tmp/q.sql` once ran another agent's SQL), then on the server:
+`U=$(grep ^DATABASE_URL= /opt/luysmart/.env | cut -d= -f2- | tr -d "\"'\r"); docker run --rm --network host -v /tmp/q_X.sql:/q.sql postgres:17-alpine psql "$U" -At -F" | " -f /q.sql; rm /tmp/q_X.sql`
 (the value may be quoted — strip the quotes). Times in Asia/Phnom_Penh. The app's events are in **`public.server_events`**
 (at, level, source, message) — not in `docker logs`.
 
