@@ -2,7 +2,7 @@
 
 import { format } from "date-fns"
 import { enUS, km } from "date-fns/locale"
-import { ChartColumnIcon, FilterXIcon, MinusIcon, PlusIcon, SearchXIcon, Trash2Icon } from "lucide-react"
+import { ChartColumnIcon, ChevronLeftIcon, ChevronRightIcon, FilterXIcon, ListFilterIcon, MinusIcon, PlusIcon, SearchXIcon, Trash2Icon } from "lucide-react"
 import Link from "next/link"
 import { useMemo, useState } from "react"
 
@@ -14,6 +14,7 @@ import { TransactionEditor } from "@/components/transactions/transaction-editor"
 import { TransactionList } from "@/components/transactions/transaction-list"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cashFlow } from "@/lib/analytics"
 import { adjustmentCategoryIds, categoryLabel } from "@/lib/categories/presets"
@@ -45,6 +46,8 @@ export default function TransactionsPage() {
   const [editing, setEditing] = useState<Transaction | null>(null)
   const [entryType, setEntryType] = useState<CategoryType | null>(null)
   const [bulkOpen, setBulkOpen] = useState(false)
+  // Wallet and category behind one «តម្រង» button (founder, 30/12/2026): the list starts higher on the screen.
+  const [moreFilters, setMoreFilters] = useState(false)
 
   const filter = useMemo<TransactionFilter>(
     () => ({
@@ -67,6 +70,12 @@ export default function TransactionsPage() {
   // Category filter only makes sense for income/expense.
   const filterableCategories = categories.filter((c) => type === ALL || c.type === type)
   const filtersActive = type !== ALL || walletId !== ALL || categoryId !== ALL
+  const narrowed = (walletId !== ALL ? 1 : 0) + (categoryId !== ALL ? 1 : 0)
+  const monthAt = months.indexOf(month)
+  const stepMonth = (by: number) => {
+    const next = months[monthAt + by]
+    if (next) setMonth(next)
+  }
 
   const clearFilters = () => {
     setType(ALL)
@@ -105,18 +114,29 @@ export default function TransactionsPage() {
 
       {/* Filters: one block above the results. */}
       <div className="space-y-2">
-        <Select value={month} onValueChange={setMonth}>
-          <SelectTrigger className="w-full" aria-label={t("entry.date")}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {months.map((m) => (
-              <SelectItem key={m} value={m}>
-                {format(monthStart(m), "MMMM yyyy", { locale: dateLocale })}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {/* ‹ month › — one tap a month (the 24 months the list keeps), and the filter button beside it. */}
+        <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-center rounded-xl border">
+            <Button type="button" size="icon" variant="ghost" className="size-11 shrink-0" disabled={monthAt <= 0} onClick={() => stepMonth(-1)} aria-label={t("reports.prevMonth")}>
+              <ChevronLeftIcon />
+            </Button>
+            <p className="min-w-0 flex-1 truncate text-center text-sm font-semibold">{format(monthStart(month), "MMMM yyyy", { locale: dateLocale })}</p>
+            <Button type="button" size="icon" variant="ghost" className="size-11 shrink-0" disabled={monthAt >= months.length - 1} onClick={() => stepMonth(1)} aria-label={t("reports.nextMonth")}>
+              <ChevronRightIcon />
+            </Button>
+          </div>
+          <Button
+            type="button"
+            variant={moreFilters || narrowed ? "secondary" : "outline"}
+            className="h-11 shrink-0"
+            aria-expanded={moreFilters}
+            onClick={() => setMoreFilters((v) => !v)}
+          >
+            <ListFilterIcon />
+            {t("ledger.filter")}
+            {narrowed > 0 && <span className="grid size-5 place-items-center rounded-full bg-primary text-[12px] font-semibold text-primary-foreground tabular-nums">{narrowed}</span>}
+          </Button>
+        </div>
         <Segmented
           aria-label={t("entry.category")}
           value={type}
@@ -131,7 +151,7 @@ export default function TransactionsPage() {
             { value: "TRANSFER", label: t("tx.TRANSFER") },
           ]}
         />
-        <div className="grid grid-cols-2 gap-2">
+        <div className={cn("grid grid-cols-2 gap-2", !moreFilters && "hidden")}>
           <Select value={walletId} onValueChange={setWalletId}>
             <SelectTrigger className="w-full" aria-label={t("entry.wallet")}>
               <SelectValue />

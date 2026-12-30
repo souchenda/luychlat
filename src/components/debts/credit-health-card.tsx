@@ -1,7 +1,7 @@
 "use client"
 
-import { CameraIcon, Loader2Icon, LockIcon, ShieldCheckIcon } from "lucide-react"
-import { useRef, useState } from "react"
+import { CameraIcon, ChevronDownIcon, Loader2Icon, LockIcon, ShieldCheckIcon } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { BottomSheet } from "@/components/common/bottom-sheet"
@@ -80,6 +80,8 @@ export function Gauge({ score }: { score: number }) {
  * «CBC Credit Health» (on /debts › «ត្រូវសងគេ», founder 12/10/2026): the person's own K-Score (never in a workspace, never in the bot) — the gauge,
  * CBC's words for the level, the score date and the trend, a K-Score Guardian tip naming their open
  * loans, and «📷» to add a newer CBC screenshot (read, then confirmed before saving).
+ * One row by default (founder, 30/12/2026 — the gauge pushed the loan list a screen down): the score and CBC's level;
+ * a tap (or a link to #credit-health, from the hero and the smart hub) opens the gauge.
  */
 export function CreditHealthCard({ workspaceId }: { workspaceId?: string }) {
   const t = useT()
@@ -90,6 +92,10 @@ export function CreditHealthCard({ workspaceId }: { workspaceId?: string }) {
   const input = useRef<HTMLInputElement>(null)
   const [reading, setReading] = useState(false)
   const [draft, setDraft] = useState<KScoreRead | null>(null)
+  const [expanded, setExpanded] = useState(false)
+  useEffect(() => {
+    if (window.location.hash === "#credit-health") setExpanded(true)
+  }, [])
   const k = latest.data
   const tierKey = k ? kscoreTier(k.score) : null
   const tier = tierKey ? KSCORE_TIERS[tierKey] : null
@@ -135,6 +141,22 @@ export function CreditHealthCard({ workspaceId }: { workspaceId?: string }) {
       >
         {!k || !tier ? (
           <p className="text-sm text-muted-foreground">{t("kscore.empty")}</p>
+        ) : !expanded ? (
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            aria-expanded={false}
+            className="-my-1 flex min-h-11 w-full items-center gap-3 text-left"
+          >
+            <span className="text-2xl leading-none font-extrabold tracking-tight tabular-nums">{hidden ? "****" : k.score}</span>
+            <span className="min-w-0 flex-1 truncate text-[13px] font-semibold" style={{ color: tier.to }}>
+              {tier.dot} {tier.km}
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-0.5 text-[13px] font-medium text-primary">
+              {t("common.expand")}
+              <ChevronDownIcon className="size-4" aria-hidden />
+            </span>
+          </button>
         ) : (
           <>
             {/* The gauge with the score inside it: «My K-Score», the number, CBC's band, the date. */}
@@ -161,12 +183,22 @@ export function CreditHealthCard({ workspaceId }: { workspaceId?: string }) {
             <p className="rounded-xl bg-white/70 px-3 py-2 text-xs leading-relaxed text-emerald-900 ring-1 ring-emerald-500/15 dark:bg-white/5 dark:text-emerald-200">
               <span className="font-semibold">{t("kscore.guardian")}</span> {lenders.length ? t("kscore.guardianTip", { lenders: lenders.join(" និង ") }) : t("kscore.guardianGeneric")}
             </p>
+            <p className="flex items-center gap-1 text-[12px] text-muted-foreground">
+              <LockIcon className="size-3" aria-hidden />
+              {t("kscore.private")}
+            </p>
+            <button type="button" onClick={() => setExpanded(false)} aria-expanded className="mx-auto inline-flex min-h-11 items-center gap-1 px-3 text-[13px] font-medium text-primary">
+              {t("common.collapse")}
+              <ChevronDownIcon className="size-4 rotate-180" aria-hidden />
+            </button>
           </>
         )}
-        <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-          <LockIcon className="size-3" aria-hidden />
-          {t("kscore.private")}
-        </p>
+        {!k && (
+          <p className="flex items-center gap-1 text-[12px] text-muted-foreground">
+            <LockIcon className="size-3" aria-hidden />
+            {t("kscore.private")}
+          </p>
+        )}
       </Card>
       {draft && <ConfirmSheet draft={draft} onClose={() => setDraft(null)} />}
     </section>

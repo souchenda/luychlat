@@ -21,7 +21,6 @@ import { TontineList } from "@/components/tontine/tontine-list";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { canWrite, useActiveWorkspace, useDebts } from "@/lib/data/hooks";
 import type { DebtType } from "@/lib/data/types";
 import { byUrgency, debtStatus } from "@/lib/debts";
@@ -100,24 +99,32 @@ function DebtsView() {
         <TontineList />
       ) : (
         <>
-          <Tabs value={tab} onValueChange={(v) => setTab(v as DebtType)}>
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="PAYABLE">
-                <ArrowUpRightIcon
-                  className="size-3.5 text-rose-600 dark:text-rose-400"
-                  aria-hidden
-                />
-                {t("debts.PAYABLE")}
-              </TabsTrigger>
-              <TabsTrigger value="RECEIVABLE">
-                <ArrowDownLeftIcon
-                  className="size-3.5 text-emerald-600 dark:text-emerald-400"
-                  aria-hidden
-                />
-                {t("debts.RECEIVABLE")}
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
+          {/* ត្រូវសងគេ | គេជំពាក់ខ្ញុំ — two choices, one segmented pill (founder, 30/12/2026), like the row above. */}
+          <Segmented
+            aria-label={t("debts.title")}
+            value={tab}
+            onChange={setTab}
+            options={[
+              {
+                value: "PAYABLE",
+                label: (
+                  <span className="inline-flex items-center justify-center gap-1.5">
+                    <ArrowUpRightIcon className="size-3.5 text-rose-600 dark:text-rose-400" aria-hidden />
+                    {t("debts.PAYABLE")}
+                  </span>
+                ),
+              },
+              {
+                value: "RECEIVABLE",
+                label: (
+                  <span className="inline-flex items-center justify-center gap-1.5">
+                    <ArrowDownLeftIcon className="size-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden />
+                    {t("debts.RECEIVABLE")}
+                  </span>
+                ),
+              },
+            ]}
+          />
 
           {/* CBC K-Score with the loans that build it (the person's own; Personal workspace only). */}
           {tab === "PAYABLE" && workspace?.type === "PERSONAL" && <CreditHealthCard workspaceId={workspace.id} />}

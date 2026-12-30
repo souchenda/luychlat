@@ -1,6 +1,6 @@
 "use client"
 
-import { BellIcon, GaugeIcon, LockKeyholeIcon, SmartphoneIcon, StoreIcon, Volume2Icon, CheckCircle2Icon, CoinsIcon, CompassIcon, CrownIcon, DatabaseIcon, EyeOffIcon, InfoIcon, LanguagesIcon, LifeBuoyIcon, LogOutIcon, MoonIcon, SendIcon, ShieldCheckIcon, SparklesIcon, TagsIcon, UserXIcon, UsersIcon } from "lucide-react"
+import { BellIcon, ChevronDownIcon, GaugeIcon, LockKeyholeIcon, SmartphoneIcon, StoreIcon, Volume2Icon, CheckCircle2Icon, CoinsIcon, CompassIcon, CrownIcon, DatabaseIcon, EyeOffIcon, InfoIcon, LanguagesIcon, LifeBuoyIcon, LogOutIcon, MoonIcon, SendIcon, ShieldCheckIcon, SparklesIcon, TagsIcon, UserXIcon, UsersIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
@@ -209,6 +209,34 @@ function ExchangeRateRow() {
         )}
       </form>
     </SettingsRow>
+  )
+}
+
+/**
+ * The SoundBox rows folded behind one row (founder, 30/12/2026 — six shop rows in a household's Settings): shown only to
+ * a member of a Business workspace, open by itself while the Business workspace is the active one.
+ */
+function SoundBoxFold({ children }: { children: React.ReactNode }) {
+  const t = useT()
+  const business = (useWorkspaces().data ?? []).some((w) => w.type === "BUSINESS")
+  const activeBusiness = useActiveWorkspace().workspace?.type === "BUSINESS"
+  const [open, setOpen] = useState<boolean | null>(null)
+  if (!business) return null
+  const shown = open ?? activeBusiness
+  return (
+    <>
+      <SettingsRow
+        icon={<StoreIcon />}
+        tile="emerald"
+        title={t("settings.soundboxGroup")}
+        hint={shown ? undefined : t("settings.soundboxGroupHint")}
+        onClick={() => setOpen(!shown)}
+        chevron={false}
+      >
+        <ChevronDownIcon className={`size-4 shrink-0 text-muted-foreground/70 transition-transform ${shown ? "rotate-180" : ""}`} aria-hidden />
+      </SettingsRow>
+      {shown && children}
+    </>
   )
 }
 
@@ -542,12 +570,14 @@ export default function SettingsPage() {
         </SettingsRow>
         <IslamicToolsRow />
         <PushSettingsRow />
-        <PaymentChimeRow />
-        <CounterModeRow />
-        <VoiceSpeedRow />
-        <VoiceGenderRow />
-        <SoundTestRow />
-        <CounterBatteryRow />
+        <SoundBoxFold>
+          <PaymentChimeRow />
+          <CounterModeRow />
+          <VoiceSpeedRow />
+          <VoiceGenderRow />
+          <SoundTestRow />
+          <CounterBatteryRow />
+        </SoundBoxFold>
         <HolyDayChimeRow />
         <WelcomeVoiceRow />
         <BankNoticesRow />

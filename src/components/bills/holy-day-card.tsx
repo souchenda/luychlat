@@ -1,7 +1,7 @@
 "use client"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { BellIcon, ChevronRightIcon, MoonIcon, SparklesIcon } from "lucide-react"
+import { BellIcon, ChevronDownIcon, ChevronRightIcon, MoonIcon, SparklesIcon } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
@@ -62,6 +62,9 @@ export function HolyDayCard() {
   // The date comes from this device after mounting (no server/client mismatch around midnight).
   const [today, setToday] = useState<string | null>(null)
   const [showAll, setShowAll] = useState(false)
+  // One row by default (founder, 30/12/2026 — the full card pushed the bills a screen down): the next holy day; a tap
+  // opens today's lunar date, the coming days and the reminder.
+  const [expanded, setExpanded] = useState(false)
   useEffect(() => setToday(todayDate()), [])
 
   const toggle = useMutation({
@@ -85,11 +88,43 @@ export function HolyDayCard() {
   // Nothing within two weeks: just the next one.
   const coming = showAll ? all : near.length ? near : all.slice(0, 1)
 
+  if (!expanded)
+    return (
+      <button
+        type="button"
+        onClick={() => setExpanded(true)}
+        aria-expanded={false}
+        className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-left dark:border-amber-900/50 dark:bg-amber-500/10"
+      >
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-amber-400 to-orange-500 text-white">
+          <MoonIcon className="size-4" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          {next ? (
+            <>
+              <span className="block truncate text-sm font-medium text-amber-950 dark:text-amber-100">
+                {next.daysAway === 0 ? t("holyDay.today") : t("holyDay.next")} {t(next.kind === "big" ? "holyDay.big" : "holyDay.small")}
+              </span>
+              <span className="block truncate text-[13px] text-amber-900/70 dark:text-amber-200/70">
+                {next.daysAway > 0 ? `${formatDuration(next.daysAway, "remaining", locale, today)} · ${shortDate(next.iso, locale)}` : formatLunar(next.lunar, locale)}
+              </span>
+            </>
+          ) : (
+            <span className="block truncate text-sm font-medium text-amber-950 dark:text-amber-100">{t("holyDay.title")}</span>
+          )}
+        </span>
+        <ChevronDownIcon className="size-4 shrink-0 text-amber-800/70 dark:text-amber-300/70" aria-hidden />
+      </button>
+    )
+
   return (
     <section className="relative overflow-hidden rounded-2xl border border-amber-200/80 bg-linear-to-br from-amber-50 via-orange-50/70 to-yellow-50 p-4 shadow-sm dark:border-amber-900/50 dark:from-amber-500/10 dark:via-orange-500/5 dark:to-yellow-500/10">
       <MoonIcon aria-hidden className="pointer-events-none absolute -top-4 -right-4 size-28 -rotate-12 text-amber-400/15" />
 
-      <div className="flex items-start gap-3">
+      <button type="button" onClick={() => setExpanded(false)} aria-expanded className="absolute top-1 right-1 z-10 grid size-11 place-items-center rounded-full text-amber-800/70 hover:bg-white/60 dark:text-amber-300/70" aria-label={t("common.collapse")}>
+        <ChevronDownIcon className="size-4 rotate-180" aria-hidden />
+      </button>
+      <div className="flex items-start gap-3 pr-8">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/30">
           <MoonIcon className="size-5" aria-hidden />
         </span>
