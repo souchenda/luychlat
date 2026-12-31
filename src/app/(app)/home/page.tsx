@@ -55,6 +55,7 @@ import { BirthdayCelebrationModal } from "@/components/birthday/birthday-celebra
 import { LunarPill } from "@/components/dashboard/lunar-pill"
 import { CalendarSwitchSheet } from "@/components/dashboard/calendar-switch-sheet"
 import { FestivalBanner } from "@/components/dashboard/festival-banner"
+import { NewYearCountdown } from "@/components/dashboard/new-year-countdown"
 import { HolyDayReminder } from "@/components/dashboard/holy-day-reminder"
 
 const RECENT_COUNT = 4
@@ -207,6 +208,9 @@ export default function HomePage() {
         onIncome={() => setEntryType("INCOME")}
         onTransfer={() => setTransferOpen(true)}
       />
+
+      {/* The New Year countdowns (founder, 31/12/2026): 31 December and 11–13 April only — a sibling below the grid. */}
+      <NewYearCountdown />
 
       {/* What is due first (founder, 30/12/2026 — «I must scroll many times to reach the important places»): right below
           the grid, the smart hub — the K-Score (the person's own: Personal only) and the next obligation within a week —
