@@ -63,6 +63,11 @@ describe("fixed deposit — what isn't accepted", () => {
     assert.equal(cleanTermDeposit({ ...CHIP_MONG_FD, maturity_date: "21 Oct 2026" }), null)
     assert.equal(cleanTermDeposit({ ...CHIP_MONG_FD, maturity_amount: 1000 })?.maturityAmount, null)
   })
+  it("a currency not read is not guessed as riel — not saved (money audit, 31/12/2026)", () => {
+    assert.equal(cleanTermDeposit({ ...CHIP_MONG_FD, currency: null }), null)
+    assert.equal(cleanTermDeposit({ ...CHIP_MONG_FD, currency: "៛?" }), null)
+    assert.equal(cleanTermDeposit({ ...CHIP_MONG_FD, currency: "USD" })?.currency, "USD")
+  })
 })
 
 describe("fixed deposit — the bank is the one on the screen", () => {

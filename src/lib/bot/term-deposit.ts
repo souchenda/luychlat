@@ -42,12 +42,15 @@ export function cleanTermDeposit(raw: unknown): TermDeposit | null {
   const principal = num(r.principal)
   const maturityDate = date(r.maturity_date)
   if (!principal || !maturityDate) return null
+  // The currency as the bank shows it, never guessed (CLAUDE.md guardrail 1 — money audit, 31/12/2026): unread → not
+  // saved, the person is asked to photograph it again or enter it by hand.
+  if (r.currency !== "USD" && r.currency !== "KHR") return null
   const maturityAmount = num(r.maturity_amount)
   const rate = num(r.interest_rate)
   return {
     bank: typeof r.bank === "string" && r.bank.trim() ? r.bank.trim().slice(0, 30) : null,
     accountNumber: digits(r.account_number),
-    currency: r.currency === "USD" ? "USD" : "KHR",
+    currency: r.currency,
     principal: Math.round(principal * 100) / 100,
     // A maturity amount below the principal is a misreading.
     maturityAmount: maturityAmount && maturityAmount >= principal ? Math.round(maturityAmount * 100) / 100 : null,
