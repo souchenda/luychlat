@@ -69,3 +69,34 @@ test("/api/telegram relays only for a signed-in member", () => {
   assert.ok(auth > 0 && auth < route.indexOf("callTelegram(input.botToken"))
   assert.match(route, /if \(!auth\.user\) return NextResponse\.json\(\{ ok: false, error: "unauthorized" \}, \{ status: 401 \}\)/)
 })
+
+// «✅ គឺខ្ញុំ — ផ្ញើកូដថ្មី» (founder, 31/12/2026 — review: the 10-wrong lock was a cheap way to lock a member out daily).
+const UNLOCK = read("supabase/migrations/20270318000000_reset_unlock.sql")
+const ufn = (name: string) => {
+  const start = UNLOCK.search(new RegExp(`create (or replace )?function public\\.${name}\\(`))
+  assert.ok(start >= 0, name)
+  return UNLOCK.slice(start, UNLOCK.indexOf("$$;", UNLOCK.indexOf("as $$", start)))
+}
+
+test("reset unlock: only the account's linked chat, within a day, once — then wrong codes before it stop counting", () => {
+  const unlock = ufn("bot_reset_unlock")
+  assert.match(unlock, /require_bot\(p_key\)/)
+  assert.match(unlock, /sent_at > now\(\) - interval '24 hours'/)
+  assert.match(unlock, /link\.chat_id <> p_chat_id[\s\S]*'gone'/)
+  // Once: the alert row goes (so a later lock alerts again), the old codes are void, a fresh one is for this chat.
+  assert.match(unlock, /delete from public\.reset_lock_alerts/)
+  assert.match(unlock, /insert into public\.password_resets \(user_id, link_token, chat_id, code_hash, code_expires_at\)[\s\S]*p_chat_id/)
+  assert.match(ufn("reset_wrong_24h"), /greatest\([\s\S]*reset_unlocks/)
+  assert.match(ufn("bot_reset_lock_alerts_pending"), /unlock_token = coalesce\(a\.unlock_token, encode\(extensions\.gen_random_bytes\(16\), 'hex'\)\)/)
+})
+
+test("reset unlock: the alert carries the button, the webhook routes it, private chats only", async () => {
+  const { isResetUnlockCallback } = await import("./server/reset-alerts")
+  assert.equal(isResetUnlockCallback(`rl:${"a".repeat(32)}`), true)
+  assert.equal(isResetUnlockCallback("rl:short"), false)
+  assert.equal(isResetUnlockCallback(undefined), false)
+  const src = read("src/lib/server/reset-alerts.ts")
+  assert.match(src, /callback_data: `\$\{UNLOCK_PREFIX\}\$\{r\.unlock_token\}`/)
+  assert.match(src, /chat\.type !== "private"/)
+  assert.match(read("src/app/api/telegram/webhook/route.ts"), /isResetUnlockCallback\(update\.callback_query\.data\)\) \{[\s\S]{0,120}handleResetUnlockCallback/)
+})

@@ -40,6 +40,7 @@ import { editCardByReply, editLatestCardByPaste, handleScheduledPostCallback, is
 import { handleNasheedCallback } from "@/lib/server/nasheed-review"
 import { isNasheedCallback } from "@/lib/nasheed"
 import { handleAccountCallback, handleAccountGoalReply } from "@/lib/server/account-bot"
+import { handleResetUnlockCallback, isResetUnlockCallback } from "@/lib/server/reset-alerts"
 import { isAccountCallback } from "@/lib/bot/account-intake"
 import { isDebtLinkCallback } from "@/lib/bot/debt-match"
 import { handleDebtLinkCallback } from "@/lib/server/debt-link-bot"
@@ -451,6 +452,9 @@ export async function POST(request: Request) {
       await handleTipCallback(update.callback_query)
     } else if (isDebtLinkCallback(update.callback_query.data)) {
       await handleDebtLinkCallback(update.callback_query)
+    } else if (isResetUnlockCallback(update.callback_query.data)) {
+      // «✅ គឺខ្ញុំ — ផ្ញើកូដថ្មី» on a reset-lock alert (founder, 31/12/2026).
+      await handleResetUnlockCallback(update.callback_query)
     } else if (isAccountCallback(update.callback_query.data)) {
       await handleAccountCallback(update.callback_query)
     } else if (isScheduledPostCallback(update.callback_query.data)) {
