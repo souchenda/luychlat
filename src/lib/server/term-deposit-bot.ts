@@ -42,7 +42,7 @@ export async function handleTermDepositPhoto(chatId: number, fileId: string) {
   const d = await readDeposit(fileId)
   if (d === "busy") return sendText(chatId, "⏳ ប្រព័ន្ធអានរូបថតកំពុងរវល់បន្តិច។ សូមផ្ញើរូបថតប្រាក់បញ្ញើម្ដងទៀតក្នុងពេលបន្តិចទៀត។")
   if (!d)
-    return sendText(chatId, "🏦 សូមអភ័យទោស ប្រព័ន្ធមិនអាចអានព័ត៌មានប្រាក់បញ្ញើនេះបានច្បាស់ទេ (ប្រាក់ដើម និងថ្ងៃដល់កាលកំណត់)។ សូមថតម្ដងទៀត ឬបញ្ចូលដោយដៃ។", manual)
+    return sendText(chatId, "🏦 សូមអភ័យទោស ប្រព័ន្ធមិនអាចអានព័ត៌មានប្រាក់បញ្ញើនេះបានច្បាស់ទេ (ប្រាក់ដើម រូបិយប័ណ្ណ និងថ្ងៃដល់កាលកំណត់)។ សូមថតម្ដងទៀត ឬបញ្ចូលដោយដៃ។", manual)
   const { data, error } = await botDb().rpc("bot_term_deposit", { p_key: botKey(), p_chat_id: chatId, p_dep: depositPayload(d) })
   if (error) {
     logEvent("error", "deposits", `Deposit import failed: ${error.message}`, { fold: true })

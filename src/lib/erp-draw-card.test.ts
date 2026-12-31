@@ -39,10 +39,14 @@ describe("The database decides: pending first, the owner only, once (Task #521)"
   const apply = sql.slice(sql.indexOf("create or replace function public.erp_sync_apply"), sql.indexOf("create or replace function public.erp_draw_decide"))
   const decide = sql.slice(sql.indexOf("create or replace function public.erp_draw_decide"))
   it("the ERP's draw never writes the Personal wallet by itself any more: pending, a token, the owner's private chat", () => {
-    assert.doesNotMatch(apply, /draw_of\)\s*\n?\s*values/) // no mirror insert in erp_sync_apply
-    assert.match(apply, /draw_status := 'pending_approval';/)
-    assert.match(apply, /select l\.chat_id into v_chat from public\.telegram_links l where l\.user_id = ws\.user_id;/)
-    assert.match(apply, /case when v_token is not null then 'pending' end, v_token\);/)
+    // The live erp_sync_apply is the latest definition (20270320 — one bank payment, one income): both are guarded.
+    const live = read("supabase/migrations/20270320000000_erp_duplicate_bank_ref.sql")
+    for (const body of [apply, live]) {
+      assert.doesNotMatch(body, /draw_of\)\s*\n?\s*values/) // no mirror insert in erp_sync_apply
+      assert.match(body, /draw_status := 'pending_approval';/)
+      assert.match(body, /select l\.chat_id into v_chat from public\.telegram_links l where l\.user_id = ws\.user_id;/)
+      assert.match(body, /case when v_token is not null then 'pending' end, v_token\);/)
+    }
   })
   it("erp_draw_decide: the business's owner from his own chat; once; a voided draw answers «voided»", () => {
     assert.match(decide, /if link\.uid is null or ws\.id is null or link\.uid <> ws\.user_id then raise exception 'not_owner'/)

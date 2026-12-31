@@ -21,7 +21,7 @@ export type TermDeposit = {
 export const DEPOSIT_PROMPT = [
   "This image should be a bank app screen of a FIXED / TERM DEPOSIT or GOAL SAVING account (labels like \"Principle Amount\", \"Principal\", \"Maturity Date\", \"Maturity Amount\", \"Interest Rate\", \"Goal Saving Purposes\", \"Account Details\", ប្រាក់បញ្ញើមានកាលកំណត់).",
   "Answer JSON only:",
-  '{"is_deposit": boolean, "bank": string | null, "account_number": string | null, "currency": "KHR" | "USD", "principal": number, "maturity_amount": number | null, "interest_rate": number | null, "open_date": "YYYY-MM-DD" | null, "maturity_date": "YYYY-MM-DD", "payout_account": string | null}',
+  '{"is_deposit": boolean, "bank": string | null, "account_number": string | null, "currency": "KHR" | "USD" | null (null when the screen does not show it), "principal": number, "maturity_amount": number | null, "interest_rate": number | null, "open_date": "YYYY-MM-DD" | null, "maturity_date": "YYYY-MM-DD", "payout_account": string | null}',
   "bank: the bank whose app it is, from its logo, brand name and colours (Chip Mong Bank, ACLEDA, ABA, PRASAC, Canadia, Sathapana, Wing, Amret, J Trust, PPCBank…) — never assumed: if no bank is identifiable, null. account_number: the deposit's account number as printed. payout_account: the account the money is paid to at maturity, if shown.",
   "principal: the deposited amount (\"Principle Amount\" / \"Principal\"); maturity_amount: the amount paid at maturity; interest_rate: the yearly rate in percent (6.25 for \"6.25%\").",
   "Amounts are numbers without separators (\"37,321,570.14\" → 37321570.14). Dates as YYYY-MM-DD (\"21 Oct 2026\" → 2026-10-21; dd/mm/yyyy is day first).",

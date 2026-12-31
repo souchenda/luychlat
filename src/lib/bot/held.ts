@@ -34,3 +34,9 @@ export const isHeldRemindSlot = (hour: number, minute: number) => HELD_REMIND_SL
 
 /** «18/12/2026» from «2026-12-18» — digits 0-9 (CLAUDE.md). */
 export const heldSince = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "")
+
+/** «✖ កត់រួចហើយ» on a reminder: "hx:<held id>" closes it without booking (the owner entered it by hand). */
+const HELD_DISMISS = /^hx:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/
+export const isHeldDismissCallback = (data: string | undefined) => HELD_DISMISS.test(data ?? "")
+export const heldDismissId = (data: string | undefined) => HELD_DISMISS.exec(data ?? "")?.[1] ?? null
+export const heldDismissButton = (heldId: string, text: string) => [{ text, callback_data: `hx:${heldId}` }]

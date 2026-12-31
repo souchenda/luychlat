@@ -3,7 +3,7 @@
 //     notification is made by the database), never booked into Cash or another bank's wallet.
 //   Bank alert whose last digits match two or more wallets → the chat that sent it is asked.
 // A tap books it through the same database function with the chosen wallet.
-import { heldButtons, heldSince, isHeldRemindSlot, parseHeldCallback, type HeldChoice } from "@/lib/bot/held"
+import { heldButtons, heldDismissButton, heldDismissId, heldSince, isHeldRemindSlot, parseHeldCallback, type HeldChoice } from "@/lib/bot/held"
 import type { Locale } from "@/lib/i18n/dictionaries"
 import { formatMoney } from "@/lib/money"
 import { savedCard, type Saved } from "@/lib/server/bank-alert-bot"
@@ -89,7 +89,12 @@ export async function remindHeldTick(hour: number, minute: number) {
         }),
       ].join("\n")
       const res = await sendText(Number(c.chat_id), text, {
-        reply_markup: { inline_keyboard: heldButtons(r.held_id, r.choices ?? [], { text: tr(lang, "held.createWallet", { bank: r.bank ?? "" }), url: WALLETS_URL }) },
+        reply_markup: {
+          inline_keyboard: [
+            ...heldButtons(r.held_id, r.choices ?? [], { text: tr(lang, "held.createWallet", { bank: r.bank ?? "" }), url: WALLETS_URL }),
+            heldDismissButton(r.held_id, tr(lang, "held.dismiss")),
+          ],
+        },
       })
       if (res.ok) ok = true
     }
@@ -97,6 +102,25 @@ export async function remindHeldTick(hour: number, minute: number) {
     else await botDb().rpc("bot_held_remind_release", { p_key: botKey(), p_id: r.held_id })
   }
   logEvent(reached === due.length ? "info" : "warn", "khqr", `Held KHQR reminders: ${reached} of ${due.length} reached the owner's chat`, { fold: true })
+}
+
+/** «✖ កត់រួចហើយ» on a reminder: closed without booking — the reminders stop, an old button can no longer book it. */
+export async function handleHeldDismiss(cb: { id: string; data?: string; message?: { message_id: number; chat: { id: number; type: string } } }, lang: Locale) {
+  const chatId = cb.message?.chat.id
+  const id = heldDismissId(cb.data)
+  if (!chatId || cb.message?.chat.type !== "private" || !id) {
+    await tg("answerCallbackQuery", { callback_query_id: cb.id })
+    return
+  }
+  const { data, error } = await botDb().rpc("bot_held_dismiss", { p_key: botKey(), p_chat_id: chatId, p_held: id })
+  const status = (data as { status?: string } | null)?.status
+  if (error || (status !== "ok" && status !== "already")) {
+    if (error) logEvent("error", "khqr", `Held dismiss failed: ${error.message}`, { fold: true })
+    await tg("answerCallbackQuery", { callback_query_id: cb.id, text: tr(lang, "bot.saveFailed").slice(0, 190), show_alert: true })
+    return
+  }
+  await tg("answerCallbackQuery", { callback_query_id: cb.id, text: tr(lang, "held.dismissed").slice(0, 190) })
+  await tg("editMessageReplyMarkup", { chat_id: chatId, message_id: cb.message!.message_id, reply_markup: { inline_keyboard: [] } }).catch(() => null)
 }
 
 /** A bank alert whose last digits match two or more wallets: ask the chat that sent it. */
