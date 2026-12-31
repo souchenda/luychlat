@@ -449,7 +449,12 @@ export function EntryFormSheet({ open, onOpenChange, workspaceId, wallets, type:
             >
               <span className="min-w-0">
                 <span className="block text-sm font-medium">{t("entry.more")}</span>
-                {!moreShown && <span className="block text-[13px] text-muted-foreground">{t("entry.moreHint")}</span>}
+                {!moreShown && (
+                  <span className="block text-[13px] text-muted-foreground">
+                    {/* The need / want the app set from the category stays visible while folded (review, 30/12/2026). */}
+                    {type === "EXPENSE" && needWant !== "NONE" ? `${t(`nw.${needWant}`)} · ${t("entry.moreHint")}` : t("entry.moreHint")}
+                  </span>
+                )}
               </span>
               <ChevronDownIcon className={cn("size-4 shrink-0 text-muted-foreground transition-transform", moreShown && "rotate-180")} aria-hidden />
             </button>
