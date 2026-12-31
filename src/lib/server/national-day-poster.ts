@@ -168,6 +168,14 @@ export function nationalDayPoster(d: NationalDay, day: string): { png: Buffer; t
   ctx.fillText(text.date, W / 2, y + 32)
   y += 56 + 50
 
+  // New Year (founder, 31/12/2026 — «មិនទាន់យកជាការបានទេ»: the text-only card left the middle empty): the app's own
+  // fireworks over the new year in large gold numerals, emerald and gold only (pillar 1 — drawn by the app).
+  if (d.motif === "new-year") {
+    const artH = 360
+    newYearArt(ctx, y - 30, artH, day.slice(0, 4))
+    y += artH - 10
+  }
+
   // The blessing (white), centred in the room left above the footer.
   const bottom = FRAME.footerTop - 30
   ctx.font = `500 36px ${FAMILIES}`
@@ -195,6 +203,83 @@ export function nationalDayPoster(d: NationalDay, day: string): { png: Buffer; t
  * architecture); the caption carries the full blessing.
  */
 export const WATER_FESTIVAL_LINES = { kicker: "អបអរសាទរ", title: "ព្រះរាជពិធីបុណ្យអុំទូក", rites: "បណ្តែតប្រទីប · សំពះព្រះខែ · អកអំបុក", pill: "២៣–២៥ វិច្ឆិកា" } as const
+
+/**
+ * Fireworks and the new year (founder, 31/12/2026): gold and pale-emerald bursts of fading sparks behind the year in
+ * large gold numerals with a soft glow; deterministic (seeded) so the poster's content hash stays put.
+ */
+function newYearArt(ctx: SKRSContext2D, top: number, h: number, year: string) {
+  const rnd = seeded(1012027)
+  const burst = (cx: number, cy: number, r: number, color: string, rays: number) => {
+    const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.1)
+    halo.addColorStop(0, color.replace("ALPHA", "0.22"))
+    halo.addColorStop(1, color.replace("ALPHA", "0"))
+    ctx.fillStyle = halo
+    ctx.fillRect(cx - r * 1.2, cy - r * 1.2, r * 2.4, r * 2.4)
+    for (let i = 0; i < rays; i++) {
+      const a = (i / rays) * Math.PI * 2 + (rnd() - 0.5) * 0.12
+      const len = r * (0.62 + rnd() * 0.38)
+      const x0 = cx + Math.cos(a) * r * 0.18
+      const y0 = cy + Math.sin(a) * r * 0.18
+      const x1 = cx + Math.cos(a) * len
+      const y1 = cy + Math.sin(a) * len + len * 0.06 // sparks fall a little
+      const streak = ctx.createLinearGradient(x0, y0, x1, y1)
+      streak.addColorStop(0, color.replace("ALPHA", "0"))
+      streak.addColorStop(0.7, color.replace("ALPHA", "0.55"))
+      streak.addColorStop(1, color.replace("ALPHA", "1"))
+      ctx.beginPath()
+      ctx.moveTo(x0, y0)
+      ctx.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 - len * 0.02, x1, y1)
+      ctx.lineWidth = 2.4
+      ctx.lineCap = "round"
+      ctx.strokeStyle = streak
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(x1, y1, 2.6 + rnd() * 1.6, 0, Math.PI * 2)
+      ctx.fillStyle = "rgba(255,251,235,0.9)"
+      ctx.fill()
+    }
+    ctx.beginPath()
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2)
+    ctx.fillStyle = "rgba(255,251,235,0.95)"
+    ctx.fill()
+  }
+  const GOLD = "rgba(252,211,77,ALPHA)"
+  const PALE = "rgba(209,250,229,ALPHA)"
+  const AMBER = "rgba(251,191,36,ALPHA)"
+  burst(W * 0.16, top + h * 0.3, 120, GOLD, 26)
+  burst(W * 0.84, top + h * 0.26, 132, PALE, 28)
+  burst(W * 0.3, top + h * 0.78, 78, AMBER, 20)
+  burst(W * 0.71, top + h * 0.8, 88, GOLD, 22)
+  // drifting sparkles
+  for (let i = 0; i < 70; i++) {
+    const x = PAD + rnd() * (W - 2 * PAD)
+    const yy = top + rnd() * h
+    ctx.beginPath()
+    ctx.arc(x, yy, 0.8 + rnd() * 1.8, 0, Math.PI * 2)
+    ctx.fillStyle = `rgba(253,230,138,${(0.25 + rnd() * 0.5).toFixed(2)})`
+    ctx.fill()
+  }
+  // the year
+  const cy = top + h * 0.55
+  ctx.save()
+  ctx.textAlign = "center"
+  ctx.textBaseline = "middle"
+  ctx.font = `800 250px ${FAMILIES}`
+  const g = ctx.createLinearGradient(0, cy - 110, 0, cy + 110)
+  g.addColorStop(0, "#fef3c7")
+  g.addColorStop(0.45, "#fcd34d")
+  g.addColorStop(1, "#d97706")
+  ctx.shadowColor = "rgba(252,211,77,0.55)"
+  ctx.shadowBlur = 40
+  ctx.fillStyle = g
+  ctx.fillText(year, W / 2, cy)
+  ctx.shadowBlur = 0
+  ctx.lineWidth = 2
+  ctx.strokeStyle = "rgba(254,243,199,0.6)"
+  ctx.strokeText(year, W / 2, cy)
+  ctx.restore()
+}
 
 /** A deterministic pseudo-random sequence (the poster is the same every render — its content hash stays put). */
 function seeded(seed: number) {

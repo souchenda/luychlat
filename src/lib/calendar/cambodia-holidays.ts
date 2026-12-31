@@ -57,7 +57,7 @@ export type NationalDay = {
    * Line art the poster draws itself (docs/BRAND_DESIGN_SYSTEM.md pillar 1 — motifs drawn by the app, never a web photo):
    * a big day without official imagery never goes out as text alone (founder, 6/11 and 23/11/2026).
    */
-  motif?: "water-festival" | "ok-ambok"
+  motif?: "water-festival" | "ok-ambok" | "new-year"
 }
 
 export type RoyalPortrait = "king_sihamoni" | "king_father_sihanouk" | "queen_mother"
@@ -73,7 +73,7 @@ const ROYAL_OPENING = "ទូលព្រះបង្គំយើងខ្ញុ
 const KING_BLESSING = `ក្នុងឱកាសដ៏មហានក្ខត្តឫក្សនេះ ${ROYAL_OPENING} សូមព្រះករុណាជាអម្ចាស់ជីវិតតម្កល់លើត្បូង ទ្រង់ប្រកបដោយព្រះរាជសុខភាពដ៏ល្អបរិបូរណ៍ ព្រះកាយពលមាំមួន និងព្រះជន្មាយុយឺនយូរជាងរយព្រះវស្សា។`
 
 export const NATIONAL_DAYS: NationalDay[] = [
-  { key: "new-year", date: { fixed: "01-01" }, kind: "international", pill: "ទិវាចូលឆ្នាំសកល", title: "សួស្តីឆ្នាំថ្មីសកល", message: "អេប លុយឆ្លាត សូមជូនពរលោកអ្នក និងក្រុមគ្រួសារ ជួបតែសេចក្តីសុខ សុខភាពល្អ និងសម្រេចគ្រប់គោលដៅហិរញ្ញវត្ថុក្នុងឆ្នាំថ្មីនេះ។" },
+  { key: "new-year", date: { fixed: "01-01" }, kind: "international", motif: "new-year", pill: "ទិវាចូលឆ្នាំសកល", title: "សួស្តីឆ្នាំថ្មីសកល", message: "អេប លុយឆ្លាត សូមជូនពរលោកអ្នក និងក្រុមគ្រួសារ ជួបតែសេចក្តីសុខ សុខភាពល្អ និងសម្រេចគ្រប់គោលដៅហិរញ្ញវត្ថុក្នុងឆ្នាំថ្មីនេះ។" },
   { key: "victory-day", date: { fixed: "01-07" }, kind: "national", pill: "ទិវាជាតិ", title: "ទិវាជ័យជម្នះលើរបបប្រល័យពូជសាសន៍", since: 1979, message: "សូមរំលឹកដល់ថ្ងៃដែលប្រជាជនកម្ពុជាបានរួចផុតពីរបបប្រល័យពូជសាសន៍ ហើយបានរស់ឡើងវិញ ដើម្បីកសាងគ្រួសារ និងមាតុភូមិ។" },
   { key: "womens-day", date: { fixed: "03-08" }, kind: "international", pill: "ទិវាអន្តរជាតិ", title: "ទិវានារីអន្តរជាតិ ៨ មីនា", message: "សូមគោរព និងអបអរសាទរដល់ស្ត្រីទាំងអស់ — ម្តាយ បងស្រី ប្អូនស្រី និងស្ត្រីអ្នករកស៊ី ដែលជាសសរទ្រូងនៃគ្រួសារ និងសេដ្ឋកិច្ចជាតិ។" },
   { key: "khmer-new-year", date: { festival: "holiday.khmer_new_year" }, kind: "tradition", pill: "ពិធីបុណ្យប្រពៃណីជាតិ", title: "សួស្តីឆ្នាំថ្មី ប្រពៃណីជាតិខ្មែរ", message: "អេប លុយឆ្លាត សូមជូនពរលោកអ្នក និងក្រុមគ្រួសារ ជួបប្រទះតែសេចក្តីសុខ ភាពរីករាយ និងធ្វើដំណើរទៅស្រុកកំណើតដោយសុវត្ថិភាព។" },
