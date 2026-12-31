@@ -13,7 +13,8 @@ import { scheduledPostsTick } from "@/lib/server/scheduled-posts"
 import { dailyTipTick } from "@/lib/server/tip-bot"
 import { watchdogTick } from "@/lib/server/health-watchdog"
 import { capacityTick } from "@/lib/server/capacity-reminder"
-import { marketScheduleTick, syncMarket } from "@/lib/server/market-sync"
+import { marketScheduleTick, phnomPenhToday, syncMarket } from "@/lib/server/market-sync"
+import { remindHeldTick } from "@/lib/server/held-bot"
 import { logEvent } from "@/lib/server/events"
 import { weeklyDigestTick } from "@/lib/server/weekly-digest"
 import { cfoBriefTick } from "@/lib/server/cfo-brief"
@@ -159,6 +160,11 @@ export async function dispatchOnce() {
     await sendPrayerTimes()
     await sendPrayerPush()
     await marketScheduleTick()
+    {
+      // Held KHQR sales asked about again until a wallet is picked (money audit, 31/12/2026).
+      const { hour, minute } = phnomPenhToday()
+      await remindHeldTick(hour, minute)
+    }
     await sendCommunityBulletin()
     await sendIslamicBulletin()
     await syncCommunityPost()

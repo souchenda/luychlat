@@ -2924,6 +2924,7 @@ export const zh: Partial<Record<MessageKey, string>> = {
   "bank.noWallet": "🏦 找不到尾号为 {suffix} 的钱包。请在钱包名称中写上卡号后四位（例如“ACLEDA ••{suffix}”）。",
   "bank.otherWorkspace": "🏦 钱包 ••{suffix} 在“{workspace}”中，本聊天未设置记到该工作区。请在应用 › 设置 › Telegram 中更改（或升级 ULTRA 记到所有工作区）。",
   "held.khqrAsk": "⚠️ KHQR 收款 {amount}{payer}（{bank}）— 尚未记账。\n“{workspace}”没有 {bank} 钱包。请选择要记入的钱包：",
+  "held.remind": "🔔 提醒 — 这笔收款自 {since} 起一直在等待：",
   "held.createWallet": "➕ 创建 {bank} 钱包",
   "held.bankAsk": "🏦 有 {count} 个钱包尾号为 {suffix}。这笔 {amount} 尚未记账 — 请选择钱包：",
   "held.booked": "✅ 已记入“{wallet}”",

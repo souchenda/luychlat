@@ -24,3 +24,13 @@ export function heldButtons(heldId: string, choices: HeldChoice[], link?: { text
   if (link) rows.push([{ text: link.text, url: link.url }])
   return rows
 }
+
+/**
+ * A held KHQR sale is asked about again (money audit, 31/12/2026): at 09:00, 12:00 and 18:00 Cambodia time the bot
+ * claims what is due — at most one reminder a day per payment (bot_held_remind_claim) — until a wallet is picked.
+ */
+export const HELD_REMIND_SLOTS = ["09:00", "12:00", "18:00"]
+export const isHeldRemindSlot = (hour: number, minute: number) => HELD_REMIND_SLOTS.includes(`${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`)
+
+/** «18/12/2026» from «2026-12-18» — digits 0-9 (CLAUDE.md). */
+export const heldSince = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "")

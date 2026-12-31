@@ -3,7 +3,7 @@
 //     notification is made by the database), never booked into Cash or another bank's wallet.
 //   Bank alert whose last digits match two or more wallets → the chat that sent it is asked.
 // A tap books it through the same database function with the chosen wallet.
-import { heldButtons, parseHeldCallback, type HeldChoice } from "@/lib/bot/held"
+import { heldButtons, heldSince, isHeldRemindSlot, parseHeldCallback, type HeldChoice } from "@/lib/bot/held"
 import type { Locale } from "@/lib/i18n/dictionaries"
 import { formatMoney } from "@/lib/money"
 import { savedCard, type Saved } from "@/lib/server/bank-alert-bot"
@@ -55,6 +55,48 @@ export async function askHeldKhqr(where: { workspaceId?: string | null; group?: 
     else logEvent("warn", "khqr", `KHQR hold question not delivered: ${res.description ?? "unknown"}`, { fold: true })
   }
   return asked
+}
+
+type Due = Held & { held_id: string; workspace_id: string; since: string }
+
+/**
+ * Called every minute by the dispatcher: at 09:00, 12:00 and 18:00 the held KHQR sales still waiting a day or more are
+ * asked about again, privately, to the business owner (money audit, 31/12/2026 — one waited 13 days). The log says how
+ * many reached a chat; one that reached none is given back for the next slot (CLAUDE.md › never a bare «sent»).
+ */
+export async function remindHeldTick(hour: number, minute: number) {
+  if (!isHeldRemindSlot(hour, minute)) return
+  const { data, error } = await botDb().rpc("bot_held_remind_claim", { p_key: botKey() })
+  if (error) {
+    logEvent("error", "khqr", `Held reminders not claimed: ${error.message}`, { fold: true })
+    return
+  }
+  const due = (data as Due[] | null) ?? []
+  if (!due.length) return
+  let reached = 0
+  for (const r of due) {
+    const { data: owners } = await botDb().rpc("bot_biz_owner_chats", { p_key: botKey(), p_workspace_id: r.workspace_id, p_group: null })
+    let ok = false
+    for (const c of (owners as { chat_id: number; language: string | null }[] | null) ?? []) {
+      const lang = asLocale(c.language)
+      const text = [
+        tr(lang, "held.remind", { since: heldSince(r.since) }),
+        tr(lang, "held.khqrAsk", {
+          amount: formatMoney(Number(r.amount), r.currency ?? "USD"),
+          payer: r.payer?.trim() ? ` · ${r.payer.trim()}` : "",
+          bank: r.bank ?? "",
+          workspace: r.workspace ?? "",
+        }),
+      ].join("\n")
+      const res = await sendText(Number(c.chat_id), text, {
+        reply_markup: { inline_keyboard: heldButtons(r.held_id, r.choices ?? [], { text: tr(lang, "held.createWallet", { bank: r.bank ?? "" }), url: WALLETS_URL }) },
+      })
+      if (res.ok) ok = true
+    }
+    if (ok) reached += 1
+    else await botDb().rpc("bot_held_remind_release", { p_key: botKey(), p_id: r.held_id })
+  }
+  logEvent(reached === due.length ? "info" : "warn", "khqr", `Held KHQR reminders: ${reached} of ${due.length} reached the owner's chat`, { fold: true })
 }
 
 /** A bank alert whose last digits match two or more wallets: ask the chat that sent it. */
