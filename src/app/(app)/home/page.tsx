@@ -1,5 +1,6 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { PushInviteCard } from "@/components/notifications/push-prompt"
 import { ChevronRightIcon, EyeIcon, FileUpIcon, MoonIcon, ReceiptTextIcon, SparklesIcon, WalletIcon } from "lucide-react"
 import { format } from "date-fns"
@@ -16,23 +17,16 @@ import { SmartHub } from "@/components/dashboard/smart-hub"
 import { SafeToSpendCard } from "@/components/dashboard/safe-to-spend-card"
 import { UnusualSpendingCard } from "@/components/dashboard/unusual-spending-card"
 import { AllowanceDueCard } from "@/components/goals/allowance-cards"
-import { SpendingTrendCard } from "@/components/dashboard/spending-trend-card"
 import { MarketRatesCard } from "@/components/dashboard/market-rates-card"
-import { DebtFormSheet } from "@/components/debts/debt-form-sheet"
 import { InsuranceRenewalCard } from "@/components/debts/insurance-card"
 import { BusinessTrialTag } from "@/components/billing/business-trial"
 import { ProfileAvatar } from "@/components/profile/profile-avatar"
-import { EntryFormSheet } from "@/components/transactions/entry-form-sheet"
-import { ScanSlipModal } from "@/components/transactions/scan-slip-modal"
-import { TransactionEditor } from "@/components/transactions/transaction-editor"
 import { TransactionList } from "@/components/transactions/transaction-list"
 import { Button } from "@/components/ui/button"
 import { useToday } from "@/hooks/use-today"
 import { Skeleton } from "@/components/ui/skeleton"
 import { NetWorthCard } from "@/components/wallets/net-worth-card"
 import { BusinessValueCard } from "@/components/business/business-value-card"
-import { TransferSheet } from "@/components/wallets/transfer-sheet"
-import { WalletFormSheet } from "@/components/wallets/wallet-form-sheet"
 import { liabilitiesUsd } from "@/lib/debts"
 import { canWrite, useActiveWorkspace, useCategories, useDebts, useProfile, useTransactions, useWallets } from "@/lib/data/hooks"
 import type { CategoryType, Transaction } from "@/lib/data/types"
@@ -57,6 +51,19 @@ import { CalendarSwitchSheet } from "@/components/dashboard/calendar-switch-shee
 import { FestivalBanner } from "@/components/dashboard/festival-banner"
 import { NewYearCountdown } from "@/components/dashboard/new-year-countdown"
 import { HolyDayReminder } from "@/components/dashboard/holy-day-reminder"
+
+// Off the first screen (performance audit, 31/12/2026): the spending chart (recharts, ~130 KB gz) and the closed sheets
+// load after Home has drawn, not in its first bundle.
+const SpendingTrendCard = dynamic(() => import("@/components/dashboard/spending-trend-card").then((m) => m.SpendingTrendCard), {
+  ssr: false,
+  loading: () => <Skeleton className="h-14 w-full rounded-2xl" />,
+})
+const DebtFormSheet = dynamic(() => import("@/components/debts/debt-form-sheet").then((m) => m.DebtFormSheet), { ssr: false })
+const EntryFormSheet = dynamic(() => import("@/components/transactions/entry-form-sheet").then((m) => m.EntryFormSheet), { ssr: false })
+const ScanSlipModal = dynamic(() => import("@/components/transactions/scan-slip-modal").then((m) => m.ScanSlipModal), { ssr: false })
+const TransactionEditor = dynamic(() => import("@/components/transactions/transaction-editor").then((m) => m.TransactionEditor), { ssr: false })
+const TransferSheet = dynamic(() => import("@/components/wallets/transfer-sheet").then((m) => m.TransferSheet), { ssr: false })
+const WalletFormSheet = dynamic(() => import("@/components/wallets/wallet-form-sheet").then((m) => m.WalletFormSheet), { ssr: false })
 
 const RECENT_COUNT = 4
 const TREND_MONTHS = 6

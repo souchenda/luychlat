@@ -1,6 +1,7 @@
 "use client"
 
 import { Loader2Icon } from "lucide-react"
+import dynamic from "next/dynamic"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect } from "react"
 
@@ -9,13 +10,10 @@ import { WorkspaceLockedBanner } from "@/components/billing/business-trial"
 import { ExchangeRateSync } from "@/lib/exchange-rate"
 import { BankNoticesSync } from "@/components/bank-notices/bank-notices-sync"
 import { PendingReferralRedeemer } from "@/components/billing/referral"
-import { UpgradeSheet } from "@/components/billing/upgrade-sheet"
 import { DesktopSidebar, MobileNavTrigger } from "@/components/layout/app-nav"
 import { DormantGate } from "@/components/layout/dormant-gate"
-import { WelcomeGuide } from "@/components/onboarding/welcome-guide"
 import { FeatureGate } from "@/components/layout/feature-gate"
 import { BottomNav } from "@/components/layout/bottom-nav"
-import { AudioMiniPlayer } from "@/components/islamic/audio-player"
 import { FestiveBadge, FestiveSplash } from "@/components/culture/festive-greeting"
 import { HashScroller } from "@/components/layout/hash-scroller"
 import { PrayerAlertScheduler } from "@/components/islamic/prayer-alerts"
@@ -25,7 +23,6 @@ import { ClientReport } from "@/components/common/client-diagnostics"
 import { CounterModeKeeper } from "@/components/payments/counter-mode"
 import { AppUpdatePrompt } from "@/components/layout/app-update"
 import { InstallBanner } from "@/components/layout/install-banner"
-import { HelplineChat } from "@/components/helpline/helpline-chat"
 import { FlipToHideListener } from "@/components/privacy/flip-to-hide"
 import { PaymentChimeListener } from "@/components/payments/payment-chime-listener"
 import { NewMemberVoice } from "@/components/admin/new-member-voice"
@@ -37,7 +34,6 @@ import { StepUpDialog } from "@/components/security/step-up"
 import { useHydrated } from "@/hooks/use-hydrated"
 import { PendingInviteRedirect } from "@/components/family/pending-invite"
 import { RealtimeSync } from "@/components/family/realtime-sync"
-import { GuestImportPrompt } from "@/components/settings/guest-import"
 import { NotificationBell } from "@/components/notifications/notification-bell"
 import { TestPlanBanner } from "@/components/admin/test-plan"
 import { LanguageToggle } from "@/components/layout/language-toggle"
@@ -48,6 +44,13 @@ import { cn } from "@/lib/utils"
 import { useLockStore } from "@/stores/lock-store"
 import { usePrefsStore } from "@/stores/prefs-store"
 import { useSessionStore } from "@/stores/session-store"
+
+// Closed until used (performance audit, 31/12/2026): out of every page's first bundle, loaded once the page has drawn.
+const UpgradeSheet = dynamic(() => import("@/components/billing/upgrade-sheet").then((m) => m.UpgradeSheet), { ssr: false })
+const WelcomeGuide = dynamic(() => import("@/components/onboarding/welcome-guide").then((m) => m.WelcomeGuide), { ssr: false })
+const AudioMiniPlayer = dynamic(() => import("@/components/islamic/audio-player").then((m) => m.AudioMiniPlayer), { ssr: false })
+const HelplineChat = dynamic(() => import("@/components/helpline/helpline-chat").then((m) => m.HelplineChat), { ssr: false })
+const GuestImportPrompt = dynamic(() => import("@/components/settings/guest-import").then((m) => m.GuestImportPrompt), { ssr: false })
 
 /**
  * Client-side gate: signed-in users only. This only controls what the UI
