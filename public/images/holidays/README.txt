@@ -55,3 +55,7 @@ Water Festival (founder, 23/11/2026 — «a text-only Water Festival is not acce
                                     under the full moon — the grandmother feeding a grandchild ambok, the parents and
                                     daughter saluting the moon, the offering tray; no text — resized to 1080 × 1080, the
                                     greeting written above the parents' heads (artworkPoster).
+  bg_new_year.jpg                  the founder's New Year 2027 artwork (made with ChatGPT at his request, sent in chat
+                                   31/12/2026): gold fireworks and the gold 2027 numerals on emerald, kbach ornaments at
+                                   the lower sides, no other text. The greeting, the date and the brand are drawn by the
+                                   app on its calm top and bottom bands. Only for 2027 (the year is in the picture).

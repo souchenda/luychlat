@@ -32,6 +32,9 @@ const ASSET_FILES = {
   // The founder's «អកអំបុក សំពះព្រះខែ» artwork (founder, 23/11/2026): a family under the full moon — grandmother
   // feeding a grandchild ambok, parents and daughter praying to the moon, the offering tray; no text.
   okAmbok: "bg_ok_ambok.jpg",
+  // The founder's New Year artwork (founder, 31/12/2026 — made with ChatGPT at his request, no text but the year):
+  // gold fireworks and the 2027 numerals on emerald, calm bands top and bottom for the greeting and the brand.
+  newYear: "bg_new_year.jpg",
 } as const
 type AssetName = keyof typeof ASSET_FILES
 const assets: Partial<Record<AssetName, Image>> = {}
@@ -98,6 +101,7 @@ export function nationalDayPoster(d: NationalDay, day: string): { png: Buffer; t
   if (monumentLayout(d)) return monumentPoster(d, day)
   if (art.portrait) return portraitPoster(d, day, art)
   if (d.motif === "water-festival") return waterFestivalPoster(d)
+  if (d.motif === "new-year" && assets.newYear && day.startsWith("2027")) return newYearArtworkPoster(d, day, assets.newYear)
   if (d.motif === "ok-ambok" && assets.okAmbok) return artworkPoster(d, assets.okAmbok, OK_AMBOK_LINES, { kicker: 178, title: 254, rule: 282, rites: 330, cx: 440 }) // the sky left of the moon, clear of every face (founder, 23/11)
   const canvas = createCanvas(W, H)
   const ctx = numerals(d, canvas.getContext("2d"))
@@ -299,6 +303,65 @@ export const OK_AMBOK_LINES = { kicker: "អបអរសាទរ", title: "ព�
  */
 /** Where the greeting sits on an artwork (baselines, and the centre line). */
 const ARTWORK_TEXT = { kicker: 262, title: 360, rule: 398, rites: 458, cx: W / 2 }
+
+/**
+ * New Year on the founder's artwork (founder, 31/12/2026): the picture untouched; the brand header and the pill on its
+ * calm top band, the greeting in gold and the date chip under it, the blessing on the calm band below the year, the
+ * brand footer. The year on the artwork is the poster's year only — another year falls back to the drawn design.
+ */
+function newYearArtworkPoster(d: NationalDay, day: string, art: Image): { png: Buffer; truncated: boolean } {
+  const canvas = createCanvas(W, H)
+  const ctx = numerals(d, canvas.getContext("2d"))
+  const text = nationalPosterLines(d, day)
+  let truncated = false
+  drawCover(ctx, art, 0, 0, W, H)
+  drawHeader(ctx, { text: text.pill, icon: "calendar" })
+
+  ctx.textAlign = "center"
+  ctx.textBaseline = "alphabetic"
+  ctx.font = `700 66px ${FAMILIES}`
+  const gold = ctx.createLinearGradient(0, 160, 0, 230)
+  gold.addColorStop(0, "#fef3c7")
+  gold.addColorStop(0.5, "#fcd34d")
+  gold.addColorStop(1, "#d4a017")
+  ctx.shadowColor = "rgba(0,0,0,0.35)"
+  ctx.shadowBlur = 14
+  ctx.shadowOffsetY = 3
+  ctx.fillStyle = gold
+  ctx.fillText(text.title, W / 2, 218)
+  ctx.shadowColor = "transparent"
+  ctx.shadowOffsetY = 0
+  if (ctx.measureText(text.title).width > W - 2 * PAD) truncated = true
+
+  ctx.font = `600 28px ${FAMILIES}`
+  const chipW = ctx.measureText(text.date).width + 52
+  roundRect(ctx, (W - chipW) / 2, 244, chipW, 46, 23)
+  ctx.fillStyle = "rgba(6,40,30,0.35)"
+  ctx.fill()
+  ctx.lineWidth = 2
+  ctx.strokeStyle = "rgba(251,191,36,0.6)"
+  ctx.stroke()
+  ctx.fillStyle = "#fde68a"
+  ctx.fillText(text.date, W / 2, 276)
+
+  // The blessing on the calm band under the year's reflection.
+  ctx.font = `500 34px ${FAMILIES}`
+  const lines = wrap(ctx, text.message, W - 2 * PAD - 20, 3)
+  if (lines.at(-1)?.endsWith("…")) truncated = true
+  let by = 800
+  ctx.fillStyle = "#ecfdf5"
+  ctx.shadowColor = "rgba(0,0,0,0.35)"
+  ctx.shadowBlur = 8
+  for (const line of lines) {
+    ctx.fillText(line, W / 2, by)
+    by += 52
+  }
+  ctx.shadowColor = "transparent"
+  if (by - 52 > FRAME.footerTop - 20) truncated = true
+
+  drawFooter(ctx)
+  return { png: canvas.toBuffer("image/png"), truncated }
+}
 
 function artworkPoster(d: NationalDay, art: Image, L: { kicker: string; title: string; rites: string; pill?: string }, at: { kicker: number; title: number; rule: number; rites: number; cx: number } = ARTWORK_TEXT): { png: Buffer; truncated: boolean } {
   const canvas = createCanvas(W, H)
