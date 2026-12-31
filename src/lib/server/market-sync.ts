@@ -322,10 +322,18 @@ export async function setFuelPrices(input: Omit<FuelPrices, "source" | "updated_
   return (await store(next)) ? next : null
 }
 
-/** NBC checks: morning verification 08:00 / 08:30, and 16:30 / 17:00 / 17:30 for the next working day's rate. */
-export const NBC_SLOTS = ["08:00", "08:30", "16:30", "17:00", "17:30"]
-/** Local gold: every 15 minutes 09:00–10:15 until today's prices are in. */
-export const GOLD_SLOTS = ["09:00", "09:15", "09:30", "09:45", "10:00", "10:15"]
+/** NBC checks: morning verification 08:00 / 08:30 / 09:00, and 16:30 – 18:00 for the next working day's rate. */
+export const NBC_SLOTS = ["08:00", "08:30", "09:00", "16:30", "17:00", "17:30", "18:00"]
+/**
+ * The slots at which a late source is told to the founder: the first, then the later ones only while that day's alert
+ * has reached no chat (integrityAlert claims it once a day and releases it on 0 chats) — a Telegram outage at 10:15 no
+ * longer means no alert that day (independent review, 30/12/2026).
+ */
+export const NBC_MORNING_ALERT_SLOTS = ["08:30", "09:00"]
+export const NBC_EVENING_ALERT_SLOTS = ["17:30", "18:00"]
+/** Local gold: every 15 minutes 09:00–11:00 until today's prices are in; the founder told from 10:15. */
+export const GOLD_SLOTS = ["09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30", "10:45", "11:00"]
+export const GOLD_ALERT_SLOTS = ["10:15", "10:30", "10:45", "11:00"]
 
 /** The slot due at this time ("HH:MM"), if any. */
 export const dueSlot = (slots: string[], hour: number, minute: number) => slots.find((s) => s === `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`) ?? null
@@ -379,9 +387,9 @@ export async function marketScheduleTick() {
     await syncMarket(true)
     const nbc = (await currentMarket())?.nbc
     // Morning: today's rate must be in on a working day; evening (last slot): NBC unreadable.
-    if (nbcSlot === "08:30" && working && !sourceStatus.nbc.ok)
+    if (NBC_MORNING_ALERT_SLOTS.includes(nbcSlot) && working && !sourceStatus.nbc.ok)
       await integrityAlert("nbc", day, `nbc.gov.kh មិនឆ្លើយតប (បានសាក ៣ ដង) — កំពុងបង្ហាញ ${nbc ? `${nbc.usd_khr}៛ គិតត្រឹម ${nbc.date}` : "គ្មានអត្រា"}`)
-    if (nbcSlot === "17:30" && !sourceStatus.nbc.ok)
+    if (NBC_EVENING_ALERT_SLOTS.includes(nbcSlot) && !sourceStatus.nbc.ok)
       await integrityAlert("nbc", day, `nbc.gov.kh មិនឆ្លើយតបនៅល្ងាច (បានសាក ៣ ដង) — អត្រាថ្ងៃធ្វើការបន្ទាប់មិនទាន់ទទួលបាន`)
   }
 
@@ -398,7 +406,7 @@ export async function marketScheduleTick() {
   const goldSlot = dueSlot(GOLD_SLOTS, hour, minute)
   if (goldSlot && !hasLocalToday(await currentMarket()) && (await claimSlot("gold", day, goldSlot))) {
     await syncMarket(true)
-    if (goldSlot === GOLD_SLOTS[GOLD_SLOTS.length - 1] && !hasLocalToday(await currentMarket())) {
+    if (GOLD_ALERT_SLOTS.includes(goldSlot) && !hasLocalToday(await currentMarket())) {
       const local = (await currentMarket())?.local_gold
       await integrityAlert("gold", day, `${sourceStatus.local.ok ? "CSNJ មិនទាន់ចេញតម្លៃថ្ងៃនេះ" : sourceStatus.local.detail} — កំពុងបង្ហាញ ${local ? `តម្លៃថ្ងៃ ${local.date}` : "តម្លៃយោងពិភពលោក"}`)
     }
