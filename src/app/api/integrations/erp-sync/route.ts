@@ -85,6 +85,9 @@ export async function POST(request: Request) {
     })
   }
   if (r.status === "created") logEvent("info", "erp-sync", `Recorded ${parsed.payload.reference_id}${r.draw ? ` (owner's draw: ${r.draw})` : ""}`, { fold: true })
+  // One bank payment sent twice under two ERP references: not recorded again — said, so DL Staff can be checked (31/12/2026).
+  if (r.status === "duplicate_bank_ref")
+    logEvent("warn", "erp-sync", `${parsed.payload.reference_id}: the same bank payment is already recorded under another ERP reference — not recorded twice`, { fold: true })
   if (r.draw === "no_draw_wallet" || r.draw === "invalid_draw_wallet") logEvent("warn", "erp-sync", `Owner's draw ${parsed.payload.reference_id} recorded in the business only: ${r.draw}`, { fold: true })
   // The founder's chat and the card's token stay here — never in the answer to the ERP.
   const { owner_chat: _chat, draw_token: _token, ...answer } = r
