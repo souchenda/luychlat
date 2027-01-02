@@ -140,8 +140,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <main
             key={workspace?.id ?? activeWorkspace}
             className={cn(
-              "mx-auto min-h-dvh w-full max-w-md md:max-w-2xl lg:max-w-3xl px-4 pt-5 pb-24 md:px-6 md:pb-28 print:max-w-none print:p-0 animate-in fade-in-0 slide-in-from-bottom-1 duration-300",
+              "mx-auto min-h-dvh w-full max-w-md md:max-w-2xl px-4 pt-5 pb-24 md:px-6 md:pb-28 print:max-w-none print:p-0 animate-in fade-in-0 slide-in-from-bottom-1 duration-300",
               bare && "pt-[calc(env(safe-area-inset-top)+0.75rem)]",
+              // Home in two columns on a computer (founder, 2/1/2027): wider, each column about a phone wide.
+              pathname === "/home" ? "lg:max-w-5xl" : "lg:max-w-3xl",
             )}
           >
             {/* The incident kit: a prepared notice when something is wrong (founder, 28/10/2026). */}

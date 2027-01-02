@@ -193,6 +193,11 @@ export default function HomePage() {
       {/* 🪷 The day before and on a holy day: a gentle offerings reminder with one soft bell (Personal only). */}
       <HolyDayReminder />
 
+      {/* Computers (founder, 2/1/2027 — «two columns on Home»): from 1024 px the money and the actions on the left,
+          what is due and the pulse on the right, each column about a phone wide. Phones and tablets: one column, the
+          same order as always (tests/golden/layout-guards.test.ts reads that order). */}
+      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+      <div className="space-y-4">
       <SourceSelector />
       <ExperienceSelector />
 
@@ -218,6 +223,9 @@ export default function HomePage() {
 
       {/* The New Year countdowns (founder, 31/12/2026): 31 December and 11–13 April only — a sibling below the grid. */}
       <NewYearCountdown />
+      </div>
+
+      <div className="space-y-4">
 
       {/* What is due first (founder, 30/12/2026 — «I must scroll many times to reach the important places»): right below
           the grid, the smart hub — the K-Score (the person's own: Personal only) and the next obligation within a week —
@@ -255,6 +263,9 @@ export default function HomePage() {
           <span className="text-sm text-muted-foreground">{t("wallets.emptyHint")}</span>
         </button>
       )}
+
+      </div>
+      </div>
 
       {workspace?.role === "VIEWER" && (
         <p className="flex items-center gap-2 rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">
