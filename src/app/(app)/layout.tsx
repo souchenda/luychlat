@@ -119,10 +119,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <TestPlanBanner />
         <DesktopSidebar />
         <HashScroller />
-        {/* Phones: full screen. Tablets and up: a centered card (see .app-frame). */}
+        {/* Phones: full screen. Tablets and computers: the whole width beside the sidebar (founder, 2/1/2027 — see .app-frame). */}
         <div className="app-frame">
           <header className={cn("sticky top-0 z-30 border-b print:hidden bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur", bare && "hidden")}>
-            <div className="mx-auto flex w-full max-w-md items-center gap-1 px-4 py-2.5">
+            <div className="mx-auto flex w-full max-w-md md:max-w-2xl lg:max-w-3xl items-center gap-1 px-4 py-2.5 md:px-6">
               <MobileNavTrigger />
               {/* Only the current workspace; one tap flips (or opens the switcher with 3+). */}
               <div className="flex min-w-0 flex-1 justify-center">
@@ -140,7 +140,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <main
             key={workspace?.id ?? activeWorkspace}
             className={cn(
-              "mx-auto min-h-dvh w-full max-w-md px-4 pt-5 pb-24 md:min-h-0 print:max-w-none print:p-0 animate-in fade-in-0 slide-in-from-bottom-1 duration-300",
+              "mx-auto min-h-dvh w-full max-w-md md:max-w-2xl lg:max-w-3xl px-4 pt-5 pb-24 md:px-6 md:pb-28 print:max-w-none print:p-0 animate-in fade-in-0 slide-in-from-bottom-1 duration-300",
               bare && "pt-[calc(env(safe-area-inset-top)+0.75rem)]",
             )}
           >

@@ -112,7 +112,7 @@ export function BottomNav() {
   const right: Item[] = rightTabs(islamicOn && workspace?.type !== "BUSINESS").map((tab) => ({ href: tab.href, label: tab.label, icon: RIGHT_ICONS[tab.id] }))
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t print:hidden bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:inset-x-auto md:bottom-6 md:left-[calc(50%+8.5rem)] md:w-full md:max-w-md md:-translate-x-1/2 md:rounded-b-[2rem] md:border-x md:border-b">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t print:hidden bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:inset-x-auto md:bottom-4 md:left-[calc(50%+8.5rem)] md:w-[calc(100%-19rem)] md:max-w-md md:-translate-x-1/2 md:rounded-full md:border md:pb-0 md:shadow-lg">
       <ul className="mx-auto flex max-w-md items-end">
         {LEFT.map((item) => (
           <NavItem key={item.href} item={item} pathname={pathname} />

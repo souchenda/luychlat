@@ -243,14 +243,12 @@
     margin-inline: auto;
     background: var(--background);
   }
+  /* Tablets and computers (founder, 2/1/2027 — «responsive on every device»): no phone-sized card, the content
+     uses the width beside the sidebar; the header and <main> set their own reading width. */
   @media (width >= 48rem) {
     .app-frame {
-      margin-block: 1.5rem;
-      min-height: calc(100dvh - 3rem);
-      border: 1px solid var(--border);
-      border-radius: 2rem;
-      box-shadow: var(--frame-shadow);
-      overflow: clip;
+      max-width: none;
+      min-height: 100dvh;
     }
   }
   @media print {
