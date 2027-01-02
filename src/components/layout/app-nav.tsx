@@ -55,6 +55,8 @@ import { cn } from "@/lib/utils"
 import { useSessionStore } from "@/stores/session-store"
 import { loginLabel } from "@/lib/auth-identifier"
 import { featureOfPath, useFeatures } from "@/lib/features"
+import { activeNavHref } from "@/lib/nav-tabs"
+import { QuickAdd } from "@/components/layout/bottom-nav"
 
 type Item = { href: string; label: MessageKey; icon: LucideIcon; hint?: MessageKey; pro?: boolean }
 
@@ -224,14 +226,9 @@ function NavContent({ onNavigate, inDrawer }: { onNavigate?: () => void; inDrawe
       return !feature || features.allowed(feature)
     }) }))
     .filter((g) => g.items.length > 0)
-  // "/reports#export" is not "the Reports page" for highlighting; hash links never show as active.
-  const isActive = (href: string) => {
-    if (href.includes("#")) return false
-    // Every Islamic tab counts as the Islamic item; budgets and goals are one item.
-    if (href.startsWith("/islamic")) return pathname.startsWith("/islamic")
-    if (href === "/budgets") return pathname.startsWith("/budgets") || pathname.startsWith("/goals")
-    return pathname === href || pathname.startsWith(`${href}/`)
-  }
+  // One item lit per page — the most specific (lib/nav-tabs.ts activeNavHref).
+  const activeHref = activeNavHref(pathname, groups.flatMap((g) => g.items.map((i) => i.href)))
+  const isActive = (href: string) => href === activeHref
 
   return (
     <div className="flex h-full flex-col">
@@ -283,6 +280,8 @@ function NavContent({ onNavigate, inDrawer }: { onNavigate?: () => void; inDrawe
           </div>
         )}
         <WorkspaceSwitcher />
+        {/* Tablets and computers: the ➕ lives here, the bottom bar is hidden (founder, 2/1/2027 — no navigation twice). */}
+        {!inDrawer && <QuickAdd variant="sidebar" />}
       </div>
 
       {/* Menu */}

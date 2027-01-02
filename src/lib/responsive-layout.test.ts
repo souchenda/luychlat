@@ -20,10 +20,17 @@ describe("responsive app shell", () => {
     assert.doesNotMatch(wide, /border-radius: 2rem/)
   })
 
-  it("the tab bar floats centred over the content on a large screen, never under the sidebar", () => {
+  it("never the same navigation twice on a large screen: the tab bar is phones only, the ➕ in the sidebar, one switcher", () => {
     const nav = readFileSync("src/components/layout/bottom-nav.tsx", "utf8")
-    assert.match(nav, /md:left-\[calc\(50%\+8\.5rem\)\] md:w-\[calc\(100%-19rem\)\] md:max-w-md/)
-    assert.match(nav, /md:rounded-full/)
+    const appNav = readFileSync("src/components/layout/app-nav.tsx", "utf8")
+    assert.match(nav, /backdrop-blur md:hidden"/)
+    assert.match(appNav, /\{!inDrawer && <QuickAdd variant="sidebar" \/>\}/)
+    assert.match(layout, /justify-center md:invisible">\s*<WorkspaceFlip \/>/)
+  })
+
+  it("one menu item lit per page — the most specific", () => {
+    const appNav = readFileSync("src/components/layout/app-nav.tsx", "utf8")
+    assert.match(appNav, /const isActive = \(href: string\) => href === activeHref/)
   })
 
   it("Home: two columns from 1024 px — the hero and the grid on the left, the hub on the right", () => {

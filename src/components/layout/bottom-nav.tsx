@@ -46,7 +46,7 @@ function NavItem({ item, pathname }: { item: Item; pathname: string }) {
 }
 
 /** Raised "+" in the middle: record income, an expense or a transfer from any screen. */
-function QuickAdd() {
+export function QuickAdd({ variant = "tab" }: { variant?: "tab" | "sidebar" }) {
   const t = useT()
   const { workspace } = useActiveWorkspace()
   const ws = workspace?.id
@@ -56,11 +56,21 @@ function QuickAdd() {
   const [transferOpen, setTransferOpen] = useState(false)
   // Viewers in a family workspace can look but not record.
   const disabled = !ws || !canWrite(workspace)
+  const Wrapper = variant === "tab" ? "li" : "div"
 
   return (
-    <li className="flex flex-1 justify-center">
+    <Wrapper className={variant === "tab" ? "flex flex-1 justify-center" : undefined}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild disabled={disabled}>
+          {variant === "sidebar" ? (
+            <button
+              type="button"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-40"
+            >
+              <PlusIcon className="size-5" strokeWidth={2.5} aria-hidden />
+              {t("nav.add")}
+            </button>
+          ) : (
           <button
             type="button"
             className="-mt-4 flex flex-col items-center gap-1 text-[12px] font-medium text-primary disabled:opacity-40"
@@ -71,8 +81,9 @@ function QuickAdd() {
             </span>
             {t("nav.add")}
           </button>
+          )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="center" sideOffset={10} className="w-48">
+        <DropdownMenuContent side={variant === "sidebar" ? "bottom" : "top"} align="center" sideOffset={10} className="w-48">
           <DropdownMenuItem className="py-2.5" onSelect={() => setEntryType("INCOME")}>
             <PlusIcon className="text-emerald-600" />
             {t("tx.INCOME")}
@@ -99,7 +110,7 @@ function QuickAdd() {
           <TransferSheet open={transferOpen} onOpenChange={setTransferOpen} workspaceId={ws} wallets={wallets} />
         </>
       )}
-    </li>
+    </Wrapper>
   )
 }
 
@@ -111,8 +122,10 @@ export function BottomNav() {
   const { workspace } = useActiveWorkspace()
   const right: Item[] = rightTabs(islamicOn && workspace?.type !== "BUSINESS").map((tab) => ({ href: tab.href, label: tab.label, icon: RIGHT_ICONS[tab.id] }))
 
+  // Phones only: from 768 px the sidebar is the navigation and holds the ➕ (founder, 2/1/2027 — never the same
+  // links twice on one screen, and nothing floating over the page).
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t print:hidden bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:inset-x-auto md:bottom-4 md:left-[calc(50%+8.5rem)] md:w-[calc(100%-19rem)] md:max-w-md md:-translate-x-1/2 md:rounded-full md:border md:pb-0 md:shadow-lg">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t print:hidden bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <ul className="mx-auto flex max-w-md items-end">
         {LEFT.map((item) => (
           <NavItem key={item.href} item={item} pathname={pathname} />

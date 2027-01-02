@@ -164,7 +164,7 @@ export function AudioMiniPlayer() {
     <>
       {/* Room at the end of the page, so the bar never covers its last lines. */}
       <div className="h-28 print:hidden" aria-hidden />
-      <div className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 px-3 print:hidden md:left-68 md:bottom-[5.5rem] md:mx-auto md:max-w-md">
+      <div className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 px-3 print:hidden md:left-68 md:bottom-6 md:mx-auto md:max-w-md">
         <div className="rounded-2xl border bg-background/95 px-3 pt-2.5 pb-2 shadow-lg backdrop-blur">
           <div className="flex items-center gap-1">
             <div className="min-w-0 flex-1 pl-1">
