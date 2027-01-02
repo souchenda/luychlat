@@ -2,8 +2,7 @@
 
 import { format } from "date-fns"
 import { enUS, km } from "date-fns/locale"
-import { ChartColumnIcon, ChevronLeftIcon, ChevronRightIcon, FilterXIcon, ListFilterIcon, MinusIcon, PlusIcon, SearchXIcon, Trash2Icon } from "lucide-react"
-import Link from "next/link"
+import { ChevronLeftIcon, ChevronRightIcon, FilterXIcon, ListFilterIcon, MinusIcon, PlusIcon, SearchXIcon, Trash2Icon } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import { Segmented } from "@/components/common/segmented"
@@ -94,11 +93,6 @@ export default function TransactionsPage() {
               <Trash2Icon />
             </Button>
           )}
-          <Button asChild size="icon" variant="outline" aria-label={t("reports.title")}>
-            <Link href="/reports">
-              <ChartColumnIcon />
-            </Link>
-          </Button>
           {editable && (
             <>
               <Button size="icon" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => setEntryType("INCOME")} aria-label={t("entry.newINCOME")}>

@@ -122,7 +122,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {/* Phones: full screen. Tablets and computers: the whole width beside the sidebar (founder, 2/1/2027 — see .app-frame). */}
         <div className="app-frame">
           <header className={cn("sticky top-0 z-30 border-b print:hidden bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur", bare && "hidden")}>
-            <div className="mx-auto flex w-full max-w-md md:max-w-2xl lg:max-w-3xl items-center gap-1 px-4 py-2.5 md:px-6">
+            <div className={cn("mx-auto flex w-full max-w-md md:max-w-2xl items-center gap-1 px-4 py-2.5 md:px-6", pathname === "/home" ? "lg:max-w-5xl" : "lg:max-w-3xl")}>
               <MobileNavTrigger />
               {/* Only the current workspace; one tap flips (or opens the switcher with 3+). */}
               {/* Tablets and computers: the sidebar's switcher is the one (founder, 2/1/2027 — not twice on one screen). */}

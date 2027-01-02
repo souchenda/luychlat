@@ -12,7 +12,6 @@ import {
   LandmarkIcon,
   Loader2Icon,
   PrinterIcon,
-  TargetIcon,
 } from "lucide-react"
 import Link from "next/link"
 import { useMemo, useState } from "react"
@@ -198,7 +197,6 @@ export default function ReportsPage() {
           <ChartColumnIcon className="size-5 text-primary" aria-hidden />
           {t("reports.title")}
         </h1>
-        <p className="text-sm text-muted-foreground">{workspace ? t(`ws.${workspace.type}`) : ""}</p>
       </div>
 
       {/* Month selector: < Month Year 📅 > */}
@@ -424,18 +422,6 @@ export default function ReportsPage() {
           <ChevronRightIcon className="size-4 text-muted-foreground" aria-hidden />
         </Link>
       )}
-
-      <Link
-        href="/budgets"
-        className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 transition-colors hover:bg-muted/60 print:hidden"
-      >
-        <TargetIcon className="size-5 text-primary" aria-hidden />
-        <span className="flex-1">
-          <span className="block text-sm font-medium">{t("budget.title")}</span>
-          <span className="block text-xs text-muted-foreground">{t("budget.settingsHint")}</span>
-        </span>
-        <ChevronRightIcon className="size-4 text-muted-foreground" />
-      </Link>
 
       {/* Exports */}
       <section id="export" className="scroll-mt-20 space-y-2 print:hidden">

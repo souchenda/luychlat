@@ -267,7 +267,7 @@ export default function SupportPage() {
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-1">
-        <Button asChild size="icon" variant="ghost" aria-label={t("common.back")}>
+        <Button asChild size="icon" variant="ghost" aria-label={t("common.back")} className="md:hidden">
           <Link href="/settings">
             <ArrowLeftIcon />
           </Link>

@@ -94,11 +94,13 @@ export default function WalletsPage() {
     reorder.mutate([...ids, ...archived.map((w) => w.id)], { onError: () => toast.error(t("common.error")) })
   }
 
+  // No wallet yet: the empty card offers «add» and «from the bank» — not the buttons above it again (founder, 2/1/2027).
+  const empty = !walletsQuery.isLoading && active.length === 0
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-xl font-bold">{t("wallets.title")}</h1>
-        {editable && canImport && (
+        {editable && canImport && !empty && (
           <Button asChild size="sm" variant="outline">
             <Link href="/wallets/import">
               <FileUpIcon />
@@ -110,7 +112,7 @@ export default function WalletsPage() {
 
       <NetWorthCard wallets={all} loading={walletsQuery.isLoading} assetsUsd={assets.totalUsd} gaps={assets.gaps} onRetryGaps={assets.retry} />
 
-      <div className={editable ? "grid grid-cols-2 gap-2" : "hidden"}>
+      <div className={editable && !empty ? "grid grid-cols-2 gap-2" : "hidden"}>
         <Button className="h-11" onClick={openCreate}>
           <PlusIcon />
           {t("wallets.add")}

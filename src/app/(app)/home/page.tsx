@@ -185,7 +185,8 @@ export default function HomePage() {
           </div>
         </div>
         {workspace?.type === "FAMILY" && <FamilyStrip workspace={workspace} />}
-        <BusinessTrialTag workspace={workspace} className="mt-1.5" />
+        {/* The sidebar shows it from 768 px — not twice on one screen (founder, 2/1/2027). */}
+        <BusinessTrialTag workspace={workspace} className="mt-1.5 md:hidden" />
       </header>
 
       {/* Festivals and Khmer-Chinese offering days: a wish on the day, closable. */}

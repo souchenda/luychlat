@@ -92,12 +92,15 @@ export function StatusBadge({ tone = "muted", children }: { tone?: keyof typeof 
   return <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium [&_svg]:size-3", BADGE[tone])}>{children}</span>
 }
 
-/** Sub-page header: back to Settings and a title. */
+/**
+ * Sub-page header: back to Settings and a title. A page the menu opens directly (back="/home") keeps its ← on a phone
+ * only: from 768 px the sidebar is always there (founder, 2/1/2027 — like the international apps).
+ */
 export function SettingsSubHeader({ title, back = "/settings" }: { title: string; back?: string }) {
   const t = useT()
   return (
     <div className="flex items-center gap-2">
-      <Button asChild size="icon" variant="ghost" aria-label={t("common.back")}>
+      <Button asChild size="icon" variant="ghost" aria-label={t("common.back")} className={back === "/home" ? "md:hidden" : undefined}>
         <Link href={back}>
           <ArrowLeftIcon />
         </Link>

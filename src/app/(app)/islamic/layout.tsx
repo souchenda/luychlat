@@ -41,7 +41,7 @@ export default function IslamicLayout({ children }: { children: React.ReactNode 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-1">
-        <Button asChild size="icon" variant="ghost" aria-label={t("common.back")}>
+        <Button asChild size="icon" variant="ghost" aria-label={t("common.back")} className="md:hidden">
           <Link href="/home">
             <ArrowLeftIcon />
           </Link>
